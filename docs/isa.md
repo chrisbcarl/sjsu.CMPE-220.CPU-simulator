@@ -8,6 +8,7 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
+|2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
@@ -39,11 +40,15 @@ Implement in these areas:
 
 ## Instruction formats
 
-|Type |31–24 |23–20    |19–16    |15–12    |11–0     |
-|---  |---   |---      |---      |---      |---      |
-|**R**|opcode|rd       |rs1      |rs2      |unused   |
-|**I**|opcode|rd       |rs1      |imm16    |imm16    |
-|**J**|opcode|address24|address24|address24|address24|
+|Type |31–24 |23–20    |19–16    |15–12    |11–0     |variant|
+|---  |---   |---      |---      |---      |---      |       |
+|**R**|opcode|rd       |rs1      |rs2      |unused   |       |
+|**R**|opcode|rd       |rs1      |unused   |unused   |NEG/NOT|
+|**I**|opcode|rd       |rs1      |imm16    |imm16    |       |
+|**I**|opcode|rd       |unused   |imm16    |imm16    |LI/LUI |
+|**J**|opcode|address24|address24|address24|address24|       |
+|**J**|opcode|rd       |rs1      |imm16    |imm16    |B      |
+|**J**|opcode|unused   |unused   |unused   |unused   |RET    |
 
 Opcode bits:
 ```

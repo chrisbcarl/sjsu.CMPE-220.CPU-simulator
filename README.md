@@ -8,6 +8,9 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
   - 32-bit word size
   - R-type, I-type, J-type instructions
   - data-path is unified and shared among all instructions
+  - Link Register
+    - implies a data stack
+    - implies an instruction stack
 - Single Cycle
 - L1 RAM
 
