@@ -72,14 +72,14 @@ make -f ./Makefile
 
 # Authors
 
-|Name               |Email                         |Github Username           |Contributions                                                                              |
-|-------------------|------------------------------|--------------------------|-----------------------------------------------------                                      |
-|Chris Carl         |<chris.carl@sjsu.edu>         |chrisbcarl, chriscarl-sjsu|project management, dev ops, code arch, initial Fetch-Decode-Execute, core dump, ADD/LI/LUI|
-|Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |Example Programs                                                                           |
-|Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                               |
-|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |ISA Definition                                                                             |
-|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs                                                                           |
-|Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |ISA validation and disassembly                                                             |
+|Name               |Email                         |Github Username           |Instructions            |Other Contributions                                                            |
+|-------------------|------------------------------|--------------------------|-                       |-----------------------------------------------------                          |
+|Chris Carl         |<chris.carl@sjsu.edu>         |chrisbcarl, chriscarl-sjsu|`ADD, LI, LUI, NOT, NEG`|project management, dev ops, code arch, initial Fetch-Decode-Execute, core dump|
+|Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |                        |Example Programs                                                               |
+|Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |                        |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                   |
+|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |                        |ISA Definition                                                                 |
+|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |                        |Example Programs                                                               |
+|Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |                        |ISA validation and disassembly                                                 |
 
 ## AI Disclaimer
 
