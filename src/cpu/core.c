@@ -205,21 +205,20 @@ int decode() {
     DEbus.ex_ctrl.ops = ops;
     DEbus.ex_ctrl.ins = ins;
 
-    if (jmp == 0 && ops == 0 && alu == 0 && ins == 0) {
-        // HALT
+    if (DEbus.wb_ctrl.jump == 0 && DEbus.ex_ctrl.ops == 0 && DEbus.ex_ctrl.alu == 0) {
+        // HALT 0x00, NOP 0x01
         DEbus.ex_ctrl.bypass = true;
         DEbus.mem_ctrl.bypass = true;
         DEbus.wb_ctrl.reg_wr = false;
-        DEbus.wb_ctrl.pc_inc = false;
-
+        DEbus.wb_ctrl.pc_inc = (DEbus.ex_ctrl.ins == 0) ? false : true;  // HALT if ins 0, NOP if ins 1
     } else if (DEbus.ex_ctrl.alu) {
         DEbus.wb_ctrl.reg_wr = true;
 
         DEbus.dataA = id_s.registers[reg_rs1];
-        DEbus.dataB = id_s.registers[reg_rs2];
+        DEbus.dataB = (DEbus.ex_ctrl.ops == 3) ? id_s.registers[reg_rs2] : 0;  // 3 operands, load rs2, else its a 0
         DEbus.flags = id_s.flags;
     } else {
-        if (ops == 2) {
+        if (DEbus.ex_ctrl.ops == 2) {
             // LOAD, STORE, MOV, LI, LUI
             switch (DEbus.ex_ctrl.ins) {
                 case (INS_LOAD): {
@@ -237,6 +236,7 @@ int decode() {
                     DEbus.dataB = (INS_LI == DEbus.ex_ctrl.ins) ? imm : imm << 16;
                     DEbus.ex_ctrl.bypass = false;   // i need the ALU
                     DEbus.ex_ctrl.ins = INS_ADD;  // i need to add 0 + imm
+                    DEbus.ex_ctrl.ops = 3;  // pretend like its a 3 op ADD
                     DEbus.mem_ctrl.bypass = true;  // dont need mem
                     DEbus.wb_ctrl.reg_wr = true;  // need to write back
                     DEbus.wb_ctrl.reg_target = reg_target;  // to this register
@@ -271,10 +271,31 @@ int execute() {
 
     // ONLY ALU operations in this switch!!!
     EMbus.flags = alu_flags_deassert(EMbus.flags);  // always deassert the flags
-    switch (EMbus.ex_ctrl.ins) {
-        /* ----- arithmetic: 3 operands ----- */
-        case (INS_ADD): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
-        default: break;  // shouldn't happen
+    if (EMbus.ex_ctrl.ops == 3) {
+        switch (EMbus.ex_ctrl.ins) {
+            /* ----- arithmetic: 3 operands ----- */
+            case (INS_ADD): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
+            default: break;  // shouldn't happen
+        }
+    } else {
+        switch (EMbus.ex_ctrl.ins) {
+            /* ----- arithmetic: 2 operands ----- */
+            case (INS_NOT): {
+                // setting dataB is a bit jank, but this way the flags trip correctly
+                EMbus.dataA = ~EMbus.dataA;
+                EMbus.dataB = EMbus.dataA;  // now they're the same number and wont trip flags
+                EMbus.dataC = EMbus.dataA;
+                break;
+            }
+            case (INS_NEG): {
+                // setting dataB is a bit jank, but this way the flags trip correctly
+                EMbus.dataA = ~EMbus.dataA;
+                EMbus.dataB = 1;
+                EMbus.dataC = EMbus.dataA + EMbus.dataB;  // 2's complement
+                break;
+            }
+            default: break;  // shouldn't happen
+        }
     }
     EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB, EMbus.flags);  // always check if we should assert some flags
 

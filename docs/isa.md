@@ -17,9 +17,12 @@ Implement in these areas:
     - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
     - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
         - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
-- [`test/isa/test_isa.c`](../test/isa/test_isa.c)
+- [`test/unit-tests/test_isa.c`](../test/unit-tests/test_isa.c)
     - `valid_instructions` add examples of instructions and what their word should be.
         - *NOTE:* just as much a test case for the simulator as it is for the developer
+- [`docs/isa.md`](../docs/isa.md)
+    - `## Instructions` mark as implemented
+    - `## Instructions by Opcode` copy output from test case and verify that its the same
 - [`src/cpu/core.c`](../src/cpu/core.c)
     - `decode`: will definitely need to be logically altered to accomodate your new instruction.
         - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
@@ -57,9 +60,9 @@ bit:   7     6  5     4     3  2  1  0
 
 |Implemented|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Operation                     |Flags|
 |---        |---    |---                 |--- |---|---|---|---|---   |---                           |---  |
-|           |`HALT` |`HALT`              |—   |0  |0  |0  |0  |`0x00`|stop the clock                |—    |
-|           |`NOP`  |`NOP`               |—   |0  |0  |0  |1  |`0x01`|do nothing                    |—    |
-|           |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
+|X          |`HALT` |`HALT`              |—   |0  |0  |0  |0  |`0x00`|stop the clock                |—    |
+|X          |`NOP`  |`NOP`               |—   |0  |0  |0  |1  |`0x01`|do nothing                    |—    |
+|X          |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
 |           |`PUSH` |`PUSH rd`           |R   |0  |1  |0  |0  |`0x20`|SP ← SP − 1; mem[SP] ← rd     |—    |
 |           |`POP`  |`POP rd`            |R   |0  |1  |0  |1  |`0x21`|rd ← mem[SP]; SP ← SP + 1     |—    |
 |           |`JUMP` |`JUMP label`        |J   |1  |1  |0  |0  |`0xA0`|PC ← address                  |—    |
@@ -70,8 +73,8 @@ bit:   7     6  5     4     3  2  1  0
 |           |`MOV`  |`MOV rd, rs1`       |R   |0  |2  |0  |2  |`0x42`|rd ← rs1                      |—    |
 |X          |`LI`   |`LI rd, imm`        |I   |0  |2  |0  |3  |`0x43`|rd ← imm (zero-extended)      |—    |
 |X          |`LUI`  |`LUI rd, imm`       |I   |0  |2  |0  |4  |`0x44`|rd ← imm << 16                |—    |
-|           |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
-|           |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
+|X          |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
+|X          |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
 |           |`CMP`  |`CMP rd, rs1, rs2`  |R   |0  |3  |1  |0  |`0x70`|rd ← (rs1 − rs2 ≠ 0) ? 1 : 0  |Z    |
 |X          |`ADD`  |`ADD rd, rs1, rs2`  |R   |0  |3  |1  |1  |`0x71`|rd ← rs1 + rs2                |Z C O|
 |           |`SUB`  |`SUB rd, rs1, rs2`  |R   |0  |3  |1  |2  |`0x72`|rd ← rs1 − rs2                |Z C O|
@@ -97,13 +100,16 @@ bit:   7     6  5     4     3  2  1  0
 ### Via `print_isa_table` in `test_isa.c`
 |Instr|Syntax           |Type|jmp|ops|alu|ins|Opcode|Flags|
 |---  |---              |--- |---|---|---|---|---   |---  |
-|HALT |HALT             |N   |0  |0  |0  |0  |0x0   |-    |
-|NOP  |NOP              |N   |0  |0  |0  |1  |0x1   |-    |
+|HALT |HALT             |N   |0  |0  |0  |0  |0x00  |-    |
+|NOP  |NOP              |N   |0  |0  |0  |1  |0x01  |-    |
 |POP  |POP R%u          |R   |0  |1  |0  |1  |0x21  |-    |
 |LOAD |LOAD R%u, %u(R%u)|I   |0  |2  |0  |0  |0x40  |-    |
 |LI   |LI R%u, %u       |I   |0  |2  |0  |3  |0x43  |-    |
 |LUI  |LUI R%u, %u      |I   |0  |2  |0  |4  |0x44  |-    |
+|NOT  |NOT R%u, R%u     |R   |0  |2  |1  |0  |0x50  |Z    |
+|NEG  |NEG R%u, R%u     |R   |0  |2  |1  |1  |0x51  |Z C O|
 |ADD  |ADD R%u, R%u, R%u|R   |0  |3  |1  |1  |0x71  |Z C O|
+|RET  |RET              |N   |1  |0  |0  |0  |0x80  |-    |
 
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|

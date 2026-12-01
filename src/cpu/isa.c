@@ -32,7 +32,10 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
+    [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
+    [0x51] = {"NEG", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x80] = {"RET", FMT_NONE, FLAG_NONE, false, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {
@@ -391,11 +394,11 @@ void print_isa_table() {
             case (FMT_J): type = 'J'; break;
             default: type = 'N'; break;
         }
-        char Z = info.flags_set && FLAG_Z ? 'Z' : '-';
-        char C = info.flags_set && FLAG_C ? 'C' : ' ';
-        char O = info.flags_set && FLAG_O ? 'O' : ' ';
+        char Z = FLAG_Z_OF(info.flags_set) ? 'Z' : '-';
+        char C = FLAG_C_OF(info.flags_set) ? 'C' : ' ';
+        char O = FLAG_O_OF(info.flags_set) ? 'O' : ' ';
         printf(
-            "|%s   |%s %s   |%c   |%d  |%d  |%d  |%d  |0x%x|%c %c %c|\n",
+            "|%s   |%s %s   |%c   |%d  |%d  |%d  |%d  |0x%02x|%c %c %c|\n",
             mnemonic, mnemonic, operands, type, jmp, ops, alu, ins, opcode, Z, C, O);
     }
 
