@@ -77,109 +77,127 @@ int main(void) {
 
     // TODO: add new test programs here!
     const test_program tps[] = {
-        // // Chris Carl's very first program ever. It's a miracle how all of this just works...
-        // {
-        //     "LI-LUI-ADD", true, false, 3, nZnCnO, nZnCnO,  // name, core dump on final clock, core dump each clock, instruction count, init flags, expected flags
-        //     (cua_t){  // gpr init
-        //         REG_INIT,  // fills in [0xi] = 0
-        //     },
-        //     (cua_t){  // gpr expected
-        //         REG_INIT,  // [0xi] = 0, overriden just below
-        //         [1] = 0xDEADBEEF,  // R1
-        //         [2] = 0x0000BEEF,  // R2
-        //         [3] = 0xDEAD0000,  // R3
-        //     },
-        //     (cua_t){  // binary instructions
-        //         INSTR_INIT,  // [0xi] = 0, overriden just below
-        //         [0] = 0x4320BEEF,  // LI R2, "0x0000 BEEF"
-        //         [1] = 0x4430DEAD,  // LUI R3, "0xDEAD 0000"
-        //         [2] = 0x71123000,  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
-        //     },
-        // },
+        // Chris Carl's very first program ever. It's a miracle how all of this just works...
+        {
+            "LI-LUI-ADD", true, false, 3, nZnCnO, nZnCnO,  // name, core dump on final clock, core dump each clock, instruction count, init flags, expected flags
+            (cua_t){  // gpr init
+                REG_INIT,  // fills in [0xi] = 0
+            },
+            (cua_t){  // gpr expected
+                REG_INIT,  // [0xi] = 0, overriden just below
+                [1] = 0xDEADBEEF,  // R1
+                [2] = 0x0000BEEF,  // R2
+                [3] = 0xDEAD0000,  // R3
+            },
+            (cua_t){  // binary instructions
+                INSTR_INIT,  // [0xi] = 0, overriden just below
+                [0] = 0x4320BEEF,  // LI R2, "0x0000 BEEF"
+                [1] = 0x4430DEAD,  // LUI R3, "0xDEAD 0000"
+                [2] = 0x71123000,  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
+            },
+        },
 
-        // // LI/LUI
-        // {"LI R2, 0xBEEF", false, false, 3, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
-        //     (cua_t){INSTR_INIT, [0] = 0x4320BEEF},},
-        // {"LUI R3, 0xDEAD", false, false, 3, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
-        //     (cua_t){INSTR_INIT, [0] = 0x4430DEAD},},
+        // LI/LUI
+        {"LI R2, 0xBEEF", false, false, 3, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
+            (cua_t){INSTR_INIT, [0] = 0x4320BEEF},},
+        {"LUI R3, 0xDEAD", false, false, 3, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
+            (cua_t){INSTR_INIT, [0] = 0x4430DEAD},},
 
-        // // ADD R3, R1, R2 - normal, no flags
-        // {   "ADD(1+2)", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [3]=0x3},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(1+2)-swap", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [2]=0x1, [1]=0x2}, (cua_t){REG_INIT, [3]=0x3},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        // ADD R3, R1, R2 - normal, no flags
+        {   "ADD(1+2)", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [3]=0x3},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(1+2)-swap", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [2]=0x1, [1]=0x2}, (cua_t){REG_INIT, [3]=0x3},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
-        // // ADD R3, R1, R2 - create 0, expect ZO
-        // {   "ADD(1+-1)", false, false, 1, nZnCnO, ZCnO,
-        //     (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(1+-1)-swap", false, false, 1, nZnCnO, ZCnO,
-        //     (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(-1+1)", false, false, 1, nZnCnO, ZCnO,
-        //     (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x0},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(-1+1)-swap", false, false, 1, nZnCnO, ZCnO,
-        //     (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x0},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        // ADD R3, R1, R2 - create 0, expect ZO
+        {   "ADD(1+-1)", false, false, 1, nZnCnO, ZCnO,
+            (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(1+-1)-swap", false, false, 1, nZnCnO, ZCnO,
+            (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(-1+1)", false, false, 1, nZnCnO, ZCnO,
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(-1+1)-swap", false, false, 1, nZnCnO, ZCnO,
+            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
-        // // ADD R3, R1, R2 - 2 positive, go negative, expect O
-        // {   "ADD(0x7F+1)", false, false, 1, nZnCnO, nZnCO,
-        //     (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(0x7F+1)-swap", false, false, 1, nZnCnO, nZnCO,
-        //     (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(0x7F+0x7F)", false, false, 1, nZnCnO, nZnCO,
-        //     (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF}, (cua_t){REG_INIT, [3]=0xFFFFFFFE},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        // ADD R3, R1, R2 - 2 positive, go negative, expect O
+        {   "ADD(0x7F+1)", false, false, 1, nZnCnO, nZnCO,
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(0x7F+1)-swap", false, false, 1, nZnCnO, nZnCO,
+            (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(0x7F+0x7F)", false, false, 1, nZnCnO, nZnCO,
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF}, (cua_t){REG_INIT, [3]=0xFFFFFFFE},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
-        // // ADD R3, R1, R2 - 1 negative, 1 positive, go positive, expect C
-        // {   "ADD(-1+2)", false, false, 1, nZnCnO, nZCnO,
-        //     (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2}, (cua_t){REG_INIT, [3]=0x1},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(-1+2)-swap", false, false, 1, nZnCnO, nZCnO,
-        //     (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2}, (cua_t){REG_INIT, [3]=0x1},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        // ADD R3, R1, R2 - 1 negative, 1 positive, go positive, expect C
+        {   "ADD(-1+2)", false, false, 1, nZnCnO, nZCnO,
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2}, (cua_t){REG_INIT, [3]=0x1},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(-1+2)-swap", false, false, 1, nZnCnO, nZCnO,
+            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2}, (cua_t){REG_INIT, [3]=0x1},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
-        // // ADD R3, R1, R2 - 1 negative, 1 positive, go negative, expect nothing
-        // {   "ADD(-2+1)", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
-        // {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
-        //     (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        // ADD R3, R1, R2 - 1 negative, 1 positive, go negative, expect nothing
+        {   "ADD(-2+1)", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+        {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
-        // // NOP - PC increments, nothing changes
-        // {   "NOP", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT}, (cua_t){REG_INIT},
-        //     (cua_t){INSTR_INIT, [0] = 0x01000000, [1] = 0x01000000,}},
-
-        // // NOT - purely logical, only Z flags can go high
-        // {   "NOT", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
-        //     (cua_t){INSTR_INIT, [0] = 0x50100000,}},
-        // {   "NOT", false, false, 1, nZnCnO, nZnCnO,
-        //     (cua_t){REG_INIT, [1] = 0x01010101}, (cua_t){REG_INIT, [1] = 0xFEFEFEFE},
-        //     (cua_t){INSTR_INIT, [0] = 0x50110000,}},  // src R1, dest R1
-        // {   "NOT", false, false, 1, nZnCnO, ZnCnO,
-        //     (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x0},
-        //     (cua_t){INSTR_INIT, [0] = 0x50110000,}},  // src R1, dest R1
+        // NOP - PC increments, nothing changes
+        {   "NOP", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT},
+            (cua_t){INSTR_INIT, [0] = 0x01000000, [1] = 0x01000000,}},
 
         // NEG - 2's complement, aka invert + 1
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x51110000,}},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x1},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = (uint32_t)(-69)},
             (cua_t){INSTR_INIT, [0] = 0x51110000,}},
-        {   "NEG", false, false, 1, nZnCnO, ZCnO,
+        {   "NEG", false, false, 1, nZnCnO, ZCnO,  // inverting a 0 gets you 0xF, adding 1 carries
             (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0x0},
             (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCO,  // inverting a 0x80 gets you 0x7F, adding 1 results in signed overflows
+            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,  // inverting a 0x7F gets you 0x80, adding 1 changes nothing
+            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000001},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+
+        // NOT - pure logical, only Z flag can go high (using NEG test cases to demonstrate)
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFE},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+        {   "NEG", false, false, 1, nZnCnO, ZnCnO,
+            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x0},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},  // the ONLY Z case.
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = ~(uint32_t)(69)},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x7FFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
     };
 
     // setup

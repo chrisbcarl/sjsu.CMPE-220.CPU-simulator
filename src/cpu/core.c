@@ -282,8 +282,8 @@ int execute() {
             /* ----- arithmetic: 2 operands ----- */
             case (INS_NOT): {
                 // setting dataB is a bit jank, but this way the flags trip correctly
+                EMbus.dataB = EMbus.dataA;  // NOTE: setting in this order makes the flags work correctly
                 EMbus.dataA = ~EMbus.dataA;
-                EMbus.dataB = EMbus.dataA;  // now they're the same number and wont trip flags
                 EMbus.dataC = EMbus.dataA;
                 break;
             }
