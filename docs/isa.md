@@ -62,7 +62,7 @@ bit:   7     6  5     4     3  2  1  0
 |---        |---    |---                 |--- |---|---|---|---|---   |---                           |---  |
 |X          |`HALT` |`HALT`              |—   |0  |0  |0  |0  |`0x00`|stop the clock                |—    |
 |X          |`NOP`  |`NOP`               |—   |0  |0  |0  |1  |`0x01`|do nothing                    |—    |
-|X          |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
+|           |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
 |           |`PUSH` |`PUSH rd`           |R   |0  |1  |0  |0  |`0x20`|SP ← SP − 1; mem[SP] ← rd     |—    |
 |           |`POP`  |`POP rd`            |R   |0  |1  |0  |1  |`0x21`|rd ← mem[SP]; SP ← SP + 1     |—    |
 |           |`JUMP` |`JUMP label`        |J   |1  |1  |0  |0  |`0xA0`|PC ← address                  |—    |
@@ -109,7 +109,6 @@ bit:   7     6  5     4     3  2  1  0
 |NOT  |NOT R%u, R%u     |R   |0  |2  |1  |0  |0x50  |Z    |
 |NEG  |NEG R%u, R%u     |R   |0  |2  |1  |1  |0x51  |Z C O|
 |ADD  |ADD R%u, R%u, R%u|R   |0  |3  |1  |1  |0x71  |Z C O|
-|RET  |RET              |N   |1  |0  |0  |0  |0x80  |-    |
 
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|

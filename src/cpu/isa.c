@@ -35,7 +35,6 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
     [0x51] = {"NEG", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
-    [0x80] = {"RET", FMT_NONE, FLAG_NONE, false, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {

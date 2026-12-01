@@ -37,7 +37,6 @@ static const disassembly_case valid_instructions[] = {
     {0x51120000, "NEG R1, R2", false},
     {0x71123000, "ADD R1, R2, R3", true},
     {0x71DEF000, "ADD R13, R14, R15", true},
-    {0x80000000, "RET", false},
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
@@ -134,9 +133,9 @@ static void test_sriharsha(void) {
 int test_isa_is_valid(void) {
     // Use the opcode bytes from docs/isa.md so this checks the full ISA.
     static const uint8_t defined_opcodes[] = {
-        0x00, 0x01, 0x80,                         // HALT, NOP, RET
+        0x00, 0x01,                               // HALT, NOP,
         0x20, 0x21,                               // stack
-        0xA0, 0xA1, 0xA2,                         // jumps
+        0x80, 0xA0, 0xA1, 0xA2,                   // RET, jumps
         0x40, 0x41, 0x42, 0x43, 0x44,             // memory, move, immediates
         0x50, 0x51,                               // unary ALU
         0x70, 0x71, 0x72, 0x73, 0x74, 0x75,       // arithmetic
