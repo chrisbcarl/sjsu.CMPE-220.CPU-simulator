@@ -6,6 +6,7 @@
  * 2026-11-20 - Sriharsha Edukulla - isa.c - add ADD, POP and LOAD disassembly after review
  * 2026-11-22 - Chris Carl - isa.c - added OPCODES, isa_instruction_constructor, isa_decode is a pointer, isa_disassemble_2, and print_isa_table
  * 2026-11-23 - Chris Carl - isa.c - added (isa.c){LI/LUI in ISA_TABLE, isa_operands, isa_disassemble_2}
+ * 2026-12-01 - Chris Carl - isa.c - NEG/NOT
  */
 #include <inttypes.h>
 #include <stdio.h>

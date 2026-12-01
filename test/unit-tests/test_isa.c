@@ -3,7 +3,8 @@
  * 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from PR review
  * 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that we're implementing, need to check that they're done correctly
  * 2026-11-23 - Chris Carl - test_isa.c - added LI, LUI, ADD
- * 2026-11-25 - Sriharsha Edukulla - restored opcode and buffer checks (#67)
+ * 2026-11-25 - Sriharsha Edukulla - test_isa.c - restored opcode and buffer checks (#67)
+ * 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT
  *
  * Build and run from the repository root:
  * mkdir -p bin

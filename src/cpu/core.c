@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-01 - Chris Carl - core.c - NEG/NOT
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
  *  2026-11-22 - Chris Carl - core.c - dummy implementation for fetch/decode/execute/mem/wb (not so dummy)

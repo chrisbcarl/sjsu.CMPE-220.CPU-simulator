@@ -1,6 +1,7 @@
 /*
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
+2026-12-01 - Chris Carl - test_programs.c - NEG/NOT
 
 Build and run from the repository root:
     mkdir -p bin
