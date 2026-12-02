@@ -4,6 +4,7 @@
  * 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that we're implementing, need to check that they're done correctly
  * 2026-11-23 - Chris Carl - test_isa.c - added LI, LUI, ADD
  * 2026-11-25 - Sriharsha Edukulla - restored opcode and buffer checks (#67)
+ * 2026-12-02 - Jehu Zepeda-Silva - test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples
  *
  * Build and run from the repository root:
  * mkdir -p bin
@@ -35,6 +36,12 @@ static const disassembly_case valid_instructions[] = {
     {0x40FD0045, "LOAD R15, 69(R13)", true},
     {0x43A06969, "LI R10, 26985", false},
     {0x44306969, "LUI R3, 26985", false},
+    {0xF0120003, "BEQ R1, R2, 0x3", false},
+    {0xF1340010, "BNQ R3, R4, 0x10", false},
+    {0xF2560002, "BLT R5, R6, 0x2", false},
+    {0xF3780100, "BGT R7, R8, 0x100", false},
+    {0xF49A0000, "BLE R9, R10, 0x0", false},
+    {0xF5FEFFFF, "BGE R15, R14, 0xffff", false},  // highest target, highest registers
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
