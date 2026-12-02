@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-02 - Jehu Zepeda-Silva - core.h - D_E_bus.imm (branch target), branch_execute()
  *  2026-11-22 - isa - Chris Carl - externed some of the defines for instructions.h to use
  *  2026-11-19 - isa - Donovan Burk - structs, basic implement, compile, temps
  *  high level cycle() is repeat entry point after core_setup(), call core_teardown() to be nice :)
@@ -81,6 +82,7 @@ typedef struct D_E_bus {
     WB_ctrl wb_ctrl;
     uint32_t dataA; // Operand 1, mem address
     uint32_t dataB; // Operand 2
+    uint32_t imm;   // I-type immediate, zero-extended (branch target)
     uint8_t flags;
 } D_E_bus;
 extern D_E_bus DEbus;
@@ -127,6 +129,7 @@ int decode();
 int execute();
 uint8_t alu_flags_deassert(uint8_t flags);
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags);
+int branch_execute();
 int memory();
 int writeBack();
 
