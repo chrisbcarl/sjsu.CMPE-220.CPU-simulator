@@ -8,6 +8,7 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
+|2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
@@ -85,12 +86,12 @@ bit:   7     6  5     4     3  2  1  0
 |           |`SR`   |`SR rd, rs1, rs2`   |R   |0  |3  |1  |13 |`0x7D`|rd ← rs1 >> rs2 (zero-fill)   |Z    |
 |           |`SLA`  |`SLA rd, rs1, rs2`  |R   |0  |3  |1  |14 |`0x7E`|rd ← rs1 << rs2 (same as SL)  |Z    |
 |           |`SRA`  |`SRA rd, rs1, rs2`  |R   |0  |3  |1  |15 |`0x7F`|rd ← rs1 >> rs2 (sign-fill)   |Z    |
-|           |`BEQ`  |`BEQ rd, rs1, label`|I   |1  |3  |1  |0  |`0xF0`|if rd = rs1: PC ← imm         |Z    |
-|           |`BNQ`  |`BNQ rd, rs1, label`|I   |1  |3  |1  |1  |`0xF1`|if rd ≠ rs1: PC ← imm         |Z    |
-|           |`BLT`  |`BLT rd, rs1, label`|I   |1  |3  |1  |2  |`0xF2`|if rd < rs1: PC ← imm         |Z    |
-|           |`BGT`  |`BGT rd, rs1, label`|I   |1  |3  |1  |3  |`0xF3`|if rd > rs1: PC ← imm         |Z    |
-|           |`BLE`  |`BLE rd, rs1, label`|I   |1  |3  |1  |4  |`0xF4`|if rd ≤ rs1: PC ← imm         |Z    |
-|           |`BGE`  |`BGE rd, rs1, label`|I   |1  |3  |1  |5  |`0xF5`|if rd ≥ rs1: PC ← imm         |Z    |
+|X          |`BEQ`  |`BEQ rd, rs1, label`|I   |1  |3  |1  |0  |`0xF0`|if rd = rs1: PC ← imm         |Z    |
+|X          |`BNQ`  |`BNQ rd, rs1, label`|I   |1  |3  |1  |1  |`0xF1`|if rd ≠ rs1: PC ← imm         |Z    |
+|X          |`BLT`  |`BLT rd, rs1, label`|I   |1  |3  |1  |2  |`0xF2`|if rd < rs1: PC ← imm         |Z    |
+|X          |`BGT`  |`BGT rd, rs1, label`|I   |1  |3  |1  |3  |`0xF3`|if rd > rs1: PC ← imm         |Z    |
+|X          |`BLE`  |`BLE rd, rs1, label`|I   |1  |3  |1  |4  |`0xF4`|if rd ≤ rs1: PC ← imm         |Z    |
+|X          |`BGE`  |`BGE rd, rs1, label`|I   |1  |3  |1  |5  |`0xF5`|if rd ≥ rs1: PC ← imm         |Z    |
 
 ## Instructions by Opcode
 
@@ -104,6 +105,12 @@ bit:   7     6  5     4     3  2  1  0
 |LI   |LI R%u, %u       |I   |0  |2  |0  |3  |0x43  |-    |
 |LUI  |LUI R%u, %u      |I   |0  |2  |0  |4  |0x44  |-    |
 |ADD  |ADD R%u, R%u, R%u|R   |0  |3  |1  |1  |0x71  |Z C O|
+|BEQ  |BEQ R%u, R%u, 0x%x|I   |1  |3  |1  |0  |0xF0  |Z    |
+|BNQ  |BNQ R%u, R%u, 0x%x|I   |1  |3  |1  |1  |0xF1  |Z    |
+|BLT  |BLT R%u, R%u, 0x%x|I   |1  |3  |1  |2  |0xF2  |Z    |
+|BGT  |BGT R%u, R%u, 0x%x|I   |1  |3  |1  |3  |0xF3  |Z    |
+|BLE  |BLE R%u, R%u, 0x%x|I   |1  |3  |1  |4  |0xF4  |Z    |
+|BGE  |BGE R%u, R%u, 0x%x|I   |1  |3  |1  |5  |0xF5  |Z    |
 
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|
