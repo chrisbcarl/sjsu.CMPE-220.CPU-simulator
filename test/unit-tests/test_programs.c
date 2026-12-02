@@ -1,11 +1,12 @@
 /*
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
+2026-12-01 - Sriharsha Edukulla - arithmetic and error cases (#40)
 
 Build and run from the repository root:
     mkdir -p bin
-    cc -std=c11 -Wall -Wextra -I./src/utilities src/utilities/common.c -Isrc/cpu src/cpu/isa.c -I./src/cpu src/cpu/core.c test/isa/test_programs.c -o bin/test_programs
-    ./bin/test_isa
+    cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
+    ./bin/test_programs
 */
 #include <inttypes.h>
 #include <stdio.h>
@@ -60,11 +61,33 @@ void load_run_test(const test_program* tp) {
     // test
     for (size_t i = 0; i < ISA_NUM_GPRS; i++) {
         uint32_t expected = tp->gprs_expected[i];
-        if (expected == 0) continue;  // uninteresting or rather the rest have been uninitialized
         uint32_t value = get_register_value(i);
-        if (value != 0) assert(value == expected, "'%s' R%lu expected 0x%x, encountered 0x%x!\n", tp->program_name, i, expected, value);
+        // Zero results and registers that should stay unchanged matter too.
+        assert(value == expected, "'%s' R%lu expected 0x%x, encountered 0x%x!\n", tp->program_name, i, expected, value);
     }
     assert(get_flags() == tp->flags_expected, "'%s' FLAGS expected 0x%x, encountered 0x%x!\n", tp->program_name, tp->flags_expected, get_flags());
+}
+
+static void test_instruction_errors(void) {
+    core_reset();
+    RAM[0] = 0x74312000;  // DIV R3, R1, R2, with R2 = 0
+    set_register_value(1, 10);
+    set_register_value(3, 99);
+    set_flags(ZCO);
+    assert(core_cycle() == 3, "Division by zero should fail in execute!\n");
+    assert(get_register_value(3) == 99 && get_flags() == ZCO, "Failed DIV changed state!\n");
+
+    // A shared instruction number must not turn NEG/BLT into ADD/SUB.
+    const uint32_t other_groups[] = {0x51310000, 0xF2310000};
+    for (size_t i = 0; i < sizeof(other_groups) / sizeof(other_groups[0]); i++) {
+        core_reset();
+        RAM[0] = other_groups[i];
+        set_register_value(3, 99);
+        set_flags(ZCO);
+        assert(core_cycle() == 2, "An unsupported opcode group reached the arithmetic path!\n");
+        assert(get_register_value(3) == 99 && get_flags() == ZCO, "Unsupported instruction changed state!\n");
+    }
+
 }
 
 int main(void) {
@@ -107,52 +130,130 @@ int main(void) {
 
         // ADD R3, R1, R2 - normal, no flags
         {   "ADD(1+2)", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [3]=0x3},
+            (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [1]=0x1, [2]=0x2, [3]=0x3},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(1+2)-swap", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [2]=0x1, [1]=0x2}, (cua_t){REG_INIT, [3]=0x3},
+            (cua_t){REG_INIT, [2]=0x1, [1]=0x2}, (cua_t){REG_INIT, [2]=0x1, [1]=0x2, [3]=0x3},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
         // ADD R3, R1, R2 - create 0, expect ZO
         {   "ADD(1+-1)", false, false, 1, nZnCnO, ZCnO,
-            (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF}, (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF, [3]=0x0},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(1+-1)-swap", false, false, 1, nZnCnO, ZCnO,
-            (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF}, (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF, [3]=0x0},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(-1+1)", false, false, 1, nZnCnO, ZCnO,
-            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1, [3]=0x0},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(-1+1)-swap", false, false, 1, nZnCnO, ZCnO,
-            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x0},
+            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1, [3]=0x0},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
         // ADD R3, R1, R2 - 2 positive, go negative, expect O
         {   "ADD(0x7F+1)", false, false, 1, nZnCnO, nZnCO,
-            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1, [3]=0x80000000},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(0x7F+1)-swap", false, false, 1, nZnCnO, nZnCO,
-            (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [3]=0x80000000},
+            (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1, [3]=0x80000000},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(0x7F+0x7F)", false, false, 1, nZnCnO, nZnCO,
-            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF}, (cua_t){REG_INIT, [3]=0xFFFFFFFE},
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF, [3]=0xFFFFFFFE},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
         // ADD R3, R1, R2 - 1 negative, 1 positive, go positive, expect C
         {   "ADD(-1+2)", false, false, 1, nZnCnO, nZCnO,
-            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2}, (cua_t){REG_INIT, [3]=0x1},
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2, [3]=0x1},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(-1+2)-swap", false, false, 1, nZnCnO, nZCnO,
-            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2}, (cua_t){REG_INIT, [3]=0x1},
+            (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2}, (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2, [3]=0x1},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 
         // ADD R3, R1, R2 - 1 negative, 1 positive, go negative, expect nothing
         {   "ADD(-2+1)", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
+            (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1}, (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1, [3]=0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
         {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
+            (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1, [3]=0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+
+        // SUB clears old arithmetic flags, sets borrow, and detects signed overflow.
+        {"SUB positive", false, false, 1, ZCO | 0x80, 0x80,
+            (cua_t){REG_INIT, [1]=5, [2]=2}, (cua_t){REG_INIT, [1]=5, [2]=2, [3]=3},
+            (cua_t){INSTR_INIT, [0]=0x72312000}},
+        {"SUB zero", false, false, 1, ZCO, FLAG_Z,
+            (cua_t){REG_INIT, [1]=7, [2]=7, [3]=99}, (cua_t){REG_INIT, [1]=7, [2]=7},
+            (cua_t){INSTR_INIT, [0]=0x72312000}},
+        {"SUB borrow", false, false, 1, 0, FLAG_C,
+            (cua_t){REG_INIT, [2]=1}, (cua_t){REG_INIT, [2]=1, [3]=0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0]=0x72312000}},
+        {"SUB negative overflow", false, false, 1, 0, FLAG_O,
+            (cua_t){REG_INIT, [1]=0x80000000, [2]=1},
+            (cua_t){REG_INIT, [1]=0x80000000, [2]=1, [3]=0x7FFFFFFF},
+            (cua_t){INSTR_INIT, [0]=0x72312000}},
+        {"SUB positive overflow and borrow", false, false, 1, 0, FLAG_C | FLAG_O,
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0xFFFFFFFF},
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0xFFFFFFFF, [3]=0x80000000},
+            (cua_t){INSTR_INIT, [0]=0x72312000}},
+        {"SUB overwrites a source", false, false, 1, 0, 0,
+            (cua_t){REG_INIT, [1]=9, [2]=4}, (cua_t){REG_INIT, [1]=5, [2]=4},
+            (cua_t){INSTR_INIT, [0]=0x72112000}},
+
+        // MUL and DIV change Z only; C, O and unrelated bits survive.
+        {"MUL normal", false, false, 1, ZCO | 0x80, FLAG_C | FLAG_O | 0x80,
+            (cua_t){REG_INIT, [1]=3, [2]=7}, (cua_t){REG_INIT, [1]=3, [2]=7, [3]=21},
+            (cua_t){INSTR_INIT, [0]=0x73312000}},
+        {"MUL keeps low 32 bits", false, false, 1, 0, 0,
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2},
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2, [3]=0xFFFFFFFE},
+            (cua_t){INSTR_INIT, [0]=0x73312000}},
+        {"MUL wraps to zero", false, false, 1, FLAG_C | FLAG_O, ZCO,
+            (cua_t){REG_INIT, [1]=0x10000, [2]=0x10000, [3]=99},
+            (cua_t){REG_INIT, [1]=0x10000, [2]=0x10000},
+            (cua_t){INSTR_INIT, [0]=0x73312000}},
+        {"MUL by zero", false, false, 1, 0, FLAG_Z,
+            (cua_t){REG_INIT, [1]=7, [3]=99}, (cua_t){REG_INIT, [1]=7},
+            (cua_t){INSTR_INIT, [0]=0x73312000}},
+        {"DIV discards remainder", false, false, 1, ZCO, FLAG_C | FLAG_O,
+            (cua_t){REG_INIT, [1]=8, [2]=3}, (cua_t){REG_INIT, [1]=8, [2]=3, [3]=2},
+            (cua_t){INSTR_INIT, [0]=0x74312000}},
+        {"DIV gives zero", false, false, 1, 0, FLAG_Z,
+            (cua_t){REG_INIT, [1]=2, [2]=3, [3]=99}, (cua_t){REG_INIT, [1]=2, [2]=3},
+            (cua_t){INSTR_INIT, [0]=0x74312000}},
+        {"DIV unsigned inputs", false, false, 1, 0, 0,
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2},
+            (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2, [3]=0x7FFFFFFF},
+            (cua_t){INSTR_INIT, [0]=0x74312000}},
+        {"DIV zero numerator", false, false, 1, FLAG_C | FLAG_O, ZCO,
+            (cua_t){REG_INIT, [2]=7, [3]=99}, (cua_t){REG_INIT, [2]=7},
+            (cua_t){INSTR_INIT, [0]=0x74312000}},
+        {"DIV overwrites a source", false, false, 1, 0, 0,
+            (cua_t){REG_INIT, [1]=9, [2]=3}, (cua_t){REG_INIT, [1]=3, [2]=3},
+            (cua_t){INSTR_INIT, [0]=0x74112000}},
+
+        // ADDI uses a signed 16-bit immediate, including both boundary values.
+        {"ADDI positive", false, false, 1, ZCO, 0,
+            (cua_t){REG_INIT, [1]=7}, (cua_t){REG_INIT, [1]=7, [3]=12},
+            (cua_t){INSTR_INIT, [0]=0x75310005}},
+        {"ADDI negative gives zero", false, false, 1, 0, FLAG_Z | FLAG_C,
+            (cua_t){REG_INIT, [1]=1, [3]=99}, (cua_t){REG_INIT, [1]=1},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFF}},
+        {"ADDI negative", false, false, 1, 0, FLAG_C,
+            (cua_t){REG_INIT, [1]=7}, (cua_t){REG_INIT, [1]=7, [3]=5},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFE}},
+        {"ADDI positive overflow", false, false, 1, 0, FLAG_O,
+            (cua_t){REG_INIT, [1]=0x7FFFFFFF}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [3]=0x80000000},
+            (cua_t){INSTR_INIT, [0]=0x75310001}},
+        {"ADDI minimum immediate", false, false, 1, 0, 0,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [3]=0xFFFF8000},
+            (cua_t){INSTR_INIT, [0]=0x75318000}},
+        {"ADDI maximum immediate", false, false, 1, 0, 0,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [3]=32767},
+            (cua_t){INSTR_INIT, [0]=0x75317FFF}},
+        {"ADDI negative overflow", false, false, 1, 0, FLAG_C | FLAG_O,
+            (cua_t){REG_INIT, [1]=0x80000000}, (cua_t){REG_INIT, [1]=0x80000000, [3]=0x7FFFFFFF},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFF}},
+
     };
 
     // setup
@@ -163,6 +264,7 @@ int main(void) {
         load_run_test(tps + i);
         fprintf(stdout, "    PASSED!\n");
     }
+    test_instruction_errors();
     // teardown
     core_teardown();
 
