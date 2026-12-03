@@ -23,7 +23,7 @@ jobs:
           uname -a
           ls -lah
           pwd
-          # env  # DO NOT RUN THIS, basically it exposes all of the github secrets passed in as environment variables, lmao
+          echo do not run this  # env  # basically it exposes all of the github secrets passed in as environment variables, lmao
 
       # Makefile already runs all tests and main and if any exit poorly, dies
       - name: Make all, run all tests and main
