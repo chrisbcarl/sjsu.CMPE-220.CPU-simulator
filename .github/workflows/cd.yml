@@ -2,9 +2,11 @@
 name: Continuous Delivery (CD)
 
 on:
-  push:  # whenever there is a push targeting:
-    branches: [ "main" ]
+  # useful to keep it that way people can preview their branch's docs
   pull_request:  # whenever there is a pull_request event for a pull request targeting:
+    branches: [ "main" ]
+  # and anyway once the pull request resolves and the end product is pushed to main, the real docs get generated anyway, no harm, no foul
+  push:  # whenever there is a push targeting:
     branches: [ "main" ]
 
 jobs:
@@ -24,7 +26,7 @@ jobs:
 
       # https://kylerobots.github.io/tutorials/Automatic_Documentation/
       - name: Deploy to GitHub Pages (latest GitHub action version)
-        uses: peaceiris/actions-gh-pages@v4.1.0
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs/doxygen/html/

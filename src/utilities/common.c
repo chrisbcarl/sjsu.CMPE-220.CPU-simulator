@@ -7,8 +7,8 @@
 // #include <stdio.h>
 #include "common.h"
 
-char COMMON_BUFFER_0[COMMON_BUFFER_LEN] = {};  // temporary buffer for anyone to use
-char COMMON_BUFFER_1[COMMON_BUFFER_LEN] = {};  // temporary buffer for anyone to use
+char COMMON_BUFFER_0[COMMON_BUFFER_LEN] = {0};  // temporary buffer for anyone to use
+char COMMON_BUFFER_1[COMMON_BUFFER_LEN] = {0};  // temporary buffer for anyone to use
 
 int indexof(char* string, char c) {
     /**

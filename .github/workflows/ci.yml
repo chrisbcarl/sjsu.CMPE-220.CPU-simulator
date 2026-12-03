@@ -32,7 +32,7 @@ jobs:
 
       # the goal is to simply run the doxygen file generation. continuous delivery will publish them to github pages
       - name: Generate doxygen files, ensure no documentation build problems
-        uses: mattnotmitt/doxygen-action@v1.12.0
+        uses: mattnotmitt/doxygen-action@v1
         with:
           doxyfile-path: ./Doxyfile
           working-directory: .
