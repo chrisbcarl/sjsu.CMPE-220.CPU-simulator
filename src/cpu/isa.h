@@ -116,8 +116,8 @@
  */
 typedef enum {
     /* ----- control: 0 operands ----- */
-    OP_HALT = ISA_OP(0, 0, 0, 0),   // 0x00 [added just in case] stop the clock
-    OP_NOP = ISA_OP(0, 0, 0, 1),   // 0x01 [added just in case] do nothing
+    OP_NOP = ISA_OP(0, 0, 0, 0),   // 0x00 [added just in case] do nothing
+    OP_HALT = ISA_OP(0, 0, 0, 1),   // 0x01 [doc needed] stop the execution, return control to sim
     OP_RET = ISA_OP(1, 0, 0, 0),   // 0x80 [added, not sure if we are using?] PC ← LR
 
     /* ----- stack: 1 operand ----- */

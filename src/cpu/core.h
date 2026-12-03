@@ -18,6 +18,7 @@
 #include "isa.h"
 
 #define RAMSIZE 1024
+#define WATCHDOG_DEBUG false
 
 extern uint32_t* RAM;
 

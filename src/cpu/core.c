@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added watchdog for unhalted programs
  *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
@@ -127,9 +128,12 @@ int core_cycle() {
      *
      * @return int - Whether a core_cycle successfully executed all stages. If not, the stage number from 1-5
      */
-
+    int err = 0;;
     if(fetch()) return 1;
-    if(decode()) return 2;
+    if(err = decode()) {
+        if(err == -1) return err;
+        return 2;
+    }
     if(execute()) return 3;
     if(memory()) return 4;
     if(writeBack()) return 5;
@@ -180,6 +184,7 @@ int decode() {
      *      Set bypasses on the stages that wont contribute to the instruction's goals
      *
      * @return int - Whether this stage was successful or not
+     *      Return -1 if Halted (expected)
      */
 
     uint8_t opcode = (FDbus.ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK;
@@ -192,6 +197,8 @@ int decode() {
     uint8_t reg_rs2 = (FDbus.ir >> ISA_RS2_SHIFT) & ISA_REG_MASK;
     uint16_t imm = (FDbus.ir & ISA_IMM_MASK);
     // uint32_t addr = FDbus.ir & ISA_ADDR_MASK;
+
+    if(opcode == OP_HALT) {return -1;}
 
     // data from previous stage (none, gotta init)
     DEbus.wb_ctrl.reg_wr = false;
@@ -480,14 +487,15 @@ const char* STAGES[] = {
 
 int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool break_on_halt, uint32_t addresses_around_pc) {
     /**
-     * @authors Chris Carl
+     * @authors Chris Carl, Donovan Burk
      * Actually run this simulated core that can execute our ISA if stuff is in RAM!
      * NOTE: must have run core_setup() first! please run core_teardown() after?
+     *      
      *
      * @param clocks uint32_t - how many clocks do you want to run for?
      * @param dump_final_clock bool - want the last dump?
      * @param dump_every_clock bool - want a core dump printed every clock?
-     * @param break_on_halt bool - if you see HALT instruction, should we return from core_run?
+     * @param break_on_halt bool - if you see HALT instruction, should we return from core_run? treats halt as a valid exit
      * @param addresses_around_pc uint32_t - in the RAM portion of core_dump, how many addresses around PC to print?
      * @return int - EXIT_SUCCESS or the stage it failed on
      */
@@ -497,12 +505,33 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
     while (res == 0 && clk < clocks) {
         int res = core_cycle();
         if (dump_every_clock) core_dump(clk, addresses_around_pc);
-        if (res != 0) {
+        if (res == -1) {
+            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc-1, clk);
+            core_dump(clk, addresses_around_pc);
+            return res;
+        } else if (res != 0) {
             fprintf(stderr, "ERROR: failed at stage '%s', clock %u!\n", STAGES[res], clk);
+            core_dump(clk, addresses_around_pc);
             return res;
         }
         clk += 1;
-        if (RAM[if_s.pc] == 0 && break_on_halt) break;
+        if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) && break_on_halt) break;
+
+
+        if (RAM[if_s.pc-1] == 0) {  //checks if instruction that just ran was NOP, allows exact test programs
+            fprintf(stderr, "WATCHDOG: start: %u\n", RAM[if_s.pc]);
+            int n_empty = 0;
+            for (int i = -1; i < 20; ++i) {
+                if (RAM[if_s.pc + i] != 0) n_empty++;
+#if WATCHDOG_DEBUG
+                fprintf(stderr, "WATCHDOG: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
+#endif
+            }
+            if(n_empty == 0) {
+                fprintf(stderr, "WATCHDOG: run-on detected, program stopped\n");
+                return -2;
+            }
+        }
     };
     if (dump_final_clock && !dump_every_clock) core_dump(clk, addresses_around_pc);
     return EXIT_SUCCESS;
