@@ -1,0 +1,87 @@
+\doxysection{src/\+main.c File Reference}
+\hypertarget{main_8c}{}\label{main_8c}\index{src/main.c@{src/main.c}}
+{\ttfamily \+\#include $<$stdio.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \+\#include $<$string.\+h$>$}\newline
+{\ttfamily \+\#include "{}common.\+h"{}}\newline
+{\ttfamily \+\#include "{}core.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{main_8c_a3c04138a5bfe5d72780bb7e82a18e627}{main}} (int argc, char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}argv)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+bool \doxymbox{\hyperlink{main_8c_ae83602d2d326ab49709e6f0870486ea3}{DUMP\+\_\+\+FINAL\+\_\+\+CLOCK}} = true
+\item 
+bool \doxymbox{\hyperlink{main_8c_a9cf50fe98255384e09a0e47887b953a1}{DUMP\+\_\+\+EVERY\+\_\+\+CLOCK}} = false
+\item 
+bool \doxymbox{\hyperlink{main_8c_a326a6d1be3ba4fad737d7b33db17ebd0}{BREAK\+\_\+\+ON\+\_\+\+HALT}} = true
+\item 
+uint32\+\_\+t \doxymbox{\hyperlink{main_8c_abda6a1338058a7e89af9932c15af3a05}{CLOCKS}} = \doxymbox{\hyperlink{core_8h_a885bcb8ad2d288a04e8befbb7103b134}{RAMSIZE}}
+\item 
+uint32\+\_\+t \doxymbox{\hyperlink{main_8c_abc302455a10ed221c75979f968004670}{ADDRESSES\+\_\+\+IN\+\_\+\+DUMP}} = 5
+\end{DoxyCompactItemize}
+
+
+\label{main_8c_doc-func-members}
+\Hypertarget{main_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{main_8c_a3c04138a5bfe5d72780bb7e82a18e627}\index{main.c@{main.c}!main@{main}}
+\index{main@{main}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{main_8c_a3c04138a5bfe5d72780bb7e82a18e627} 
+int main (\begin{DoxyParamCaption}\item[{int}]{argc}{, }\item[{char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{argv}{}\end{DoxyParamCaption})}
+
+\begin{DoxyAuthor}{Authors}
+Chris Carl
+\end{DoxyAuthor}
+Entrypoint into the simulator itself. Will mostly contain user-\/interaction code for setting up simulation behavior.
+
+
+\begin{DoxyParams}{Parameters}
+{\em argc} & int -\/ CLI argument count \\
+\hline
+{\em argv} & char\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*} -\/ double array of strings, the compiled program name is always argv\+[0] \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+int -\/ EXIT\+\_\+\+SUCCESS or EXIT\+\_\+\+FAILURE
+\end{DoxyReturn}
+
+
+\label{main_8c_doc-var-members}
+\Hypertarget{main_8c_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{main_8c_abc302455a10ed221c75979f968004670}\index{main.c@{main.c}!ADDRESSES\_IN\_DUMP@{ADDRESSES\_IN\_DUMP}}
+\index{ADDRESSES\_IN\_DUMP@{ADDRESSES\_IN\_DUMP}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{ADDRESSES\_IN\_DUMP}{ADDRESSES\_IN\_DUMP}}
+{\footnotesize\ttfamily \label{main_8c_abc302455a10ed221c75979f968004670} 
+uint32\+\_\+t ADDRESSES\+\_\+\+IN\+\_\+\+DUMP = 5}
+
+\Hypertarget{main_8c_a326a6d1be3ba4fad737d7b33db17ebd0}\index{main.c@{main.c}!BREAK\_ON\_HALT@{BREAK\_ON\_HALT}}
+\index{BREAK\_ON\_HALT@{BREAK\_ON\_HALT}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{BREAK\_ON\_HALT}{BREAK\_ON\_HALT}}
+{\footnotesize\ttfamily \label{main_8c_a326a6d1be3ba4fad737d7b33db17ebd0} 
+bool BREAK\+\_\+\+ON\+\_\+\+HALT = true}
+
+\Hypertarget{main_8c_abda6a1338058a7e89af9932c15af3a05}\index{main.c@{main.c}!CLOCKS@{CLOCKS}}
+\index{CLOCKS@{CLOCKS}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{CLOCKS}{CLOCKS}}
+{\footnotesize\ttfamily \label{main_8c_abda6a1338058a7e89af9932c15af3a05} 
+uint32\+\_\+t CLOCKS = \doxymbox{\hyperlink{core_8h_a885bcb8ad2d288a04e8befbb7103b134}{RAMSIZE}}}
+
+\Hypertarget{main_8c_a9cf50fe98255384e09a0e47887b953a1}\index{main.c@{main.c}!DUMP\_EVERY\_CLOCK@{DUMP\_EVERY\_CLOCK}}
+\index{DUMP\_EVERY\_CLOCK@{DUMP\_EVERY\_CLOCK}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{DUMP\_EVERY\_CLOCK}{DUMP\_EVERY\_CLOCK}}
+{\footnotesize\ttfamily \label{main_8c_a9cf50fe98255384e09a0e47887b953a1} 
+bool DUMP\+\_\+\+EVERY\+\_\+\+CLOCK = false}
+
+\Hypertarget{main_8c_ae83602d2d326ab49709e6f0870486ea3}\index{main.c@{main.c}!DUMP\_FINAL\_CLOCK@{DUMP\_FINAL\_CLOCK}}
+\index{DUMP\_FINAL\_CLOCK@{DUMP\_FINAL\_CLOCK}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{DUMP\_FINAL\_CLOCK}{DUMP\_FINAL\_CLOCK}}
+{\footnotesize\ttfamily \label{main_8c_ae83602d2d326ab49709e6f0870486ea3} 
+bool DUMP\+\_\+\+FINAL\+\_\+\+CLOCK = true}
+

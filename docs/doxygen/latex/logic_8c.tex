@@ -1,0 +1,221 @@
+\doxysection{src/\+logic/\+logic.c File Reference}
+\hypertarget{logic_8c}{}\label{logic_8c}\index{src/logic/logic.c@{src/logic/logic.c}}
+{\ttfamily \+\#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdio.\+h$>$}\newline
+{\ttfamily \+\#include $<$logging.\+h$>$}\newline
+{\ttfamily \+\#include $<$gates.\+h$>$}\newline
+{\ttfamily \+\#include $<$logic.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{logic_8c_a158d304aceac4748dfbfb789e84d4a13}{sr\+\_\+latch}} (bool s, bool r, bool \texorpdfstring{$\ast$}{*}q, bool \texorpdfstring{$\ast$}{*}q\+\_\+not)
+\item 
+void \doxymbox{\hyperlink{logic_8c_a3e07410fda392e9c01e0cb1889b56d10}{sr\+\_\+flip\+\_\+flop}} (bool clk, bool s, bool r, bool \texorpdfstring{$\ast$}{*}q, bool \texorpdfstring{$\ast$}{*}q\+\_\+not)
+\item 
+void \doxymbox{\hyperlink{logic_8c_a043ac4e3db7874b3f7bbae87e3ca4f0d}{jk\+\_\+flip\+\_\+flop}} (bool clk, bool j, bool k, bool \texorpdfstring{$\ast$}{*}q, bool \texorpdfstring{$\ast$}{*}q\+\_\+not)
+\item 
+void \doxymbox{\hyperlink{logic_8c_a32265a3ec46d00f7a0d0b1cb414a5602}{t\+\_\+flip\+\_\+flop}} (bool clk, bool t, bool \texorpdfstring{$\ast$}{*}q, bool \texorpdfstring{$\ast$}{*}q\+\_\+not)
+\item 
+bool \doxymbox{\hyperlink{logic_8c_ad6a4ef4e44cb0c9ab5ccfa73a582cdf9}{counter\+\_\+1bit}} (bool x, bool \texorpdfstring{$\ast$}{*}clk)
+\item 
+bool \doxymbox{\hyperlink{logic_8c_abd5abbdba76810916ec9e13fe47ad61e}{counter\+\_\+2bit}} (bool x1, bool x0, bool \texorpdfstring{$\ast$}{*}clk)
+\item 
+bool \doxymbox{\hyperlink{logic_8c_a174893de1fe2c5a19056888b4934f6d5}{counter\+\_\+3bit}} (bool x2, bool x1, bool x0, bool \texorpdfstring{$\ast$}{*}clk)
+\item 
+bool \doxymbox{\hyperlink{logic_8c_a09f40fba92ffe86839712f7157353669}{counter\+\_\+4bit}} (bool x3, bool x2, bool x1, bool x0, bool \texorpdfstring{$\ast$}{*}clk)
+\end{DoxyCompactItemize}
+
+
+\label{logic_8c_doc-func-members}
+\Hypertarget{logic_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{logic_8c_ad6a4ef4e44cb0c9ab5ccfa73a582cdf9}\index{logic.c@{logic.c}!counter\_1bit@{counter\_1bit}}
+\index{counter\_1bit@{counter\_1bit}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{counter\_1bit()}{counter\_1bit()}}
+{\footnotesize\ttfamily \label{logic_8c_ad6a4ef4e44cb0c9ab5ccfa73a582cdf9} 
+bool counter\+\_\+1bit (\begin{DoxyParamCaption}\item[{bool}]{x}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{clk}{}\end{DoxyParamCaption})}
+
+Cannonically just use a single t-\/ff that just goes up when the clock goes up. NOTE: !q is the actual counter current value, not q... TODO: for now, this thing runs in a loop, but should somehow be syncrhonized globally 
+\begin{DoxyParams}{Parameters}
+{\em bool} & x -\/ initial value (counting up from) \\
+\hline
+{\em bool\texorpdfstring{$\ast$}{*}} & clk \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+bool -\/ when counter is done
+\end{DoxyReturn}
+\Hypertarget{logic_8c_abd5abbdba76810916ec9e13fe47ad61e}\index{logic.c@{logic.c}!counter\_2bit@{counter\_2bit}}
+\index{counter\_2bit@{counter\_2bit}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{counter\_2bit()}{counter\_2bit()}}
+{\footnotesize\ttfamily \label{logic_8c_abd5abbdba76810916ec9e13fe47ad61e} 
+bool counter\+\_\+2bit (\begin{DoxyParamCaption}\item[{bool}]{x1}{, }\item[{bool}]{x0}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{clk}{}\end{DoxyParamCaption})}
+
+Cannonically it\textquotesingle{}s 2 t-\/ff stitched together, when 1st resets, the next toggles. NOTE: !q is the actual counter current value, not q... TODO: for now, this thing runs in a loop, but should somehow be syncrhonized globally 
+\begin{DoxyParams}{Parameters}
+{\em bool} & x1 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x0 -\/ initial value (counting up from) \\
+\hline
+{\em bool\texorpdfstring{$\ast$}{*}} & clk \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+bool -\/ when counter is done
+\end{DoxyReturn}
+\Hypertarget{logic_8c_a174893de1fe2c5a19056888b4934f6d5}\index{logic.c@{logic.c}!counter\_3bit@{counter\_3bit}}
+\index{counter\_3bit@{counter\_3bit}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{counter\_3bit()}{counter\_3bit()}}
+{\footnotesize\ttfamily \label{logic_8c_a174893de1fe2c5a19056888b4934f6d5} 
+bool counter\+\_\+3bit (\begin{DoxyParamCaption}\item[{bool}]{x2}{, }\item[{bool}]{x1}{, }\item[{bool}]{x0}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{clk}{}\end{DoxyParamCaption})}
+
+Cannonically it\textquotesingle{}s 3 t-\/ff stitched together, when 1st AND 2nd resets, the 3rd toggles. NOTE: !q is the actual counter current value, not q... TODO: for now, this thing runs in a loop, but should somehow be syncrhonized globally 
+\begin{DoxyParams}{Parameters}
+{\em bool} & x2 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x1 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x0 -\/ initial value (counting up from) \\
+\hline
+{\em bool\texorpdfstring{$\ast$}{*}} & clk \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+bool -\/ when counter is done
+\end{DoxyReturn}
+\Hypertarget{logic_8c_a09f40fba92ffe86839712f7157353669}\index{logic.c@{logic.c}!counter\_4bit@{counter\_4bit}}
+\index{counter\_4bit@{counter\_4bit}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{counter\_4bit()}{counter\_4bit()}}
+{\footnotesize\ttfamily \label{logic_8c_a09f40fba92ffe86839712f7157353669} 
+bool counter\+\_\+4bit (\begin{DoxyParamCaption}\item[{bool}]{x3}{, }\item[{bool}]{x2}{, }\item[{bool}]{x1}{, }\item[{bool}]{x0}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{clk}{}\end{DoxyParamCaption})}
+
+Cannonically it\textquotesingle{}s 4 t-\/ff stitched together
+\begin{DoxyItemize}
+\item when 1st AND 2nd resets, the 3rd toggles.
+\item when 1st AND 2nd AND 3rd resets, the 4th toggles. NOTE: !q is the actual counter current value, not q... USAGE: counts from \+[2\texorpdfstring{$^\wedge$}{\string^}n -\/ 1 -\/ initial -\/ 1, 2\texorpdfstring{$^\wedge$}{\string^}n -\/ 1]
+\item if you set the counter to 3
+\begin{DoxyItemize}
+\item you\textquotesingle{}ll have 3 iterations
+\item count up from 1101 to 1111 (3 total numbers), \+[13, 14, 15]
+\end{DoxyItemize}
+\item if you set counter to 9,
+\begin{DoxyItemize}
+\item you\textquotesingle{}ll have 9 iterations
+\item count up from 0111 to 1111 (9 total numbers), \+[7, 8, 9, 10, 11, 12, 13, 14, 15] TODO: for now, this thing runs in a loop, but should somehow be syncrhonized globally 
+\begin{DoxyParams}{Parameters}
+{\em bool} & x3 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x2 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x1 -\/ initial value (counting up from) \\
+\hline
+{\em bool} & x0 -\/ initial value (counting up from) \\
+\hline
+{\em bool\texorpdfstring{$\ast$}{*}} & clk \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+bool -\/ when counter is done
+\end{DoxyReturn}
+
+\end{DoxyItemize}
+\end{DoxyItemize}\Hypertarget{logic_8c_a043ac4e3db7874b3f7bbae87e3ca4f0d}\index{logic.c@{logic.c}!jk\_flip\_flop@{jk\_flip\_flop}}
+\index{jk\_flip\_flop@{jk\_flip\_flop}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{jk\_flip\_flop()}{jk\_flip\_flop()}}
+{\footnotesize\ttfamily \label{logic_8c_a043ac4e3db7874b3f7bbae87e3ca4f0d} 
+void jk\+\_\+flip\+\_\+flop (\begin{DoxyParamCaption}\item[{bool}]{clk}{, }\item[{bool}]{j}{, }\item[{bool}]{k}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q\+\_\+not}{}\end{DoxyParamCaption})}
+
+Cannonically its an SR latch gated by clk, J, K with 3 input AND gates on the clock feeding into R, S (SR latch upside down). NO RACE CONDITION (J = K = 1) means toggle
+\begin{DoxyItemize}
+\item R = AND(J, clk, !Q)
+\item S = AND(\+K, clk, Q)
+\item simply, the action table becomes: 
+\begin{DoxyTable}{3}{}{}{1}
+\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}S  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}R  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Action  \\
+0  &0  &HOLD  \\
+1  &0  &SET  \\
+0  &1  &RESET  \\
+1  &1  &TOGGLE  \\
+\end{DoxyTable}
+
+\end{DoxyItemize}\Hypertarget{logic_8c_a3e07410fda392e9c01e0cb1889b56d10}\index{logic.c@{logic.c}!sr\_flip\_flop@{sr\_flip\_flop}}
+\index{sr\_flip\_flop@{sr\_flip\_flop}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{sr\_flip\_flop()}{sr\_flip\_flop()}}
+{\footnotesize\ttfamily \label{logic_8c_a3e07410fda392e9c01e0cb1889b56d10} 
+void sr\+\_\+flip\+\_\+flop (\begin{DoxyParamCaption}\item[{bool}]{clk}{, }\item[{bool}]{s}{, }\item[{bool}]{r}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q\+\_\+not}{}\end{DoxyParamCaption})}
+
+Cannonically its an SR latch gated by clock-\/gated inputs
+\begin{DoxyItemize}
+\item each input is clk gated with AND gates if clk enabled: sr\+\_\+latch(s, r, q, !q) else: sr\+\_\+latch(0, 0, q, !q) /\+/ hold
+\end{DoxyItemize}\Hypertarget{logic_8c_a158d304aceac4748dfbfb789e84d4a13}\index{logic.c@{logic.c}!sr\_latch@{sr\_latch}}
+\index{sr\_latch@{sr\_latch}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{sr\_latch()}{sr\_latch()}}
+{\footnotesize\ttfamily \label{logic_8c_a158d304aceac4748dfbfb789e84d4a13} 
+void sr\+\_\+latch (\begin{DoxyParamCaption}\item[{bool}]{s}{, }\item[{bool}]{r}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q\+\_\+not}{}\end{DoxyParamCaption})}
+
+
+\begin{DoxyParams}{Parameters}
+{\em bool} & s -\/ input \\
+\hline
+{\em bool} & bool r -\/ input \\
+\hline
+{\em bool} & bool\texorpdfstring{$\ast$}{*} q -\/ input/\+output (prior latched value) \\
+\hline
+{\em bool} & bool\texorpdfstring{$\ast$}{*} q\+\_\+not -\/ input/\+output (prior latched inverse value) Cannonically its the first latch
+\begin{DoxyItemize}
+\item 2 NOR (NAND implementable but then you do !S !R)
+\begin{DoxyItemize}
+\item !(S\texorpdfstring{$\vert$}{|}Q)=!Q
+\item !(R\texorpdfstring{$\vert$}{|}!Q)=Q
+\end{DoxyItemize}
+\item sequential, depends on previous value of q
+\begin{DoxyItemize}
+\item HAS A RACE CONDITION (S, R = 1)
+\item READING FROM WHO SET 1 FIRST...
+\begin{DoxyItemize}
+\item if S is set first, then read the top operation first
+\item if R is set first, then read the 2nd operation first...
+\end{DoxyItemize}
+\end{DoxyItemize}
+\item assume Q initialized to 0 \begin{DoxyTableNested}{11}{1}
+\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Q  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}!Q  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}S  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}R  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}first  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}calc  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}second  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}calc  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Q2  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}!\+Q2  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Action  \\
+0  &1  &0  &0  &!(S or Q)=!Q  &!(0 or 0)=1  &!(R or !Q)=Q  &!(0 or 1)=0  &0  &1  &HOLD  \\
+0  &1  &1  &0  &!(S or Q)=!Q  &!(1 or 0)=0  &!(R or !Q)=Q  &!(0 or 0)=1  &1  &0  &SET  \\
+1  &0  &0  &0  &!(S or Q)=!Q  &!(0 or 1)=0  &!(R or !Q)=Q  &!(0 or 0)=1  &1  &0  &HOLD  \\
+1  &0  &0  &1  &{\bfseries{!(R or !Q)=Q}}  &!(1 or 1)=0  &{\bfseries{!(S or Q)=!Q}}  &!(0 or 0)=1  &0  &1  &RESET  \\
+0  &1  &0  &0  &!(S or Q)=!Q  &!(0 or 0)=1  &!(R or !Q)=Q  &!(0 or 1)=0  &0  &1  &HOLD  \\
+0  &1  &1  &1  &!(S or Q)=!Q  &!(1 or 0)=0  &!(R or !Q)=Q  &!(1 or 0)=0  &0  &0  &INVALID, CONTRADICTION  \\
+\end{DoxyTableNested}
+
+\item simply, the action table becomes: \begin{DoxyTableNested}{3}{1}
+\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}S  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}R  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Action  \\
+0  &0  &HOLD  \\
+1  &0  &SET  \\
+0  &1  &RESET  \\
+1  &1  &CONTRADICTION  \\
+\end{DoxyTableNested}
+
+\end{DoxyItemize}\\
+\hline
+\end{DoxyParams}
+\Hypertarget{logic_8c_a32265a3ec46d00f7a0d0b1cb414a5602}\index{logic.c@{logic.c}!t\_flip\_flop@{t\_flip\_flop}}
+\index{t\_flip\_flop@{t\_flip\_flop}!logic.c@{logic.c}}
+\doxysubsubsection{\texorpdfstring{t\_flip\_flop()}{t\_flip\_flop()}}
+{\footnotesize\ttfamily \label{logic_8c_a32265a3ec46d00f7a0d0b1cb414a5602} 
+void t\+\_\+flip\+\_\+flop (\begin{DoxyParamCaption}\item[{bool}]{clk}{, }\item[{bool}]{t}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{q\+\_\+not}{}\end{DoxyParamCaption})}
+
+Cannonically its a JK latch whose J/\+K pins are tied together as T.
+\begin{DoxyItemize}
+\item just literally use the non-\/race condition J = K = 1 = toggle on purpose.
+\item if T and clock, flip
+\item else, remember
+\item simply, the action table becomes: 
+\begin{DoxyTable}{3}{}{}{1}
+\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}T  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}clk  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Action  \\
+0  &0  &HOLD  \\
+1  &0  &HOLD  \\
+0  &1  &HOLD  \\
+1  &1  &TOGGLE  \\
+\end{DoxyTable}
+
+\end{DoxyItemize}

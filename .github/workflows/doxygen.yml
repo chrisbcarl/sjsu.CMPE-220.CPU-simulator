@@ -1,0 +1,15 @@
+# https://github.com/mattnotmitt/doxygen-action
+name: Generate Doxygen documentation
+
+on:
+  push:  # whenever there is a push targeting:
+    branches: [ "main" ]
+  pull_request:  # whenever there is a pull_request event for a pull request targeting:
+    branches: [ "main" ]
+
+jobs:
+  generate-docs:
+    uses: mattnotmitt/doxygen-action@v1.9.5
+    with:
+        working-directory: '.'
+        doxyfile-path: './Doxygen'

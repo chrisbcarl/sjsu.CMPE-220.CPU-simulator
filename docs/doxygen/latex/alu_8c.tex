@@ -1,0 +1,38 @@
+\doxysection{src/\+ip/\+alu.c File Reference}
+\hypertarget{alu_8c}{}\label{alu_8c}\index{src/ip/alu.c@{src/ip/alu.c}}
+{\ttfamily \+\#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdint.\+h$>$}\newline
+{\ttfamily \+\#include $<$stddef.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdio.\+h$>$}\newline
+{\ttfamily \+\#include $<$registers.\+h$>$}\newline
+{\ttfamily \+\#include $<$alu.\+h$>$}\newline
+{\ttfamily \+\#include $<$logging.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{alu_8c_a4346d2ee20ffdf668a002f02c980e1f3}{adder}} (uint8\+\_\+t bits, bool \texorpdfstring{$\ast$}{*}x, bool \texorpdfstring{$\ast$}{*}y, bool \texorpdfstring{$\ast$}{*}s)
+\end{DoxyCompactItemize}
+
+
+\label{alu_8c_doc-func-members}
+\Hypertarget{alu_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{alu_8c_a4346d2ee20ffdf668a002f02c980e1f3}\index{alu.c@{alu.c}!adder@{adder}}
+\index{adder@{adder}!alu.c@{alu.c}}
+\doxysubsubsection{\texorpdfstring{adder()}{adder()}}
+{\footnotesize\ttfamily \label{alu_8c_a4346d2ee20ffdf668a002f02c980e1f3} 
+void adder (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{bits}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{x}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{y}{, }\item[{bool \texorpdfstring{$\ast$}{*}}]{s}{}\end{DoxyParamCaption})}
+
+BIG ENDIAN adder implemented using registers and flags and such x\+[4] = \{1,0,0,0\} is 0x1000... MSB in lowest address already works with 2\textquotesingle{}s compliment for subtraction
+
+
+\begin{DoxyParams}{Parameters}
+{\em bits} & uint8\+\_\+t \\
+\hline
+{\em x} & bool\texorpdfstring{$\ast$}{*} -\/ input big endian array of size bits \\
+\hline
+{\em y} & bool\texorpdfstring{$\ast$}{*} -\/ input big endian array of size bits \\
+\hline
+{\em s} & bool\texorpdfstring{$\ast$}{*} -\/ output big endian array of size bits\\
+\hline
+\end{DoxyParams}

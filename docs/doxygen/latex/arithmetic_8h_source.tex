@@ -1,0 +1,40 @@
+\doxysection{arithmetic.\+h}
+\hypertarget{arithmetic_8h_source}{}\label{arithmetic_8h_source}\index{src/logic/arithmetic.h@{src/logic/arithmetic.h}}
+\doxymbox{\hyperlink{arithmetic_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ H\_ARITHMETIC}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ H\_ARITHMETIC}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ stdlib}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <stddef.h>}\ \ \textcolor{comment}{//\ size\_t}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ project}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <\doxymbox{\hyperlink{gates_8h}{gates.h}}>}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{arithmetic_8c_a4cc4d4f73e6881e28950bac6b6fa17be}{half\_adder}}(\textcolor{keywordtype}{bool}\ x,\ \textcolor{keywordtype}{bool}\ y,\ \textcolor{keywordtype}{bool}*\ c);}
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{arithmetic_8c_a2540faf8a2a5d746f0e12f9a1f420bde}{full\_adder}}(\textcolor{keywordtype}{bool}\ x,\ \textcolor{keywordtype}{bool}\ y,\ \textcolor{keywordtype}{bool}*\ c);}
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{arithmetic_8c_a956408ac4065e8f96f7615e08b04605c}{adder\_2bit}}(}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ x1,\ \textcolor{keywordtype}{bool}\ \ x0,}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ y1,\ \textcolor{keywordtype}{bool}\ \ y0,}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{bool}*\ s1,\ \textcolor{keywordtype}{bool}*\ s0,}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{bool}*\ c}
+\DoxyCodeLine{00019\ );}
+\DoxyCodeLine{00020\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{arithmetic_8c_afe38b7eca011292bcf3f4454f2c0784c}{adder\_4bit}}(}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ x3,\ \textcolor{keywordtype}{bool}\ \ x2,\ \textcolor{keywordtype}{bool}\ \ x1,\ \textcolor{keywordtype}{bool}\ \ x0,}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ y3,\ \textcolor{keywordtype}{bool}\ \ y2,\ \textcolor{keywordtype}{bool}\ \ y1,\ \textcolor{keywordtype}{bool}\ \ y0,}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}*\ s3,\ \textcolor{keywordtype}{bool}*\ s2,\ \textcolor{keywordtype}{bool}*\ s1,\ \textcolor{keywordtype}{bool}*\ s0,}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{bool}*\ c}
+\DoxyCodeLine{00025\ );}
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{arithmetic_8c_a309458f5fa15f091d2099f97ed97ce0f}{adder\_8bit}}(}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ x7,\ \textcolor{keywordtype}{bool}\ \ x6,\ \textcolor{keywordtype}{bool}\ \ x5,\ \textcolor{keywordtype}{bool}\ \ x4,\ \textcolor{keywordtype}{bool}\ \ x3,\ \textcolor{keywordtype}{bool}\ \ x2,\ \textcolor{keywordtype}{bool}\ \ x1,\ \textcolor{keywordtype}{bool}\ \ x0,}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ y7,\ \textcolor{keywordtype}{bool}\ \ y6,\ \textcolor{keywordtype}{bool}\ \ y5,\ \textcolor{keywordtype}{bool}\ \ y4,\ \textcolor{keywordtype}{bool}\ \ y3,\ \textcolor{keywordtype}{bool}\ \ y2,\ \textcolor{keywordtype}{bool}\ \ y1,\ \textcolor{keywordtype}{bool}\ \ y0,}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{bool}*\ s7,\ \textcolor{keywordtype}{bool}*\ s6,\ \textcolor{keywordtype}{bool}*\ s5,\ \textcolor{keywordtype}{bool}*\ s4,\ \textcolor{keywordtype}{bool}*\ s3,\ \textcolor{keywordtype}{bool}*\ s2,\ \textcolor{keywordtype}{bool}*\ s1,\ \textcolor{keywordtype}{bool}*\ s0,}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{bool}*\ c}
+\DoxyCodeLine{00031\ );}
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{size\_t}\ \doxymbox{\hyperlink{arithmetic_8c_ab80fcd9da0dd5a7e8dc0580f6db64c48}{adder\_nbit}}(\textcolor{keywordtype}{size\_t}\ bits,\ \textcolor{keywordtype}{size\_t}\ x,\ \textcolor{keywordtype}{size\_t}\ y,\ \textcolor{keywordtype}{bool}*\ c);}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

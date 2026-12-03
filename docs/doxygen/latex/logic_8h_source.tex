@@ -1,0 +1,22 @@
+\doxysection{logic.\+h}
+\hypertarget{logic_8h_source}{}\label{logic_8h_source}\index{src/logic/logic.h@{src/logic/logic.h}}
+\doxymbox{\hyperlink{logic_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ H\_LOGIC}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ H\_LOGIC}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{comment}{//\ stdlib}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{logic_8c_a158d304aceac4748dfbfb789e84d4a13}{sr\_latch}}(\textcolor{keywordtype}{bool}\ s,\ \textcolor{keywordtype}{bool}\ r,\ \textcolor{keywordtype}{bool}*\ q,\ \textcolor{keywordtype}{bool}*\ q\_not);}
+\DoxyCodeLine{00008\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{logic_8c_a3e07410fda392e9c01e0cb1889b56d10}{sr\_flip\_flop}}(\textcolor{keywordtype}{bool}\ clk,\ \textcolor{keywordtype}{bool}\ s,\ \textcolor{keywordtype}{bool}\ r,\ \textcolor{keywordtype}{bool}*\ q,\ \textcolor{keywordtype}{bool}*\ q\_not);}
+\DoxyCodeLine{00009\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{logic_8c_a043ac4e3db7874b3f7bbae87e3ca4f0d}{jk\_flip\_flop}}(\textcolor{keywordtype}{bool}\ clk,\ \textcolor{keywordtype}{bool}\ j,\ \textcolor{keywordtype}{bool}\ k,\ \textcolor{keywordtype}{bool}*\ q,\ \textcolor{keywordtype}{bool}*\ q\_not);}
+\DoxyCodeLine{00010\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{logic_8c_a32265a3ec46d00f7a0d0b1cb414a5602}{t\_flip\_flop}}(\textcolor{keywordtype}{bool}\ clk,\ \textcolor{keywordtype}{bool}\ t,\ \textcolor{keywordtype}{bool}*\ q,\ \textcolor{keywordtype}{bool}*\ q\_not);}
+\DoxyCodeLine{00011\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{logic_8c_ad6a4ef4e44cb0c9ab5ccfa73a582cdf9}{counter\_1bit}}(\textcolor{keywordtype}{bool}\ x,\ \textcolor{keywordtype}{bool}*\ clk);}
+\DoxyCodeLine{00012\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{logic_8c_abd5abbdba76810916ec9e13fe47ad61e}{counter\_2bit}}(\textcolor{keywordtype}{bool}\ x1,\ \textcolor{keywordtype}{bool}\ y0,\ \textcolor{keywordtype}{bool}*\ clk);}
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{logic_8c_a174893de1fe2c5a19056888b4934f6d5}{counter\_3bit}}(\textcolor{keywordtype}{bool}\ x2,\ \textcolor{keywordtype}{bool}\ x1,\ \textcolor{keywordtype}{bool}\ x0,\ \textcolor{keywordtype}{bool}*\ clk);}
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{logic_8c_a09f40fba92ffe86839712f7157353669}{counter\_4bit}}(\textcolor{keywordtype}{bool}\ x3,\ \textcolor{keywordtype}{bool}\ x2,\ \textcolor{keywordtype}{bool}\ x1,\ \textcolor{keywordtype}{bool}\ x0,\ \textcolor{keywordtype}{bool}*\ clk);}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

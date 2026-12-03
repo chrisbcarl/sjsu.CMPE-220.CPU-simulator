@@ -1,0 +1,135 @@
+\doxysection{core.\+h}
+\hypertarget{core_8h_source}{}\label{core_8h_source}\index{src/cpu/core.h@{src/cpu/core.h}}
+\doxymbox{\hyperlink{core_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{isa_8h}{isa.h}}"{}}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#define\ RAMSIZE\ 1024}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keyword}{extern}\ uint32\_t*\ \doxymbox{\hyperlink{core_8c_a543a2a8768fd0de88e40628cfaf9acf8}{RAM}};\ \ \ \ \ \ \ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_i_f}{IF}}\ \{}
+\DoxyCodeLine{00028\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_i_f_ab24f9f9bb8c57ca751fa7761886c6903}{pc}};\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00029\ \}\ \doxymbox{\hyperlink{struct_i_f}{IF}};}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_i_d}{ID}}\ \{}
+\DoxyCodeLine{00032\ \ \ \ \ uint32\_t*\ \doxymbox{\hyperlink{struct_i_d_a8a73734970a6089afc4c401fef5f8893}{registers}};}
+\DoxyCodeLine{00033\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_i_d_a8bd528417ce61490f674f1ae996bd18e}{flags}};\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ LSB\ to\ MSB:\ ZCO}}
+\DoxyCodeLine{00034\ \}\ \doxymbox{\hyperlink{struct_i_d}{ID}};}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_e_x}{EX}}\ \{}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{comment}{//\ add\ as\ needed?}}
+\DoxyCodeLine{00038\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_e_x_aff9e7cc8e4d13cb248bb1b2c7f00767f}{temp}};}
+\DoxyCodeLine{00039\ \}\ \doxymbox{\hyperlink{struct_e_x}{EX}};}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_m_e_m}{MEM}}\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{comment}{//\ add\ as\ needed?}}
+\DoxyCodeLine{00043\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_m_e_m_a1da8b3923354636959f2a9e4e63d56a4}{temp}};}
+\DoxyCodeLine{00044\ \}\ \doxymbox{\hyperlink{struct_m_e_m}{MEM}};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_w_b}{WB}}\ \{}
+\DoxyCodeLine{00047\ \ \ \ \ uint32\_t*\ \doxymbox{\hyperlink{struct_w_b_af6ac1b662e35bfe0fa18ea38498f305a}{pc}};}
+\DoxyCodeLine{00048\ \ \ \ \ uint32\_t**\ \doxymbox{\hyperlink{struct_w_b_a98937a02ec8d738516bab5fb4a0a4c2b}{registers}};}
+\DoxyCodeLine{00049\ \}\ \doxymbox{\hyperlink{struct_w_b}{WB}};}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{//\ feel\ free\ to\ request\ more\ control\ sigs,\ will\ add\ in\ small\ PR's\ during\ branch\ work.}}
+\DoxyCodeLine{00052\ \textcolor{comment}{//\ Only\ trim\ at\ safe\ points.}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_e_x__ctrl}{EX\_ctrl}}\ \{}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_e_x__ctrl_ac49208bf037d7c9407f566f33afb6258}{alu}};}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_e_x__ctrl_a907f6ab501604ca833061da78173c6d2}{bypass}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00057\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_e_x__ctrl_adfdef454ac1f9dfd7ead440583d14fdb}{ops}};}
+\DoxyCodeLine{00058\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_e_x__ctrl_ad4b39e2f92e1c3ce932aa793124bb78a}{ins}};}
+\DoxyCodeLine{00059\ \}\ \doxymbox{\hyperlink{struct_e_x__ctrl}{EX\_ctrl}};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}}\ \{}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_m_e_m__ctrl_a6599c29320fa767a52e91d6ecb9bf65c}{write}};}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_m_e_m__ctrl_a261e9570492a609f82db81848fcc77f6}{read}};}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_m_e_m__ctrl_a0299b37993658e9356b79fa0d317de53}{bypass}};}
+\DoxyCodeLine{00065\ \}\ \doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}};}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}}\ \{}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_w_b__ctrl_ac70d42d7ee6dcbb212757b3f9360db38}{reg\_wr}};}
+\DoxyCodeLine{00069\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_w_b__ctrl_afe114df5f01e769cb2a3290620a0d5e3}{reg\_target}};}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_w_b__ctrl_a3d07cfe39ac8bbd7d0ce2bb412d682a4}{pc\_inc}};}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_w_b__ctrl_a9f9c3df231421aef487f0f4f19faf73e}{pc\_wr}};}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_w_b__ctrl_a8e51cdcc7368e83bc70fcefbe26e3b78}{branch}};}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_w_b__ctrl_aba285ca3f5ed5662519eec62db04f296}{jump}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00074\ \}\ \doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}};}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_f___d__bus}{F\_D\_bus}}\ \{}
+\DoxyCodeLine{00077\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_f___d__bus_a93d4e45a705322f0a51097df3c50c462}{ir}};}
+\DoxyCodeLine{00078\ \}\ \doxymbox{\hyperlink{struct_f___d__bus}{F\_D\_bus}};}
+\DoxyCodeLine{00079\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_f___d__bus}{F\_D\_bus}}\ \doxymbox{\hyperlink{core_8c_a24e0ef33f0424246e1f46c84a6cb7b04}{FDbus}};}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_d___e__bus}{D\_E\_bus}}\ \{}
+\DoxyCodeLine{00082\ \ \ \ \ \doxymbox{\hyperlink{struct_e_x__ctrl}{EX\_ctrl}}\ \doxymbox{\hyperlink{struct_d___e__bus_a8cef086844f4bfcef4639cfb07f58041}{ex\_ctrl}};}
+\DoxyCodeLine{00083\ \ \ \ \ \doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}}\ \doxymbox{\hyperlink{struct_d___e__bus_aa8f19e60cde0ba10da1464d64f6b38c9}{mem\_ctrl}};}
+\DoxyCodeLine{00084\ \ \ \ \ \doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}}\ \doxymbox{\hyperlink{struct_d___e__bus_ac109f38b409a1ab00333d414269ecf5c}{wb\_ctrl}};}
+\DoxyCodeLine{00085\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_d___e__bus_ab0cc7e20f4f5abb82f8316c54dc06d30}{dataA}};\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00086\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_d___e__bus_a9e57cbce9957a4baa66c0d6ce4ce59ee}{dataB}};\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00087\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_d___e__bus_a875fb869434a3cfe4807775b4d6f17ff}{flags}};}
+\DoxyCodeLine{00088\ \}\ \doxymbox{\hyperlink{struct_d___e__bus}{D\_E\_bus}};}
+\DoxyCodeLine{00089\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_d___e__bus}{D\_E\_bus}}\ \doxymbox{\hyperlink{core_8c_aec1ff49257f558c736fea23f2e1b9fe6}{DEbus}};}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_e___m__bus}{E\_M\_bus}}\ \{}
+\DoxyCodeLine{00092\ \ \ \ \ \doxymbox{\hyperlink{struct_e_x__ctrl}{EX\_ctrl}}\ \doxymbox{\hyperlink{struct_e___m__bus_a2c9be449157e32dfabfb344dde573b98}{ex\_ctrl}};}
+\DoxyCodeLine{00093\ \ \ \ \ \doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}}\ \doxymbox{\hyperlink{struct_e___m__bus_a9f76920b897ba18b7a0c76a502711e42}{mem\_ctrl}};}
+\DoxyCodeLine{00094\ \ \ \ \ \doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}}\ \doxymbox{\hyperlink{struct_e___m__bus_a6ef982881a33b5ba105d2cab73c5c7e7}{wb\_ctrl}};}
+\DoxyCodeLine{00095\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_e___m__bus_a8f769b506f93da39bd7333f44b6fbd92}{dataA}};}
+\DoxyCodeLine{00096\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_e___m__bus_a5eef4334c410c79befd88071c65ad08a}{dataB}};}
+\DoxyCodeLine{00097\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_e___m__bus_a17174c151ddad6bfa57402bd1e964cc0}{dataC}};\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00098\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_e___m__bus_af9419b8f1b8acc66788b0b93a64c3681}{flags}};}
+\DoxyCodeLine{00099\ \}\ \doxymbox{\hyperlink{struct_e___m__bus}{E\_M\_bus}};}
+\DoxyCodeLine{00100\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_e___m__bus}{E\_M\_bus}}\ \doxymbox{\hyperlink{core_8c_a56baad9dac7c9a9d6d4010a94e036967}{EMbus}};}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_m_e_m__bus}{MEM\_bus}}\ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}}\ \doxymbox{\hyperlink{struct_m_e_m__bus_ae39666dc3c7a16f7dd533568f37f8d44}{mem\_ctrl}};}
+\DoxyCodeLine{00104\ \ \ \ \ \doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}}\ \doxymbox{\hyperlink{struct_m_e_m__bus_abbf8eab8bfb22e846fdd33c033d0a676}{wb\_ctrl}};}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_m_e_m__bus_a62f58b589b318735aa73f9e931f4a783}{rd}};}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_m_e_m__bus_aac48ae55c6e93411dbc391dc0fcad549}{wr}};}
+\DoxyCodeLine{00107\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_m_e_m__bus_af00c89a3ef517f81cd372adbbaf58164}{addr}};}
+\DoxyCodeLine{00108\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_m_e_m__bus_a3822e862e4b84be8940438858e426a1c}{wr\_data}};}
+\DoxyCodeLine{00109\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_m_e_m__bus_a83ccb4572760b0f79ed4929de75a99c4}{rd\_data}};}
+\DoxyCodeLine{00110\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_m_e_m__bus_a1eed91ac2884414ab39fc9182c8ff8da}{flags}};}
+\DoxyCodeLine{00111\ \}\ \doxymbox{\hyperlink{struct_m_e_m__bus}{MEM\_bus}};}
+\DoxyCodeLine{00112\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_m_e_m__bus}{MEM\_bus}}\ \doxymbox{\hyperlink{core_8c_a0805823b8b2859164150f348690c2ef1}{MEMbus}};}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_m___w__bus}{M\_W\_bus}}\ \{}
+\DoxyCodeLine{00115\ \ \ \ \ \doxymbox{\hyperlink{struct_m_e_m__ctrl}{MEM\_ctrl}}\ \doxymbox{\hyperlink{struct_m___w__bus_a469749639e2c1127e8b2fdc85a043308}{mem\_ctrl}};}
+\DoxyCodeLine{00116\ \ \ \ \ \doxymbox{\hyperlink{struct_w_b__ctrl}{WB\_ctrl}}\ \doxymbox{\hyperlink{struct_m___w__bus_aab544cb7f7c56ff94ea5ae6049110330}{wb\_ctrl}};}
+\DoxyCodeLine{00117\ \ \ \ \ uint32\_t\ \doxymbox{\hyperlink{struct_m___w__bus_add1893b54a98118b20840036462d61d7}{dataC}};}
+\DoxyCodeLine{00118\ \ \ \ \ uint8\_t\ \doxymbox{\hyperlink{struct_m___w__bus_a09a363e4f0716b9c88d6ae6dc027f27b}{flags}};}
+\DoxyCodeLine{00119\ \}\ \doxymbox{\hyperlink{struct_m___w__bus}{M\_W\_bus}};}
+\DoxyCodeLine{00120\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_m___w__bus}{M\_W\_bus}}\ \doxymbox{\hyperlink{core_8c_a6c3b67da0ce66ee56aaebf287643e78a}{MWbus}};}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_aefac958676fb603a76f8ee131c4a40ed}{core\_setup}}();}
+\DoxyCodeLine{00123\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{core_8c_aaa3321c9704bce9b23ea42439a2ee5d5}{core\_reset}}();}
+\DoxyCodeLine{00124\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_af98c8868e684be23c9feb71644224b4d}{core\_cycle}}();}
+\DoxyCodeLine{00125\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a205d5d42719e80796a653ab448a48122}{core\_teardown}}();}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \textcolor{comment}{//\ TODO:\ Move\ definitions\ and\ implementation\ to\ own\ files?}}
+\DoxyCodeLine{00128\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a746286dbc29b2fa18177bbd250445ed7}{fetch}}();}
+\DoxyCodeLine{00129\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a52be2d857563260f88d7ab1912bfb2b8}{decode}}();}
+\DoxyCodeLine{00130\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a1482759d1e5a47290e33809d3664da13}{execute}}();}
+\DoxyCodeLine{00131\ uint8\_t\ \doxymbox{\hyperlink{core_8c_aa4682f94a41ac1cc8f8214531511ff3b}{alu\_flags\_deassert}}(uint8\_t\ flags);}
+\DoxyCodeLine{00132\ uint8\_t\ \doxymbox{\hyperlink{core_8c_a37b63c7782420b6f1ae0e01d1a893a12}{alu\_flags\_assert}}(uint32\_t\ rd,\ uint32\_t\ rs1,\ uint32\_t\ rs2,\ uint8\_t\ flags);}
+\DoxyCodeLine{00133\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a284d97749a0d055b719817dc4c533504}{memory}}();}
+\DoxyCodeLine{00134\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_aa4cb3db173c7f0d887bc53b54c801ae4}{writeBack}}();}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a2316c6097d242bd8097e34aded1ed2fc}{mem\_access}}();}
+\DoxyCodeLine{00137\ uint32\_t\ \doxymbox{\hyperlink{core_8c_ab99e292286a9142aa057c77e9ef18dc8}{get\_register\_value}}(uint8\_t\ reg\_target);}
+\DoxyCodeLine{00138\ uint8\_t\ \doxymbox{\hyperlink{core_8c_ad5ced103474bf53d92d90555d8b7f99c}{get\_flags}}();}
+\DoxyCodeLine{00139\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{core_8c_a08cc814a366980164d9f7179eed801b9}{set\_register\_value}}(uint8\_t\ reg\_target,\ uint32\_t\ value);}
+\DoxyCodeLine{00140\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{core_8c_a01c2d537f400129739ed13024ad3a580}{set\_flags}}(uint8\_t\ value);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{core_8c_a5dabca0f4e1bc73c348f076ed362a054}{core\_dump}}(uint32\_t\ clock,\ uint32\_t\ total\_addresses);}
+\DoxyCodeLine{00143\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{core_8c_a5271b5a71d05a568383fd8f9c84ca113}{core\_run}}(uint32\_t\ clocks,\ \textcolor{keywordtype}{bool}\ dump\_final\_clock,\ \textcolor{keywordtype}{bool}\ dump\_every\_clock,\ \textcolor{keywordtype}{bool}\ break\_on\_halt,\ uint32\_t\ addresses\_around\_pc);}
+
+\end{DoxyCode}

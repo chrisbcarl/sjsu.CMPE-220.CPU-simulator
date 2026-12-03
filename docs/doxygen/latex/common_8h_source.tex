@@ -1,0 +1,31 @@
+\doxysection{common.\+h}
+\hypertarget{common_8h_source}{}\label{common_8h_source}\index{src/utilities/common.h@{src/utilities/common.h}}
+\doxymbox{\hyperlink{common_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{common.h\ is\ designed\ to\ house\ commonly\ used\ utilities\ that\ don't\ really\ have\ much\ to\ do\ with\ the\ main\ program.}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ \ \ \ assert\ -\/\ macro\ to\ help\ with\ test\ cases}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ \ \ \ COMMON\_BUFFER\_0/COMMON\_BUFFER\_1/COMMON\_BUFFER\_LEN\ -\/\ in\ case\ you\ just\ need\ some\ character\ sandbox,\ like\ when\ constructing\ strings\ or\ whatever}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ \ \ \ indexof/strcnt\ -\/\ some\ usual\ string\ creature\ comforts}}
+\DoxyCodeLine{00006\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#ifndef\ H\_COMMMON}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#define\ H\_COMMON}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <stddef.h>}\ \ \textcolor{comment}{//\ size\_t}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ assert(condition,\ failure\_message,\ ...)\ \(\backslash\)}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\ \ \ \ if\ (!(condition))\ \{fprintf(stderr,\ failure\_message\ \_\_VA\_OPT\_\_(,)\ \_\_VA\_ARGS\_\_);\ exit(1);\}}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#define\ COMMON\_BUFFER\_LEN\ 256}}
+\DoxyCodeLine{00018\ \textcolor{keyword}{extern}\ \textcolor{keywordtype}{char}\ \doxymbox{\hyperlink{common_8c_ac12b98aedf9fb9408087fb95a71bc8b6}{COMMON\_BUFFER\_0}}[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\_BUFFER\_LEN}}];\ \ \textcolor{comment}{//\ temporary\ buffer\ for\ anyone\ to\ use}}
+\DoxyCodeLine{00019\ \textcolor{keyword}{extern}\ \textcolor{keywordtype}{char}\ \doxymbox{\hyperlink{common_8c_a85b967020ddfa334014824e9b8e841b0}{COMMON\_BUFFER\_1}}[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\_BUFFER\_LEN}}];\ \ \textcolor{comment}{//\ temporary\ buffer\ for\ anyone\ to\ use}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{common_8c_aa6d8227d6408e84c97fbb05a838060c7}{indexof}}(\textcolor{keywordtype}{char}*,\ \textcolor{keywordtype}{char});}
+\DoxyCodeLine{00022\ \textcolor{keywordtype}{size\_t}\ \doxymbox{\hyperlink{common_8c_a2476a56c78c8a8cbe3c1bd717e0295a9}{strcnt}}(\textcolor{keywordtype}{char}*,\ \textcolor{keywordtype}{char});}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

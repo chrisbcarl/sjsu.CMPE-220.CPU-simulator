@@ -1,0 +1,39 @@
+\doxysection{src/\+meta/\+errors.h File Reference}
+\hypertarget{errors_8h}{}\label{errors_8h}\index{src/meta/errors.h@{src/meta/errors.h}}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\+\#define \doxymbox{\hyperlink{errors_8h_aa3de107d62522e774f1b4ac7d2c0f45e}{die\+\_\+on\+\_\+failure}}(function)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{errors_8h_ab1eadd7e287be24994055c9c6fc8c868}{die}} (char \texorpdfstring{$\ast$}{*}msg)
+\end{DoxyCompactItemize}
+
+
+\label{errors_8h_doc-define-members}
+\Hypertarget{errors_8h_doc-define-members}
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{errors_8h_aa3de107d62522e774f1b4ac7d2c0f45e}\index{errors.h@{errors.h}!die\_on\_failure@{die\_on\_failure}}
+\index{die\_on\_failure@{die\_on\_failure}!errors.h@{errors.h}}
+\doxysubsubsection{\texorpdfstring{die\_on\_failure}{die\_on\_failure}}
+{\footnotesize\ttfamily \label{errors_8h_aa3de107d62522e774f1b4ac7d2c0f45e} 
+\+\#define die\+\_\+on\+\_\+failure(\begin{DoxyParamCaption}\item[{}]{function}{}\end{DoxyParamCaption})}
+
+{\bfseries Value:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (function()\ ==\ EXIT\_FAILURE)\ \{\doxymbox{\hyperlink{errors_8c_ab1eadd7e287be24994055c9c6fc8c868}{die}}(\textcolor{stringliteral}{"{}function()"{}});\}}
+
+\end{DoxyCode}
+
+
+\label{errors_8h_doc-func-members}
+\Hypertarget{errors_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{errors_8h_ab1eadd7e287be24994055c9c6fc8c868}\index{errors.h@{errors.h}!die@{die}}
+\index{die@{die}!errors.h@{errors.h}}
+\doxysubsubsection{\texorpdfstring{die()}{die()}}
+{\footnotesize\ttfamily \label{errors_8h_ab1eadd7e287be24994055c9c6fc8c868} 
+void die (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{msg}{}\end{DoxyParamCaption})}
+

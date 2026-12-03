@@ -1,0 +1,118 @@
+\doxysection{src/\+utilities/\+common.h File Reference}
+\hypertarget{common_8h}{}\label{common_8h}\index{src/utilities/common.h@{src/utilities/common.h}}
+{\ttfamily \+\#include $<$stddef.\+h$>$}\newline
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\+\#define \doxymbox{\hyperlink{common_8h_a1ea93e5988832c47b31fb5a82dcfc5b5}{H\+\_\+\+COMMON}}
+\item 
+\+\#define \doxymbox{\hyperlink{common_8h_aa4fcc8666480b7872dab604c6123e932}{assert}}(condition,  failure\+\_\+message, ...)
+\item 
+\+\#define \doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\+\_\+\+BUFFER\+\_\+\+LEN}}~256
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{common_8h_ac934e6e670a131f607237a14d9f136aa}{indexof}} (char \texorpdfstring{$\ast$}{*}, char)
+\item 
+size\+\_\+t \doxymbox{\hyperlink{common_8h_a250276b2ac14a89bcc1912e8cf43fabb}{strcnt}} (char \texorpdfstring{$\ast$}{*}, char)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+char \doxymbox{\hyperlink{common_8h_ac12b98aedf9fb9408087fb95a71bc8b6}{COMMON\+\_\+\+BUFFER\+\_\+0}} \+[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\+\_\+\+BUFFER\+\_\+\+LEN}}]
+\item 
+char \doxymbox{\hyperlink{common_8h_a85b967020ddfa334014824e9b8e841b0}{COMMON\+\_\+\+BUFFER\+\_\+1}} \+[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\+\_\+\+BUFFER\+\_\+\+LEN}}]
+\end{DoxyCompactItemize}
+
+
+\label{common_8h_doc-define-members}
+\Hypertarget{common_8h_doc-define-members}
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{common_8h_aa4fcc8666480b7872dab604c6123e932}\index{common.h@{common.h}!assert@{assert}}
+\index{assert@{assert}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{assert}{assert}}
+{\footnotesize\ttfamily \label{common_8h_aa4fcc8666480b7872dab604c6123e932} 
+\+\#define assert(\begin{DoxyParamCaption}\item[{}]{condition}{, }\item[{}]{failure\+\_\+message}{, }\item[{}]{}...{}\end{DoxyParamCaption})}
+
+{\bfseries Value:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keywordflow}{if}\ (!(condition))\ \{fprintf(stderr,\ failure\_message\ \_\_VA\_OPT\_\_(,)\ \_\_VA\_ARGS\_\_);\ exit(1);\}}
+
+\end{DoxyCode}
+\Hypertarget{common_8h_ada665be413eaba399181b02d84d7b2b3}\index{common.h@{common.h}!COMMON\_BUFFER\_LEN@{COMMON\_BUFFER\_LEN}}
+\index{COMMON\_BUFFER\_LEN@{COMMON\_BUFFER\_LEN}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{COMMON\_BUFFER\_LEN}{COMMON\_BUFFER\_LEN}}
+{\footnotesize\ttfamily \label{common_8h_ada665be413eaba399181b02d84d7b2b3} 
+\+\#define COMMON\+\_\+\+BUFFER\+\_\+\+LEN~256}
+
+\Hypertarget{common_8h_a1ea93e5988832c47b31fb5a82dcfc5b5}\index{common.h@{common.h}!H\_COMMON@{H\_COMMON}}
+\index{H\_COMMON@{H\_COMMON}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{H\_COMMON}{H\_COMMON}}
+{\footnotesize\ttfamily \label{common_8h_a1ea93e5988832c47b31fb5a82dcfc5b5} 
+\+\#define H\+\_\+\+COMMON}
+
+
+
+\label{common_8h_doc-func-members}
+\Hypertarget{common_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{common_8h_ac934e6e670a131f607237a14d9f136aa}\index{common.h@{common.h}!indexof@{indexof}}
+\index{indexof@{indexof}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{indexof()}{indexof()}}
+{\footnotesize\ttfamily \label{common_8h_ac934e6e670a131f607237a14d9f136aa} 
+int indexof (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{string}{, }\item[{char}]{c}{}\end{DoxyParamCaption})}
+
+\begin{DoxyAuthor}{Authors}
+Chris Carl
+\end{DoxyAuthor}
+Given a string, find the first index of a specific character. \href{https://stackoverflow.com/a/3217634}{\texttt{https:\+/\+/\+stackoverflow.\+com/\+a/\+3217634}} ex) indexof("{}hello"{}, \textquotesingle{}e\textquotesingle{}) returns 1
+
+
+\begin{DoxyParams}{Parameters}
+{\em string} & char\texorpdfstring{$\ast$}{*} \\
+\hline
+{\em c} & char you\textquotesingle{}re indexing \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+int -\/ -\/1 or string.\+indexof(c)
+\end{DoxyReturn}
+\Hypertarget{common_8h_a250276b2ac14a89bcc1912e8cf43fabb}\index{common.h@{common.h}!strcnt@{strcnt}}
+\index{strcnt@{strcnt}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{strcnt()}{strcnt()}}
+{\footnotesize\ttfamily \label{common_8h_a250276b2ac14a89bcc1912e8cf43fabb} 
+size\+\_\+t strcnt (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{string}{, }\item[{char}]{c}{}\end{DoxyParamCaption})}
+
+\begin{DoxyAuthor}{Authors}
+Chris Carl
+\end{DoxyAuthor}
+Count the number of times a character occurs in a string, similar to indexof logic
+
+
+\begin{DoxyParams}{Parameters}
+{\em string} & char\texorpdfstring{$\ast$}{*} \\
+\hline
+{\em c} & char you\textquotesingle{}re counting \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+size\+\_\+t -\/ the amount of times that character occurred
+\end{DoxyReturn}
+
+
+\label{common_8h_doc-var-members}
+\Hypertarget{common_8h_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{common_8h_ac12b98aedf9fb9408087fb95a71bc8b6}\index{common.h@{common.h}!COMMON\_BUFFER\_0@{COMMON\_BUFFER\_0}}
+\index{COMMON\_BUFFER\_0@{COMMON\_BUFFER\_0}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{COMMON\_BUFFER\_0}{COMMON\_BUFFER\_0}}
+{\footnotesize\ttfamily \label{common_8h_ac12b98aedf9fb9408087fb95a71bc8b6} 
+char COMMON\+\_\+\+BUFFER\+\_\+0\+[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\+\_\+\+BUFFER\+\_\+\+LEN}}]\hspace{0.3cm}{\ttfamily [extern]}}
+
+\Hypertarget{common_8h_a85b967020ddfa334014824e9b8e841b0}\index{common.h@{common.h}!COMMON\_BUFFER\_1@{COMMON\_BUFFER\_1}}
+\index{COMMON\_BUFFER\_1@{COMMON\_BUFFER\_1}!common.h@{common.h}}
+\doxysubsubsection{\texorpdfstring{COMMON\_BUFFER\_1}{COMMON\_BUFFER\_1}}
+{\footnotesize\ttfamily \label{common_8h_a85b967020ddfa334014824e9b8e841b0} 
+char COMMON\+\_\+\+BUFFER\+\_\+1\+[\doxymbox{\hyperlink{common_8h_ada665be413eaba399181b02d84d7b2b3}{COMMON\+\_\+\+BUFFER\+\_\+\+LEN}}]\hspace{0.3cm}{\ttfamily [extern]}}
+
