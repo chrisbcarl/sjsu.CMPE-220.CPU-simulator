@@ -367,7 +367,7 @@ int branch_execute() {
         default: return 1;  // branch bits set, but not a branch we have
     }
 
-    EMbus.flags &= ~FLAG_Z; // clear Z leave others as is
+    EMbus.flags &= ~FLAG_Z; // clear Z flag leave others as is
     if (a == b) EMbus.flags |= FLAG_Z; // set Z if equal
 
     EMbus.wb_ctrl.pc_wr = taken; // pass forward to writeback
