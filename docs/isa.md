@@ -9,6 +9,7 @@
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
 |2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
+|2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
@@ -75,10 +76,10 @@ bit:   7     6  5     4     3  2  1  0
 |           |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
 |           |`CMP`  |`CMP rd, rs1, rs2`  |R   |0  |3  |1  |0  |`0x70`|rd ← (rs1 − rs2 ≠ 0) ? 1 : 0  |Z    |
 |X          |`ADD`  |`ADD rd, rs1, rs2`  |R   |0  |3  |1  |1  |`0x71`|rd ← rs1 + rs2                |Z C O|
-|           |`SUB`  |`SUB rd, rs1, rs2`  |R   |0  |3  |1  |2  |`0x72`|rd ← rs1 − rs2                |Z C O|
-|           |`MUL`  |`MUL rd, rs1, rs2`  |R   |0  |3  |1  |3  |`0x73`|rd ← low 32 bits of rs1 × rs2 |Z    |
-|           |`DIV`  |`DIV rd, rs1, rs2`  |R   |0  |3  |1  |4  |`0x74`|rd ← rs1 ÷ rs2                |Z    |
-|           |`ADDI` |`ADDI rd, rs1, imm` |I   |0  |3  |1  |5  |`0x75`|rd ← rs1 + imm (sign-extended)|Z C O|
+|X          |`SUB`  |`SUB rd, rs1, rs2`  |R   |0  |3  |1  |2  |`0x72`|rd ← rs1 − rs2                |Z C O|
+|X          |`MUL`  |`MUL rd, rs1, rs2`  |R   |0  |3  |1  |3  |`0x73`|rd ← low 32 bits of rs1 × rs2 |Z    |
+|X          |`DIV`  |`DIV rd, rs1, rs2`  |R   |0  |3  |1  |4  |`0x74`|rd ← rs1 ÷ rs2                |Z    |
+|X          |`ADDI` |`ADDI rd, rs1, imm` |I   |0  |3  |1  |5  |`0x75`|rd ← rs1 + imm (sign-extended)|Z C O|
 |           |`AND`  |`AND rd, rs1, rs2`  |R   |0  |3  |1  |9  |`0x79`|rd ← rs1 & rs2                |Z    |
 |           |`OR`   |`OR rd, rs1, rs2`   |R   |0  |3  |1  |10 |`0x7A`|rd ← rs1 OR rs2               |Z    |
 |           |`XOR`  |`XOR rd, rs1, rs2`  |R   |0  |3  |1  |11 |`0x7B`|rd ← rs1 ^ rs2                |Z    |
@@ -111,6 +112,10 @@ bit:   7     6  5     4     3  2  1  0
 |BGT  |BGT R%u, R%u, 0x%x|I   |1  |3  |1  |3  |0xF3  |Z    |
 |BLE  |BLE R%u, R%u, 0x%x|I   |1  |3  |1  |4  |0xF4  |Z    |
 |BGE  |BGE R%u, R%u, 0x%x|I   |1  |3  |1  |5  |0xF5  |Z    |
+|SUB  |SUB R%u, R%u, R%u|R   |0  |3  |1  |2  |0x72  |Z C O|
+|MUL  |MUL R%u, R%u, R%u|R   |0  |3  |1  |3  |0x73  |Z    |
+|DIV  |DIV R%u, R%u, R%u|R   |0  |3  |1  |4  |0x74  |Z    |
+|ADDI |ADDI R%u, R%u, %d|I   |0  |3  |1  |5  |0x75  |Z C O|
 
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|
@@ -152,13 +157,24 @@ bit:   7     6  5     4     3  2  1  0
 
 ## Validation and disassembly
 
-Partial work for #26: supports `HALT`, `NOP`, `ADD`, `POP` and `LOAD`.
-Other opcodes are unsupported. `LOAD` displays the raw 16-bit offset in decimal.
+The legacy `isa_disassemble` supports `HALT`, `NOP`, `ADD`, `POP` and `LOAD`.
+Other opcodes use its unsupported fallback. `LOAD` displays the raw 16-bit offset in decimal.
+The newer `isa_disassemble_2` also formats `SUB`, `MUL`, `DIV` and `ADDI`;
+`ADDI` prints a signed decimal immediate.
+
+## Arithmetic behavior (#40)
+
+- `SUB` sets C when it needs a borrow (`rs1 < rs2`); O reports signed overflow.
+- `MUL` keeps the low 32 bits. `DIV` divides unsigned values and discards the remainder.
+  Both update Z and preserve the other flags. Division by zero fails in execute (stage 3).
+- `ADDI` sign-extends its 16-bit immediate and updates Z, C and O like ADD.
 
 Run the focused checks:
 
 ```sh
 mkdir -p bin
-cc -std=c11 -Wall -Wextra -Isrc src/common.c -Isrc/cpu src/cpu/isa.c test/isa/test_isa.c -o bin/test_isa
+cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c test/unit-tests/test_isa.c -o bin/test_isa
 ./bin/test_isa
+cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
+./bin/test_programs
 ```
