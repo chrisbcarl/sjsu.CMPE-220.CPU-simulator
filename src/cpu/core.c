@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
  *  2026-11-22 - Chris Carl - core.c - dummy implementation for fetch/decode/execute/mem/wb (not so dummy)
@@ -213,10 +214,17 @@ int decode() {
         DEbus.wb_ctrl.pc_inc = false;
 
     } else if (DEbus.ex_ctrl.alu) {
+        // Other opcode groups reuse these instruction numbers.
+        if (jmp || ops != 3) return 1;
         DEbus.wb_ctrl.reg_wr = true;
 
         DEbus.dataA = id_s.registers[reg_rs1];
         DEbus.dataB = id_s.registers[reg_rs2];
+        if (opcode == OP_ADDI) {
+            // The low 16 bits are a signed number, not a second register.
+            DEbus.dataB = imm;
+            if (imm & 0x8000u) DEbus.dataB |= 0xFFFF0000u;
+        }
         DEbus.flags = id_s.flags;
     } else {
         if (ops == 2) {
@@ -270,13 +278,34 @@ int execute() {
     if (EMbus.ex_ctrl.bypass) return 0;  // do nothing!
 
     // ONLY ALU operations in this switch!!!
-    EMbus.flags = alu_flags_deassert(EMbus.flags);  // always deassert the flags
     switch (EMbus.ex_ctrl.ins) {
         /* ----- arithmetic: 3 operands ----- */
-        case (INS_ADD): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
-        default: break;  // shouldn't happen
+        case (INS_ADD):
+        case (INS_ADDI): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
+        case (INS_SUB): EMbus.dataC = EMbus.dataA - EMbus.dataB; break;
+        case (INS_MUL): EMbus.dataC = EMbus.dataA * EMbus.dataB; break;
+        case (INS_DIV):
+            if (EMbus.dataB == 0) return 1;
+            EMbus.dataC = EMbus.dataA / EMbus.dataB;
+            break;
+        default: return 1;
     }
-    EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB, EMbus.flags);  // always check if we should assert some flags
+
+    if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
+        // MUL and DIV only update Z.
+        EMbus.flags &= ~FLAG_Z;
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
+    } else if (EMbus.ex_ctrl.ins == INS_SUB) {
+        EMbus.flags = alu_flags_deassert(EMbus.flags);
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
+        if (EMbus.dataA < EMbus.dataB) EMbus.flags |= FLAG_C;  // borrow
+        if (((EMbus.dataA ^ EMbus.dataB) & (EMbus.dataA ^ EMbus.dataC)) & 0x80000000u) {
+            EMbus.flags |= FLAG_O;
+        }
+    } else {
+        EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB,
+                                      alu_flags_deassert(EMbus.flags));
+    }
 
     return 0;
 }
@@ -290,10 +319,7 @@ uint8_t alu_flags_deassert(uint8_t flags) {
      * @return uint8_t - new flags value
      */
 
-    flags &= !FLAG_Z;
-    flags &= !FLAG_C;
-    flags &= !FLAG_O;
-    return flags;
+    return flags & ~(FLAG_Z | FLAG_C | FLAG_O);
 }
 
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags) {
