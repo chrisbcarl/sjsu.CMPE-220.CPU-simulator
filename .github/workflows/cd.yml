@@ -24,7 +24,7 @@ jobs:
 
       # https://kylerobots.github.io/tutorials/Automatic_Documentation/
       - name: Deploy to GitHub Pages (latest GitHub action version)
-        uses: peaceiris/actions-gh-pages@main
+        uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs/doxygen/html/
