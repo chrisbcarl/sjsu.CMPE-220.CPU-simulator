@@ -12,7 +12,7 @@ char COMMON_BUFFER_1[COMMON_BUFFER_LEN] = {};  // temporary buffer for anyone to
 
 int indexof(char* string, char c) {
     /**
-     * @authors Chris Carl
+     * @authors Chris Carl, NOTHING GOOD
      *
      * Given a string, find the first index of a specific character.
      * https://stackoverflow.com/a/3217634
