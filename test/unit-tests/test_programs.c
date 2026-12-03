@@ -1,6 +1,7 @@
 /*
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
+2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed cases, BLT loop
 
 Build and run from the repository root:
     mkdir -p bin
@@ -41,6 +42,31 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
 #define ZnCO    (   FLAG_Z  | (!FLAG_C) |   FLAG_O  )
 #define ZCnO    (   FLAG_Z  |   FLAG_C  | (!FLAG_O) )
 #define ZCO     (   FLAG_Z  |   FLAG_C  |   FLAG_O  )
+
+/* Branch test: R1 = a, R2 = b, then
+ *      0: LI  R3, 0x600D
+ *      1: Bxx R1, R2, 3      (branch over the next instruction)
+ *      2: LI  R3, 0xBAD      (only runs if the branch is NOT taken)
+ *      3: HALT
+ * R3 ends as 0x600D if taken, 0xBAD if not.
+ * Flags: when not taken, LI runs last and currently LI goes through the ALU, which clears the flags (not sure if this is intended behavior),
+ *        so Z is only expected when the branch was taken AND a == b.
+ */
+#define BRANCH_TEST(name, opcode, a, b, taken) \
+    {name, false, false, 3, nZnCnO, ((taken) && (a) == (b)) ? ZnCnO : nZnCnO, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
+        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD}}
+
+/* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address, so
+ * taken or not, HALT is next). Starts with C and O set: branches must only change Z.
+ *      Z = (a == b), C and O stay set.
+ */
+#define BRANCH_FLAGS_TEST(name, opcode, a, b) \
+    {name, false, false, 1, nZCO, ((a) == (b)) ? ZCO : nZCO, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
+        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001}}
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -153,6 +179,74 @@ int main(void) {
         {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+
+        // BEQ R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BEQ(1, 2)", OP_BEQ, 0x1, 0x2, false),
+        BRANCH_TEST("BEQ(2, 2)", OP_BEQ, 0x2, 0x2, true),
+        BRANCH_TEST("BEQ(2, 1)", OP_BEQ, 0x2, 0x1, false),
+        BRANCH_TEST("BEQ(-1, 1)", OP_BEQ, 0xFFFFFFFF, 0x1, false),
+        BRANCH_TEST("BEQ(1, -1)", OP_BEQ, 0x1, 0xFFFFFFFF, false),
+        BRANCH_TEST("BEQ(-2147483648, 2147483647)", OP_BEQ, 0x80000000, 0x7FFFFFFF, false),
+        // BNQ R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BNQ(1, 2)", OP_BNQ, 0x1, 0x2, true),
+        BRANCH_TEST("BNQ(2, 2)", OP_BNQ, 0x2, 0x2, false),
+        BRANCH_TEST("BNQ(2, 1)", OP_BNQ, 0x2, 0x1, true),
+        BRANCH_TEST("BNQ(-1, 1)", OP_BNQ, 0xFFFFFFFF, 0x1, true),
+        BRANCH_TEST("BNQ(1, -1)", OP_BNQ, 0x1, 0xFFFFFFFF, true),
+        BRANCH_TEST("BNQ(-2147483648, 2147483647)", OP_BNQ, 0x80000000, 0x7FFFFFFF, true),
+        // BLT R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BLT(1, 2)", OP_BLT, 0x1, 0x2, true),
+        BRANCH_TEST("BLT(2, 2)", OP_BLT, 0x2, 0x2, false),
+        BRANCH_TEST("BLT(2, 1)", OP_BLT, 0x2, 0x1, false),
+        BRANCH_TEST("BLT(-1, 1)", OP_BLT, 0xFFFFFFFF, 0x1, true),
+        BRANCH_TEST("BLT(1, -1)", OP_BLT, 0x1, 0xFFFFFFFF, false),
+        BRANCH_TEST("BLT(-2147483648, 2147483647)", OP_BLT, 0x80000000, 0x7FFFFFFF, true),
+        // BGT R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BGT(1, 2)", OP_BGT, 0x1, 0x2, false),
+        BRANCH_TEST("BGT(2, 2)", OP_BGT, 0x2, 0x2, false),
+        BRANCH_TEST("BGT(2, 1)", OP_BGT, 0x2, 0x1, true),
+        BRANCH_TEST("BGT(-1, 1)", OP_BGT, 0xFFFFFFFF, 0x1, false),
+        BRANCH_TEST("BGT(1, -1)", OP_BGT, 0x1, 0xFFFFFFFF, true),
+        BRANCH_TEST("BGT(-2147483648, 2147483647)", OP_BGT, 0x80000000, 0x7FFFFFFF, false),
+        // BLE R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BLE(1, 2)", OP_BLE, 0x1, 0x2, true),
+        BRANCH_TEST("BLE(2, 2)", OP_BLE, 0x2, 0x2, true),
+        BRANCH_TEST("BLE(2, 1)", OP_BLE, 0x2, 0x1, false),
+        BRANCH_TEST("BLE(-1, 1)", OP_BLE, 0xFFFFFFFF, 0x1, true),
+        BRANCH_TEST("BLE(1, -1)", OP_BLE, 0x1, 0xFFFFFFFF, false),
+        BRANCH_TEST("BLE(-2147483648, 2147483647)", OP_BLE, 0x80000000, 0x7FFFFFFF, true),
+        // BGE R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
+        BRANCH_TEST("BGE(1, 2)", OP_BGE, 0x1, 0x2, false),
+        BRANCH_TEST("BGE(2, 2)", OP_BGE, 0x2, 0x2, true),
+        BRANCH_TEST("BGE(2, 1)", OP_BGE, 0x2, 0x1, true),
+        BRANCH_TEST("BGE(-1, 1)", OP_BGE, 0xFFFFFFFF, 0x1, false),
+        BRANCH_TEST("BGE(1, -1)", OP_BGE, 0x1, 0xFFFFFFFF, true),
+        BRANCH_TEST("BGE(-2147483648, 2147483647)", OP_BGE, 0x80000000, 0x7FFFFFFF, false),
+
+        // branch flags: Z = (R1 == R2), C and O untouched
+        BRANCH_FLAGS_TEST("BEQ-flags(2, 2)", OP_BEQ, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BEQ-flags(1, 2)", OP_BEQ, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BNQ-flags(2, 2)", OP_BNQ, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BNQ-flags(1, 2)", OP_BNQ, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BLT-flags(2, 2)", OP_BLT, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BLT-flags(1, 2)", OP_BLT, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BGT-flags(2, 2)", OP_BGT, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BGT-flags(1, 2)", OP_BGT, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BLE-flags(2, 2)", OP_BLE, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BLE-flags(1, 2)", OP_BLE, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BGE-flags(2, 2)", OP_BGE, 0x2, 0x2),
+        BRANCH_FLAGS_TEST("BGE-flags(1, 2)", OP_BGE, 0x1, 0x2),
+
+        // BLT loop: count R1 from 0 up to 5 (backward branch), R4 = 1 is the step
+        //  12 clocks: 2 x LI, then 5 x (ADD, BLT). Last BLT compares 5 with 5 -> not taken, Z set
+        {   "BLT-loop(0..5)", false, false, 16, nZnCnO, ZnCnO,
+            (cua_t){REG_INIT, [4] = 1}, (cua_t){REG_INIT, [1] = 5, [2] = 5, [4] = 1},
+            (cua_t){INSTR_INIT,
+                [0] = 0x43100000,  // LI  R1, 0
+                [1] = 0x43200005,  // LI  R2, 5
+                [2] = 0x71114000,  // ADD R1, R1, R4
+                [3] = 0xF2120002,  // BLT R1, R2, 2
+            }},
     };
 
     // setup
