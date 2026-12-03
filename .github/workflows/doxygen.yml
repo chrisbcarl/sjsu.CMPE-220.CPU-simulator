@@ -1,4 +1,4 @@
-# https://github.com/mattnotmitt/doxygen-action
+# https://kylerobots.github.io/tutorials/Automatic_Documentation/
 name: Generate Doxygen documentation
 
 on:

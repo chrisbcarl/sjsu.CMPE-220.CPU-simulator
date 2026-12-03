@@ -23,3 +23,8 @@ jobs:
     - name: make all
       run: |
         make -f ./Makefile
+    - name: Run Doxygen
+      uses: mattnotmitt/doxygen-action@v1.12.0
+      with:
+        doxyfile-path: ./Doxyfile
+        working-directory: .
