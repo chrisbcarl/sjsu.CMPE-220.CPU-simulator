@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@main
 
       - name: Generate doxygen files (latest GitHub action version)
-        uses: mattnotmitt/doxygen-action@main
+        uses: mattnotmitt/doxygen-action@master
         with:
           doxyfile-path: ./Doxyfile
           working-directory: .
