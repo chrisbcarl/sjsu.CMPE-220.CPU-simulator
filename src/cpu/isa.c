@@ -1,5 +1,6 @@
 /**
  * isa.c: ISA lookup table and encode/decode helpers (see isa.h).
+ * 2026-12-01 - Sriharsha Edukulla - arithmetic metadata and formatting (#40)
  *
  * 2026-11-10 12:30 - Jehu Zepeda-Silva - isa.c - APIs for decoding/encoding
  * 2026-11-17 - Sriharsha Edukulla - isa.c - initial HALT/NOP validation and disassembly (#26)
@@ -33,6 +34,10 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x72] = {"SUB", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x73] = {"MUL", FMT_R, FLAG_Z, false, true},
+    [0x74] = {"DIV", FMT_R, FLAG_Z, false, true},
+    [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {
@@ -151,6 +156,7 @@ isa_instruction* isa_decode(uint32_t word) {
             isa_i->rd = rd;
             isa_i->rs1 = rs1;
             isa_i->imm = imm;
+            if (ici.imm_signed && (imm & 0x8000u)) isa_i->imm -= 0x10000;
             break;
         }
         case (FMT_J): {
@@ -183,7 +189,7 @@ uint32_t isa_encode(isa_instruction* inst) {
     if (info.fmt == FMT_R) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT; // 0-11 unused
     } else if (info.fmt == FMT_I) {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->imm;
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
     } else if (info.fmt == FMT_J) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->addr;
     } else {
@@ -270,6 +276,7 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
             if (opcode == OP_STORE) return "%u(R%u), R%u";
             if (opcode == OP_LI) return "R%u, %u";
             if (opcode == OP_LUI) return "R%u, %u";
+            if (opcode == OP_ADDI) return "R%u, R%u, %" PRId32;
             return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J): return "%x";
@@ -353,7 +360,7 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
                 else if (isa_i->op == OP_LUI)
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->imm);
                 else
-                    // the branchers
+                    // ADDI and the branchers
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->rs1, isa_i->imm);
                 break;
             }
@@ -391,9 +398,9 @@ void print_isa_table() {
             case (FMT_J): type = 'J'; break;
             default: type = 'N'; break;
         }
-        char Z = info.flags_set && FLAG_Z ? 'Z' : '-';
-        char C = info.flags_set && FLAG_C ? 'C' : ' ';
-        char O = info.flags_set && FLAG_O ? 'O' : ' ';
+        char Z = info.flags_set & FLAG_Z ? 'Z' : '-';
+        char C = info.flags_set & FLAG_C ? 'C' : ' ';
+        char O = info.flags_set & FLAG_O ? 'O' : ' ';
         printf(
             "|%s   |%s %s   |%c   |%d  |%d  |%d  |%d  |0x%x|%c %c %c|\n",
             mnemonic, mnemonic, operands, type, jmp, ops, alu, ins, opcode, Z, C, O);
