@@ -88,7 +88,7 @@ The following files are declared to have been partially developed with the use o
 - Chris Carl
   - `Makefile`
 - Jehu Zepeda-Silva
-  - `isa.md`, `isa.h`, `isa.c`, `core.c`
+  - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla
