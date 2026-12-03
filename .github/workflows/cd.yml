@@ -14,17 +14,17 @@ jobs:
 
     steps:
       - name: Checkout project in local container (latest GitHub action version)
-      - uses: actions/checkout
+      - uses: actions/checkout@main
 
       - name: Generate doxygen files (latest GitHub action version)
-        uses: mattnotmitt/doxygen-action
+        uses: mattnotmitt/doxygen-action@main
         with:
           doxyfile-path: ./Doxyfile
           working-directory: .
 
       # https://kylerobots.github.io/tutorials/Automatic_Documentation/
       - name: Deploy to GitHub Pages (latest GitHub action version)
-        uses: peaceiris/actions-gh-pages
+        uses: peaceiris/actions-gh-pages@main
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs/doxygen/html/
