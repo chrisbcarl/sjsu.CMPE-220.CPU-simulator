@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
  *  2026-11-22 - Chris Carl - core.c - dummy implementation for fetch/decode/execute/mem/wb (not so dummy)
@@ -93,6 +94,7 @@ void core_reset() {
     DEbus.wb_ctrl.jump = false;
     DEbus.dataA = 0;
     DEbus.dataB = 0;
+    DEbus.imm = 0;
     DEbus.flags = 0;
 
     EMbus.ex_ctrl = DEbus.ex_ctrl;
@@ -195,7 +197,7 @@ int decode() {
     // data from previous stage (none, gotta init)
     DEbus.wb_ctrl.reg_wr = false;
     DEbus.wb_ctrl.reg_target = reg_target;
-    DEbus.wb_ctrl.branch = jmp && (ops == 3) && alu;
+    DEbus.wb_ctrl.branch = jmp && (ops == 3) && alu; 
     DEbus.wb_ctrl.jump = jmp;
     DEbus.wb_ctrl.pc_inc = true;  // only turned off for HALT
     DEbus.wb_ctrl.pc_wr = DEbus.wb_ctrl.jump | DEbus.wb_ctrl.branch;
@@ -212,6 +214,14 @@ int decode() {
         DEbus.wb_ctrl.reg_wr = false;
         DEbus.wb_ctrl.pc_inc = false;
 
+    } else if (DEbus.wb_ctrl.branch) { // if branch is set 
+        // BEQ/BNQ/BLT/BGT/BLE/BGE rd, rs1, target: compare R[rd] with R[rs1], PC <- imm if true
+        DEbus.dataA = id_s.registers[reg_target]; // rd is a source
+        DEbus.dataB = id_s.registers[reg_rs1];
+        DEbus.imm = imm; // absolute target address (zero-extended by C)
+        DEbus.flags = id_s.flags;
+        DEbus.mem_ctrl.bypass = true; // no memory access
+        DEbus.wb_ctrl.reg_wr = false; // no register write; pc_wr is decided in execute
     } else if (DEbus.ex_ctrl.alu) {
         DEbus.wb_ctrl.reg_wr = true;
 
@@ -268,6 +278,7 @@ int execute() {
     EMbus.flags = DEbus.flags;
 
     if (EMbus.ex_ctrl.bypass) return 0;  // do nothing!
+    if (EMbus.wb_ctrl.branch) return branch_execute();  // compare + target
 
     // ONLY ALU operations in this switch!!!
     EMbus.flags = alu_flags_deassert(EMbus.flags);  // always deassert the flags
@@ -331,6 +342,39 @@ uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags)
     return flags;
 }
 
+int branch_execute() {
+    /**
+     * @authors Jehu Zepeda-Silva
+     * Execute stage for BEQ/BNQ/BLT/BGT/BLE/BGE.
+     *      Compares dataA (R[rd]) with dataB (R[rs1]) as 32-bit numbers (signed).
+     *      Taken     -> pc_wr stays high and dataC carries the target to writeBack
+     *      Not taken -> pc_wr is dropped, so writeBack leaves the PC alone
+     *      Flags: only Z changes (Z = operands are equal); C and O are kept as they were
+     *
+     * @return int - Whether this stage was successful or not
+     */
+
+    int32_t a = (int32_t)EMbus.dataA;
+    int32_t b = (int32_t)EMbus.dataB;
+    bool taken = false;
+    switch (EMbus.ex_ctrl.ins) {
+        case (INS_BEQ): taken = (a == b); break;
+        case (INS_BNQ): taken = (a != b); break;
+        case (INS_BLT): taken = (a <  b); break;
+        case (INS_BGT): taken = (a >  b); break;
+        case (INS_BLE): taken = (a <= b); break;
+        case (INS_BGE): taken = (a >= b); break;
+        default: return 1;  // branch bits set, but not a branch we have
+    }
+
+    EMbus.flags &= ~FLAG_Z; // clear Z leave others as is
+    if (a == b) EMbus.flags |= FLAG_Z; // set Z if equal
+
+    EMbus.wb_ctrl.pc_wr = taken; // pass forward to writeback
+    EMbus.dataC = DEbus.imm; // target address
+    return 0;
+}
+
 int memory() {
     /**
      * @authors Donovan Burk, Chris Carl
@@ -375,11 +419,11 @@ int writeBack() {
     id_s.flags = MWbus.flags;
     if (MWbus.wb_ctrl.reg_wr) {
         (*wb_s.registers)[MWbus.wb_ctrl.reg_target] = MWbus.dataC;
-    } else if (MWbus.wb_ctrl.pc_wr) {
-        // TODO: fill this out for branch and jump, sign extend stuff
-        // if_s.pc = MWbus.dataC;
+    } else if (MWbus.wb_ctrl.pc_wr && MWbus.wb_ctrl.branch) {
+        // taken branch: execute put the target in dataC, next fetch reads RAM[target]
+        // TODO: JUMP/JR/CALL/RET - drop "&& branch" once they also put their target in dataC
+        *(wb_s.pc) = MWbus.dataC; // update pointer to PC with new address
     }
-    // TODO: if (/ branch */) *(wb_s.pc) = MWbus.dataC;
     return 0;
 }
 
