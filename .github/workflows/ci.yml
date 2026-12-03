@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout project in local container
-      - uses: actions/checkout@v4
+        uses: actions/checkout@v4
 
       # dummy step to demonstrate how to create any new one
       - name: Inspect container environment
