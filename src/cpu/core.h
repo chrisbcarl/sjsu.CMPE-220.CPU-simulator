@@ -1,5 +1,6 @@
 /**
  *  Author: Donovan Burk
+ *  2026-12-04 - Jehu Zepeda-Silva - core.h - compare_execute() for CMP (branch_execute() calls it)
  *  2026-12-02 - Jehu Zepeda-Silva - core.h - D_E_bus.imm (branch target), branch_execute()
  *  2026-11-22 - isa - Chris Carl - externed some of the defines for instructions.h to use
  *  2026-11-19 - isa - Donovan Burk - structs, basic implement, compile, temps
@@ -134,6 +135,7 @@ int jump_decode(uint32_t ir);
 int execute();
 uint8_t alu_flags_deassert(uint8_t flags);
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags);
+int compare_execute();
 int branch_execute();
 int memory();
 int writeBack();
