@@ -12,9 +12,9 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
     - data-path is unified and shared among all instructions
     - 16 General Purpose Registers (GPR)
     - Link Register (GP R14)
-      - implies an instruction stack
+        - implies an instruction stack
     - Stack Register (GP R15)
-      - implies a data stack
+        - implies a data stack
 - Single Cycle
 - L1 RAM
 
