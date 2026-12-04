@@ -7,6 +7,7 @@
  * 2026-11-20 - Sriharsha Edukulla - isa.c - add ADD, POP and LOAD disassembly after review
  * 2026-11-22 - Chris Carl - isa.c - added OPCODES, isa_instruction_constructor, isa_decode is a pointer, isa_disassemble_2, and print_isa_table
  * 2026-11-23 - Chris Carl - isa.c - added (isa.c){LI/LUI in ISA_TABLE, isa_operands, isa_disassemble_2}
+ * 2026-12-04 - Jehu Zepeda-Silva - isa.c - print_isa_table columns line up
  */
 #include <inttypes.h>
 #include <stdio.h>
@@ -387,8 +388,8 @@ void print_isa_table() {
      *
      * We've written up isa.md. Can we reproduce it exactly? That's the goal here.
      */
-    printf("|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Flags|\n");
-    printf("|---    |---                 |--- |---|---|---|---|---   |---  |\n");
+    printf("|Instr |Syntax                |Type|jmp|ops|alu|ins|Opcode|Flags|\n");
+    printf("|------|----------------------|----|---|---|---|---|------|-----|\n");
     for (uint16_t opcode = 0; opcode < OPCODES; opcode++) {
         isa_opcode_info info = ISA_TABLE[opcode];
         if (!info.valid) continue;
@@ -408,9 +409,11 @@ void print_isa_table() {
         char Z = info.flags_set & FLAG_Z ? 'Z' : '-';
         char C = info.flags_set & FLAG_C ? 'C' : ' ';
         char O = info.flags_set & FLAG_O ? 'O' : ' ';
+        char syntax[64];
+        snprintf(syntax, sizeof(syntax), "%s %s", mnemonic, operands);
         printf(
-            "|%s   |%s %s   |%c   |%d  |%d  |%d  |%d  |0x%x|%c %c %c|\n",
-            mnemonic, mnemonic, operands, type, jmp, ops, alu, ins, opcode, Z, C, O);
+            "|%-6s|%-22s|%-4c|%-3d|%-3d|%-3d|%-3d|0x%02X  |%c %c %c|\n",
+            mnemonic, syntax, type, jmp, ops, alu, ins, opcode, Z, C, O);
     }
 
 }
