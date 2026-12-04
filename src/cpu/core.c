@@ -1,6 +1,7 @@
 /*
  *  Author: Donovan Burk
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
+ *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
  *  2026-12-04 - Mark Haiko - core.h added jump_decode
  *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
@@ -211,6 +212,7 @@ int decode() {
     if(opcode == OP_HALT) {return -1;}
 
     // data from previous stage (none, gotta init)
+    DEbus.flags = id_s.flags;  // carry the current flags; only instructions that change flags overwrite them
     DEbus.wb_ctrl.reg_wr = false;
     DEbus.wb_ctrl.reg_target = reg_target;
     DEbus.wb_ctrl.branch = jmp && (ops == 3) && alu; 
@@ -379,6 +381,10 @@ int execute() {
             break;
         default: return 1;
     }
+
+    // LI/LUI borrow the ADD path (decode switches ins to INS_ADD) but keep alu = 0.
+    // Per the ISA (flags '-'), loading a constant must leave Z/C/O exactly as they were.
+    if (!EMbus.ex_ctrl.alu) return 0;
 
     if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
         // MUL and DIV only update Z.
