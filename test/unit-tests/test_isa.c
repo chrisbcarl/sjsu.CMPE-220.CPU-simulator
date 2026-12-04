@@ -6,6 +6,7 @@
  * 2026-11-25 - Sriharsha Edukulla - test_isa.c - restored opcode and buffer checks (#67)
  * 2026-12-01 - Sriharsha Edukulla - test_isa.c - arithmetic instruction examples (#40)
  * 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT
+ * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
  *
  * Build and run from the repository root:
  * mkdir -p bin
@@ -200,7 +201,9 @@ int test_isa_encode(void) {
         uint32_t word = valid_instructions[i].word;
         const char* text = valid_instructions[i].text;
         isa_instruction* instr = isa_decode(word);
-        printf("        valid_instrs[%lu], '%s' - op: 0x%x | rd: 0x%x | rs1: 0x%x | rs2: 0x%x | imm: 0x%x | addr: 0x%x\n", i, text, instr->op, instr->rd, instr->rs1, instr->rs2, instr->imm, instr->addr);
+        printf("        [%2zu] %-22s op: 0x%02X | rd: %2u | rs1: %2u | rs2: %2u | imm: 0x%08X | addr: 0x%06X\n",
+               i, text, (unsigned)instr->op, (unsigned)instr->rd, (unsigned)instr->rs1, (unsigned)instr->rs2,
+               (uint32_t)instr->imm, instr->addr);
 
         uint32_t word2 = isa_encode(instr);
         assert(word == word2, "ERROR: isa_encode - decoded word[%lu] 0x%x != encoded 0x%x!\n", i, word, word2);
@@ -259,7 +262,7 @@ int test_isa_disassemble(void) {
         const char* text = valid_instructions[i].text;
 
         isa_disassemble_2(word, COMMON_BUFFER_0, COMMON_BUFFER_LEN);
-        printf("        0x%x -> '%s'\n", word, COMMON_BUFFER_0);
+        printf("        0x%08X -> %s\n", word, COMMON_BUFFER_0);
         assert(strcmp(COMMON_BUFFER_0, text) == 0, "ERROR: isa_disassemble_2 - valid[%lu] '%s' != '%s'!\n", i, text, COMMON_BUFFER_0);
     }
 
