@@ -92,7 +92,7 @@ make -f ./Makefile
 |Chris Carl         |<chris.carl@sjsu.edu>         |chrisbcarl, chriscarl-sjsu|project management, dev ops, code arch, initial Fetch-Decode-Execute, core dump, ADD/LI/LUI|
 |Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |Example Programs                                                                           |
 |Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                               |
-|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |ISA Definition                                                                             |
+|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |ISA Definition, BEQ/BNQ/BLT/BGT/BLE/BGE, CMP                                               |
 |Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs, Jumps                                                                    |
 |Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |ISA validation and disassembly                                                             |
 
@@ -103,7 +103,7 @@ The following files are declared to have been partially developed with the use o
 - Chris Carl
   - `Makefile`
 - Jehu Zepeda-Silva
-  - `isa.md`, `isa.h`, `isa.c`
+  - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla
