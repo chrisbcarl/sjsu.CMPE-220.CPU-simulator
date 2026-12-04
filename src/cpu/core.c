@@ -3,6 +3,7 @@
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
+ *  2026-12-04 - Jehu Zepeda-Silva - core.c - core_dump register names padded so columns line up
  *  2026-12-04 - Mark Haiko - core.h added jump_decode
  *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
  *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
@@ -584,11 +585,11 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     // register dump
     printf("    GPRS: ");
     for (size_t i = 0; i < ISA_NUM_GPRS / 2; i++) {
-        printf("R%lu: 0x%08x | ", i, id_s.registers[i]);
+        printf("R%-2zu: 0x%08x | ", i, id_s.registers[i]);
     }
     printf("\n          ");
     for (size_t i = ISA_NUM_GPRS / 2; i < ISA_NUM_GPRS; i++) {
-        printf("R%lu: 0x%08x | ", i, id_s.registers[i]);
+        printf("R%-2zu: 0x%08x | ", i, id_s.registers[i]);
     }
     printf("\n    SPRS: PC: 0x%08x | IR: 0x%08x | FLAGS: 0x%08x - Z: %01d | C: %01d | O: %01d", if_s.pc, FDbus.ir, id_s.flags, FLAG_Z_OF(id_s.flags), FLAG_C_OF(id_s.flags), FLAG_O_OF(id_s.flags));
 

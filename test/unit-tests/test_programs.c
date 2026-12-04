@@ -9,6 +9,7 @@
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
 2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
 2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
+2026-12-04 - Jehu Zepeda-Silva - test_programs.c - one aligned line per test in the output
 
 Build and run from the repository root:
     mkdir -p bin
@@ -448,15 +449,24 @@ int main(void) {
     // setup
     core_setup();
     size_t TEST_PROGRAM_COUNT = sizeof(tps) / sizeof(tps[0]);
+    // pad every name to the longest one so PASS lines up in a column
+    int name_width = 0;
     for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++) {
-        fprintf(stdout, "============ (%lu/%lu) - '%s' ============\n", i + 1, TEST_PROGRAM_COUNT, (tps + i)->program_name);
-        load_run_test(tps + i);
-        fprintf(stdout, "    PASSED!\n");
+        int n = (int)strlen(tps[i].program_name);
+        if (n > name_width) name_width = n;
+    }
+    for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++) {
+        const test_program* tp = tps + i;
+        fprintf(stdout, "  [%3zu/%zu]  %-*s  ", i + 1, TEST_PROGRAM_COUNT, name_width, tp->program_name);
+        if (tp->dump_final_clock || tp->dump_every_clock) fprintf(stdout, "\n");  // core dump goes below the name
+        fflush(stdout);  // if the test fails, its error message prints right after this name
+        load_run_test(tp);
+        fprintf(stdout, "PASS\n");
     }
     test_instruction_errors();
     // teardown
     core_teardown();
 
-    printf("PASSED!\n");
+    printf("PASSED all %zu test programs!\n", TEST_PROGRAM_COUNT);
     return EXIT_SUCCESS;
 }
