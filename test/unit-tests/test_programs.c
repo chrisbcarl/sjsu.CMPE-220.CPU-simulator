@@ -2,6 +2,8 @@
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
 2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed cases, BLT loop
+2026-12-04 - Jehu Zepeda-Silva - test_programs.c - branch tests end in an explicit HALT (0x01000000) after the HALT/NOP swap (#74);
+    program_length counts the HALT too (only program_length words are loaded into RAM)
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
 2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
 2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
@@ -50,26 +52,26 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  *      0: LI  R3, 0x600D
  *      1: Bxx R1, R2, 3      (branch over the next instruction)
  *      2: LI  R3, 0xBAD      (only runs if the branch is NOT taken)
- *      3: HALT
+ *      3: HALT           (explicit 0x01000000: since #74, 0x00000000 is NOP, not HALT)
  * R3 ends as 0x600D if taken, 0xBAD if not.
  * Flags: when not taken, LI runs last and currently LI goes through the ALU, which clears the flags (not sure if this is intended behavior),
  *        so Z is only expected when the branch was taken AND a == b.
  */
 #define BRANCH_TEST(name, opcode, a, b, taken) \
-    {name, false, false, 3, nZnCnO, ((taken) && (a) == (b)) ? ZnCnO : nZnCnO, \
+    {name, false, false, 4, nZnCnO, ((taken) && (a) == (b)) ? ZnCnO : nZnCnO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
-        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD}}
+        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}}
 
 /* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address, so
- * taken or not, HALT is next). Starts with C and O set: branches must only change Z.
+ * taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change Z.
  *      Z = (a == b), C and O stay set.
  */
 #define BRANCH_FLAGS_TEST(name, opcode, a, b) \
-    {name, false, false, 1, nZCO, ((a) == (b)) ? ZCO : nZCO, \
+    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
-        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001}}
+        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}}
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -274,6 +276,7 @@ int main(void) {
                 [1] = 0x43200005,  // LI  R2, 5
                 [2] = 0x71114000,  // ADD R1, R1, R4
                 [3] = 0xF2120002,  // BLT R1, R2, 2
+                [4] = 0x01000000,  // HALT
             }},
 
         // SUB updates Z/C/O and uses C for borrow.
