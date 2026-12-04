@@ -89,14 +89,14 @@ make -f ./Makefile
 
 # Authors
 
-|Name               |Email                         |Github Username           |Instructions            |Other Contributions                                                            |
-|-------------------|------------------------------|--------------------------|-                       |-----------------------------------------------------                          |
-|Chris Carl         |<chris.carl@sjsu.edu>         |chrisbcarl, chriscarl-sjsu|`ADD, LI, LUI, NOT, NEG`|project management, dev ops, code arch, initial Fetch-Decode-Execute, core dump|
-|Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |                        |Example Programs                                                               |
-|Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |                        |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                   |
-|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |                        |ISA Definition                                                                 |
-|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |`JMP, JR, CALL, RET`    |Example Programs                                                               |
-|Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |`SUB, MUL, DIV, ADDI`   |ISA validation and disassembly                                                 |
+|Name               |Email                         |Github Username           |Instructions                 |Other Contributions                                                       |
+|-------------------|------------------------------|--------------------------|-                            |-----------------------------------------------------                     |
+|Chris Carl         |<chris.carl@sjsu.edu>         |chrisbcarl, chriscarl-sjsu|`ADD/LI/LUI/NOT/NEG`         |PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions     |
+|Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |                             |Example Programs, Instructions                                            |
+|Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |                             |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions|
+|Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |`BEQ/BNQ/BLT/BGT/BLE/BGE/CMP`|ISA Definition, Instructions                                              |
+|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |`JMP/JR/CALL/RET`            |Example Programs, Instructions, Instructions                              |
+|Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |`SUB/MUL/DIV/ADDI`           |ISA validation, ISA disassembly, Instructions                             |
 
 ## AI Disclaimer
 
@@ -105,7 +105,7 @@ The following files are declared to have been partially developed with the use o
 - Chris Carl
     - `Makefile`
 - Jehu Zepeda-Silva
-    - `isa.md`, `isa.h`, `isa.c`
+    - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
     - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla

@@ -6,6 +6,8 @@
  * 2026-11-25 - Sriharsha Edukulla - test_isa.c - restored opcode and buffer checks (#67)
  * 2026-12-01 - Sriharsha Edukulla - test_isa.c - arithmetic instruction examples (#40)
  * 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT
+ * 2026-12-02 - Jehu Zepeda-Silva - test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples
+ * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP examples
  * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
  *
  * Build and run from the repository root:
@@ -38,6 +40,8 @@ static const disassembly_case valid_instructions[] = {
     {0x44306969, "LUI R3, 26985", false},
     {0x509A0000, "NOT R9, R10", false},
     {0x51120000, "NEG R1, R2", false},
+    {0x70123000, "CMP R1, R2, R3", false},
+    {0x70FED000, "CMP R15, R14, R13", false},
     {0x71123000, "ADD R1, R2, R3", true},
     {0x71DEF000, "ADD R13, R14, R15", true},
     {0x72123000, "SUB R1, R2, R3", false},
@@ -47,6 +51,12 @@ static const disassembly_case valid_instructions[] = {
     {0x7512FFFF, "ADDI R1, R2, -1", false},
     {0x75318000, "ADDI R3, R1, -32768", false},
     {0x75317FFF, "ADDI R3, R1, 32767", false},
+    {0xF0120003, "BEQ R1, R2, 0x3", false},
+    {0xF1340010, "BNQ R3, R4, 0x10", false},
+    {0xF2560002, "BLT R5, R6, 0x2", false},
+    {0xF3780100, "BGT R7, R8, 0x100", false},
+    {0xF49A0000, "BLE R9, R10, 0x0", false},
+    {0xF5FEFFFF, "BGE R15, R14, 0xffff", false},  // highest target, highest registers
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
