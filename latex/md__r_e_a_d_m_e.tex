@@ -1,0 +1,118 @@
+\chapter{sjsu.\+CMPE-\/220.\+CPU-\/simulator }
+\hypertarget{md__r_e_a_d_m_e}{}\label{md__r_e_a_d_m_e}\index{sjsu.CMPE-\/220.CPU-\/simulator@{sjsu.CMPE-\/220.CPU-\/simulator}}
+\label{md__r_e_a_d_m_e_autotoc_md0}%
+\Hypertarget{md__r_e_a_d_m_e_autotoc_md0}%
+
+
+CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.\hypertarget{md__r_e_a_d_m_e_autotoc_md1}{}\doxysection{\texorpdfstring{CPU Architecture Features}{CPU Architecture Features}}\label{md__r_e_a_d_m_e_autotoc_md1}
+
+\begin{DoxyItemize}
+\item 32-\/bit RISC Architecture
+\begin{DoxyItemize}
+\item 32-\/bit word size
+\item R-\/type, I-\/type, J-\/type instructions
+\item data-\/path is unified and shared among all instructions
+\end{DoxyItemize}
+\item Single Cycle
+\item L1 RAM
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md2}{}\doxysection{\texorpdfstring{Simulator Features}{Simulator Features}}\label{md__r_e_a_d_m_e_autotoc_md2}
+
+\begin{DoxyItemize}
+\item input: .bin files with 32-\/bit words
+\item output: text log with the memory, register, and telemetry information
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md3}{}\doxysection{\texorpdfstring{Project Features}{Project Features}}\label{md__r_e_a_d_m_e_autotoc_md3}
+
+\begin{DoxyItemize}
+\item documentation
+\item collaborative group effort: no slackers
+\item unionized (kidding)
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md4}{}\doxysection{\texorpdfstring{Development Setup}{Development Setup}}\label{md__r_e_a_d_m_e_autotoc_md4}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{git\ clone\ https://github.com/chrisbcarl/sjsu.CMPE-\/220.CPU-\/simulator}
+\DoxyCodeLine{cd\ sjsu.CMPE-\/220.CPU-\/simulator}
+\DoxyCodeLine{code\ ./\ \ \#\ launch\ vscode}
+\DoxyCodeLine{}
+\DoxyCodeLine{\#\ setup\ custom\ git\ user\ with\ SJSU\ email\ address}
+\DoxyCodeLine{git\ config\ user.name\ "{}First\ Last"{}}
+\DoxyCodeLine{git\ config\ user.email\ "{}first.last@sjsu.com"{}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\#\ setup\ python\ virtualenv,\ requires\ 3.10+}
+\DoxyCodeLine{poetry\ config\ virtualenvs.in-\/project\ true\ -\/-\/local}
+\DoxyCodeLine{poetry\ install}
+
+\end{DoxyCode}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md5}{}\doxysection{\texorpdfstring{Run}{Run}}\label{md__r_e_a_d_m_e_autotoc_md5}
+
+\begin{DoxyItemize}
+\item Windows
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\#\ dependencies\ -\/\ gnu\ C\ for\ win32}
+\DoxyCodeLine{\#\ RUN\ AS\ ADMINISTRATOR}
+\DoxyCodeLine{Set-\/ExecutionPolicy\ -\/ExecutionPolicy\ Unrestricted\ -\/Scope\ LocalMachine\ \ \#\ WARNING:\ run\ any\ .ps1\ script,\ dangerous\ but\ as\ a\ developer\ you\ are\ an\ adult}
+\DoxyCodeLine{Set-\/ExecutionPolicy\ Bypass\ -\/Scope\ Process\ -\/Force;\ [System.Net.ServicePointManager]::SecurityProtocol\ =\ [System.Net.ServicePointManager]::SecurityProtocol\ -\/bor\ 3072;\ iex\ ((New-\/Object\ System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))}
+\DoxyCodeLine{\#\ restart\ the\ terminal}
+\DoxyCodeLine{choco\ install\ mingw\ -\/y}
+\DoxyCodeLine{}
+\DoxyCodeLine{\#\ restart\ the\ terminal\ (non-\/admin)}
+\DoxyCodeLine{\#\ build\ n\ run}
+\DoxyCodeLine{.\(\backslash\)build.ps1}
+\DoxyCodeLine{}
+\DoxyCodeLine{wsl\ make\ \ \#\ alternative}
+
+\end{DoxyCode}
+
+
+
+\begin{DoxyItemize}
+\item Linux
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\#\ dependencies\ -\/\ gnu\ C\ +\ make}
+\DoxyCodeLine{\#\ RUN\ AS\ ADMINISTRATOR}
+\DoxyCodeLine{sudo\ apt\ update\ -\/y}
+\DoxyCodeLine{sudo\ apt\ upgrade\ -\/y\ \&\&\ sudo\ shutdown\ -\/r\ now}
+\DoxyCodeLine{sudo\ apt\ install\ build-\/essential\ -\/y}
+\DoxyCodeLine{}
+\DoxyCodeLine{\#\ build\ n\ run}
+\DoxyCodeLine{make\ -\/f\ ./Makefile}
+
+\end{DoxyCode}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md6}{}\doxysection{\texorpdfstring{Authors}{Authors}}\label{md__r_e_a_d_m_e_autotoc_md6}
+
+\begin{DoxyTable}{4}{}{}{1}
+\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Name  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Email  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Github Username  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Contributions  \\
+Chris Carl  &\href{mailto:chris.carl@sjsu.edu}{\texttt{chris.\+carl@sjsu.\+edu}}  &chrisbcarl, chriscarl-\/sjsu  &project management, dev ops, code arch, initial Fetch-\/\+Decode-\/\+Execute, core dump, ADD/\+\+LI/\+\+LUI  \\
+Harsha Krishnaswamy  &\href{mailto:harsha.krishnaswamy@sjsu.edu}{\texttt{harsha.\+krishnaswamy@sjsu.\+edu}}  &harshakrishna15  &Example Programs  \\
+Donovan Burk  &\href{mailto:donovan.burk@sjsu.edu}{\texttt{donovan.\+burk@sjsu.\+edu}}  &Reverse\+Back2  &Core Diagram, Core Structs, Core Fetch/\+\+Decode/\+\+Execute/\+\+Mem/\+\+WB  \\
+Jehu Zepeda-\/\+Silva  &\href{mailto:jehu.zepeda-silva@sjsu.edu}{\texttt{jehu.\+zepeda-\/silva@sjsu.\+edu}}  &jehuzepeda-\/silva-\/rgb  &ISA Definition  \\
+Mark Haiko  &\href{mailto:mark.haiko@sjsu.edu}{\texttt{mark.\+haiko@sjsu.\+edu}}  &Bageldorf  &Example Programs  \\
+Sriharsha Edukulla  &\href{mailto:sriharsha.edukulla@sjsu.edu}{\texttt{sriharsha.\+edukulla@sjsu.\+edu}}  &sriharsha8000  &ISA validation and disassembly  \\
+\end{DoxyTable}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md7}{}\doxysubsection{\texorpdfstring{AI Disclaimer}{AI Disclaimer}}\label{md__r_e_a_d_m_e_autotoc_md7}
+The following files are declared to have been partially developed with the use of generative AI:
+
+
+\begin{DoxyItemize}
+\item Chris Carl
+\begin{DoxyItemize}
+\item {\ttfamily Makefile}
+\end{DoxyItemize}
+\item Jehu Zepeda-\/\+Silva
+\begin{DoxyItemize}
+\item {\ttfamily isa.\+md}, {\ttfamily isa.\+h}, {\ttfamily isa.\+c}
+\end{DoxyItemize}
+\item Harsha Krishnaswamy
+\begin{DoxyItemize}
+\item {\ttfamily exponential-\/82.\+c}, {\ttfamily exponential-\/5.\+isa}, {\ttfamily exponential-\/5.\+bin}
+\end{DoxyItemize}
+\item Sriharsha Edukulla
+\begin{DoxyItemize}
+\item {\ttfamily src/\+cpu/\+isa.\+c}, {\ttfamily src/\+cpu/\+isa.\+h}, {\ttfamily docs/\+isa.\+md}, {\ttfamily test/\+isa/\+test\+\_\+isa.\+c} 
+\end{DoxyItemize}
+\end{DoxyItemize}

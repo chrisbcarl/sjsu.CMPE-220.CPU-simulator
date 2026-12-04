@@ -1,0 +1,36 @@
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+name: Continuous Delivery (CD)
+
+on:
+  # useful to keep it that way people can preview their branch's docs
+  pull_request:  # whenever there is a pull_request event for a pull request targeting:
+    branches: [ "main" ]
+  # and anyway once the pull request resolves and the end product is pushed to main, the real docs get generated anyway, no harm, no foul
+  push:  # whenever there is a push targeting:
+    branches: [ "main" ]
+
+jobs:
+  deliver-build-test-run:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project in local container (latest GitHub action version)
+        uses: actions/checkout@main
+
+      - name: Generate doxygen files (latest GitHub action version)
+        uses: mattnotmitt/doxygen-action@master
+        with:
+          doxyfile-path: ./Doxyfile
+          working-directory: .
+
+      # https://kylerobots.github.io/tutorials/Automatic_Documentation/
+      - name: Deploy to GitHub Pages (latest GitHub action version)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/doxygen/html/
+          enable_jekyll: false
+          allow_empty_commit: false
+          force_orphan: true
+          publish_branch: github-pages
