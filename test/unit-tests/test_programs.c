@@ -4,6 +4,7 @@
 2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed cases, BLT loop
 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - branch tests end in an explicit HALT (0x01000000) after the HALT/NOP swap (#74);
     program_length counts the HALT too (only program_length words are loaded into RAM)
+2026-12-04 - Jehu Zepeda-Silva - test_programs.c - CMP tests (CMP_TEST + equal-writes-0)
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
 2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
 2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
@@ -72,6 +73,18 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}}
+
+/* CMP test: R1 = a, R2 = b, R3 = 0xBAD (proves CMP overwrites it), then
+ *      0: CMP R3, R1, R2     R3 = (a != b) ? 1 : 0
+ *      1: HALT
+ * Starts with C and O high: CMP must only change Z (Z = a == b).
+ * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers that.
+ */
+#define CMP_TEST(name, a, b) \
+    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD}, \
+        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
+        (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}}
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -266,6 +279,22 @@ int main(void) {
         BRANCH_FLAGS_TEST("BLE-flags(1, 2)", OP_BLE, 0x1, 0x2),
         BRANCH_FLAGS_TEST("BGE-flags(2, 2)", OP_BGE, 0x2, 0x2),
         BRANCH_FLAGS_TEST("BGE-flags(1, 2)", OP_BGE, 0x1, 0x2),
+
+        // CMP R3, R1, R2: R3 = (R1 != R2) ? 1 : 0, Z = (R1 == R2), C and O untouched
+        CMP_TEST("CMP(1, 2)", 0x1, 0x2),
+        CMP_TEST("CMP(2, 2)", 0x2, 0x2),
+        CMP_TEST("CMP(2, 1)", 0x2, 0x1),
+        CMP_TEST("CMP(-1, -1)", 0xFFFFFFFF, 0xFFFFFFFF),
+        CMP_TEST("CMP(-2147483648, 2147483647)", 0x80000000, 0x7FFFFFFF),
+        // CMP equal really writes 0: load_run_test can't check a 0, so add the result to 0x600D
+        {   "CMP(2, 2) writes 0", false, false, 3, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 2, [2] = 2, [3] = 0xBAD, [5] = 0x600D},
+            (cua_t){REG_INIT, [1] = 2, [2] = 2, [4] = 0x600D, [5] = 0x600D},
+            (cua_t){INSTR_INIT,
+                [0] = 0x70312000,  // CMP R3, R1, R2  -> R3 = 0
+                [1] = 0x71435000,  // ADD R4, R3, R5  -> R4 = 0 + 0x600D
+                [2] = 0x01000000,  // HALT
+            }},
 
         // BLT loop: count R1 from 0 up to 5 (backward branch), R4 = 1 is the step
         //  12 clocks: 2 x LI, then 5 x (ADD, BLT). Last BLT compares 5 with 5 -> not taken, Z set
