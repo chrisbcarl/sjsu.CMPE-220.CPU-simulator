@@ -142,7 +142,7 @@ static void test_sriharsha(void) {
 int test_isa_is_valid(void) {
     // Use the opcode bytes from docs/isa.md so this checks the full ISA.
     static const uint8_t defined_opcodes[] = {
-        0x00, 0x01,                               // HALT, NOP,
+        0x00, 0x01,                               // NOP, HALT
         0x20, 0x21,                               // stack
         0x80, 0xA0, 0xA1, 0xA2,                   // RET, jumps
         0x40, 0x41, 0x42, 0x43, 0x44,             // memory, move, immediates
