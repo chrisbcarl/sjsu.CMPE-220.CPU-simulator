@@ -1,5 +1,5 @@
 # Bugs
-- `[ ]` unhalt (once halted, can't unhalt)
+- `[x]` unhalt (once halted, can't unhalt)
 
 # Optional
 - `[ ]` Move definitions and implementation to own files?

@@ -8,10 +8,11 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
-|2026-12-04|Jehu Zepeda-Silva |LI/LUI no longer change flags, matching the table below         |
+|2026-12-04|Jehu Zepeda-Silva |LI/LUI no longer change flags, matching the table below        |
 |2026-12-04|Jehu Zepeda-Silva |CMP implemented (compare_execute, also used by branch_execute) |
 |2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
 |2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
+|2026-12-01|Chris Carl        |NEG/NOT marked as implemented                                  |
 |2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
@@ -22,9 +23,12 @@ Implement in these areas:
     - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
     - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
         - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
-- [`test/isa/test_isa.c`](../test/isa/test_isa.c)
+- [`test/unit-tests/test_isa.c`](../test/unit-tests/test_isa.c)
     - `valid_instructions` add examples of instructions and what their word should be.
         - *NOTE:* just as much a test case for the simulator as it is for the developer
+- [`docs/isa.md`](../docs/isa.md)
+    - `## Instructions` mark as implemented
+    - `## Instructions by Opcode` copy output from test case and verify that its the same
 - [`src/cpu/core.c`](../src/cpu/core.c)
     - `decode`: will definitely need to be logically altered to accomodate your new instruction.
         - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
@@ -66,21 +70,21 @@ bit:   7     6  5     4     3  2  1  0
 
 |Implemented|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Operation                     |Flags|
 |---        |---    |---                 |--- |---|---|---|---|---   |---                           |---  |
-|           |`HALT` |`HALT`              |—   |0  |0  |0  |0  |`0x00`|stop the clock                |—    |
-|           |`NOP`  |`NOP`               |—   |0  |0  |0  |1  |`0x01`|do nothing                    |—    |
-|           |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
+|X          |`NOP`  |`NOP`               |—   |0  |0  |0  |0  |`0x00`|do nothing                    |—    |
+|X          |`HALT` |`HALT`              |—   |0  |0  |0  |1  |`0x01`|terminate simulation w/ -1    |—    |
+|X          |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
 |           |`PUSH` |`PUSH rd`           |R   |0  |1  |0  |0  |`0x20`|SP ← SP − 1; mem[SP] ← rd     |—    |
 |           |`POP`  |`POP rd`            |R   |0  |1  |0  |1  |`0x21`|rd ← mem[SP]; SP ← SP + 1     |—    |
-|           |`JUMP` |`JUMP label`        |J   |1  |1  |0  |0  |`0xA0`|PC ← address                  |—    |
-|           |`JR`   |`JR rd`             |R   |1  |1  |0  |1  |`0xA1`|PC ← rd                       |—    |
-|           |`CALL` |`CALL label`        |J   |1  |1  |0  |2  |`0xA2`|LR ← PC; PC ← address         |—    |
+|X          |`JUMP` |`JUMP label`        |J   |1  |1  |0  |0  |`0xA0`|PC ← address                  |—    |
+|X          |`JR`   |`JR rd`             |R   |1  |1  |0  |1  |`0xA1`|PC ← rd                       |—    |
+|X          |`CALL` |`CALL label`        |J   |1  |1  |0  |2  |`0xA2`|LR ← PC; PC ← address         |—    |
 |           |`LOAD` |`LOAD rd, imm(rs1)` |I   |0  |2  |0  |0  |`0x40`|rd ← mem[rs1 + imm]           |—    |
 |           |`STORE`|`STORE imm(rd), rs1`|I   |0  |2  |0  |1  |`0x41`|mem[rd + imm] ← rs1           |—    |
 |           |`MOV`  |`MOV rd, rs1`       |R   |0  |2  |0  |2  |`0x42`|rd ← rs1                      |—    |
 |X          |`LI`   |`LI rd, imm`        |I   |0  |2  |0  |3  |`0x43`|rd ← imm (zero-extended)      |—    |
 |X          |`LUI`  |`LUI rd, imm`       |I   |0  |2  |0  |4  |`0x44`|rd ← imm << 16                |—    |
-|           |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
-|           |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
+|X          |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
+|X          |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
 |X          |`CMP`  |`CMP rd, rs1, rs2`  |R   |0  |3  |1  |0  |`0x70`|rd ← (rs1 − rs2 ≠ 0) ? 1 : 0  |Z    |
 |X          |`ADD`  |`ADD rd, rs1, rs2`  |R   |0  |3  |1  |1  |`0x71`|rd ← rs1 + rs2                |Z C O|
 |X          |`SUB`  |`SUB rd, rs1, rs2`  |R   |0  |3  |1  |2  |`0x72`|rd ← rs1 − rs2                |Z C O|
@@ -104,32 +108,34 @@ bit:   7     6  5     4     3  2  1  0
 ## Instructions by Opcode
 
 ### Via `print_isa_table` in `test_isa.c`
-|Instr|Syntax           |Type|jmp|ops|alu|ins|Opcode|Flags|
-|---  |---              |--- |---|---|---|---|---   |---  |
-|HALT |HALT             |N   |0  |0  |0  |0  |0x0   |-    |
-|NOP  |NOP              |N   |0  |0  |0  |1  |0x1   |-    |
-|POP  |POP R%u          |R   |0  |1  |0  |1  |0x21  |-    |
-|LOAD |LOAD R%u, %u(R%u)|I   |0  |2  |0  |0  |0x40  |-    |
-|LI   |LI R%u, %u       |I   |0  |2  |0  |3  |0x43  |-    |
-|LUI  |LUI R%u, %u      |I   |0  |2  |0  |4  |0x44  |-    |
-|CMP  |CMP R%u, R%u, R%u|R   |0  |3  |1  |0  |0x70  |Z    |
-|ADD  |ADD R%u, R%u, R%u|R   |0  |3  |1  |1  |0x71  |Z C O|
-|BEQ  |BEQ R%u, R%u, 0x%x|I   |1  |3  |1  |0  |0xF0  |Z    |
-|BNQ  |BNQ R%u, R%u, 0x%x|I   |1  |3  |1  |1  |0xF1  |Z    |
-|BLT  |BLT R%u, R%u, 0x%x|I   |1  |3  |1  |2  |0xF2  |Z    |
-|BGT  |BGT R%u, R%u, 0x%x|I   |1  |3  |1  |3  |0xF3  |Z    |
-|BLE  |BLE R%u, R%u, 0x%x|I   |1  |3  |1  |4  |0xF4  |Z    |
-|BGE  |BGE R%u, R%u, 0x%x|I   |1  |3  |1  |5  |0xF5  |Z    |
-|SUB  |SUB R%u, R%u, R%u|R   |0  |3  |1  |2  |0x72  |Z C O|
-|MUL  |MUL R%u, R%u, R%u|R   |0  |3  |1  |3  |0x73  |Z    |
-|DIV  |DIV R%u, R%u, R%u|R   |0  |3  |1  |4  |0x74  |Z    |
-|ADDI |ADDI R%u, R%u, %d|I   |0  |3  |1  |5  |0x75  |Z C O|
+|Instr |Syntax                |Type|jmp|ops|alu|ins|Opcode|Flags|
+|------|----------------------|----|---|---|---|---|------|-----|
+|NOP   |NOP                   |N   |0  |0  |0  |0  |0x00  |-    |
+|HALT  |HALT                  |N   |0  |0  |0  |1  |0x01  |-    |
+|POP   |POP R%u               |R   |0  |1  |0  |1  |0x21  |-    |
+|LOAD  |LOAD R%u, %u(R%u)     |I   |0  |2  |0  |0  |0x40  |-    |
+|LI    |LI R%u, %u            |I   |0  |2  |0  |3  |0x43  |-    |
+|LUI   |LUI R%u, %u           |I   |0  |2  |0  |4  |0x44  |-    |
+|NOT   |NOT R%u, R%u          |R   |0  |2  |1  |0  |0x50  |Z    |
+|NEG   |NEG R%u, R%u          |R   |0  |2  |1  |1  |0x51  |Z C O|
+|CMP   |CMP R%u, R%u, R%u     |R   |0  |3  |1  |0  |0x70  |Z    |
+|ADD   |ADD R%u, R%u, R%u     |R   |0  |3  |1  |1  |0x71  |Z C O|
+|SUB   |SUB R%u, R%u, R%u     |R   |0  |3  |1  |2  |0x72  |Z C O|
+|MUL   |MUL R%u, R%u, R%u     |R   |0  |3  |1  |3  |0x73  |Z    |
+|DIV   |DIV R%u, R%u, R%u     |R   |0  |3  |1  |4  |0x74  |Z    |
+|ADDI  |ADDI R%u, R%u, %d     |I   |0  |3  |1  |5  |0x75  |Z C O|
+|BEQ   |BEQ R%u, R%u, 0x%x    |I   |1  |3  |1  |0  |0xF0  |Z    |
+|BNQ   |BNQ R%u, R%u, 0x%x    |I   |1  |3  |1  |1  |0xF1  |Z    |
+|BLT   |BLT R%u, R%u, 0x%x    |I   |1  |3  |1  |2  |0xF2  |Z    |
+|BGT   |BGT R%u, R%u, 0x%x    |I   |1  |3  |1  |3  |0xF3  |Z    |
+|BLE   |BLE R%u, R%u, 0x%x    |I   |1  |3  |1  |4  |0xF4  |Z    |
+|BGE   |BGE R%u, R%u, 0x%x    |I   |1  |3  |1  |5  |0xF5  |Z    |
 
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|
 |---  |---               |--- |---|---|---|---|---   |---  |
-|HALT |HALT              |N   |0  |0  |0  |0  |0x00  |-    |
-|NOP  |NOP               |N   |0  |0  |0  |1  |0x01  |-    |
+|NOP  |NOP               |N   |0  |0  |0  |0  |0x00  |-    |
+|HALT |HALT              |N   |0  |0  |0  |1  |0x01  |-    |
 |PUSH |PUSH rd           |R   |0  |1  |0  |0  |0x20  |-    |
 |POP  |POP rd            |R   |0  |1  |0  |1  |0x21  |-    |
 |LOAD |LOAD rd, imm(rs1) |I   |0  |2  |0  |0  |0x40  |-    |

@@ -29,7 +29,7 @@ uint32_t fib(uint32_t n) {
 
 const uint32_t N = 7;
 
-int main(int argc, char** argv) {
+int main() {
     uint32_t F_n = fib(N);
     printf("%u\n", F_n);
     return EXIT_SUCCESS;

@@ -7,6 +7,7 @@
  * 2026-11-20 - Sriharsha Edukulla - isa.c - add ADD, POP and LOAD disassembly after review
  * 2026-11-22 - Chris Carl - isa.c - added OPCODES, isa_instruction_constructor, isa_decode is a pointer, isa_disassemble_2, and print_isa_table
  * 2026-11-23 - Chris Carl - isa.c - added (isa.c){LI/LUI in ISA_TABLE, isa_operands, isa_disassemble_2}
+ * 2026-12-01 - Chris Carl - isa.c - NEG/NOT
  * 2026-12-02 - Jehu Zepeda-Silva - isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE in ISA_TABLE
  * 2026-12-04 - Jehu Zepeda-Silva - isa.c - CMP in ISA_TABLE
  * 2026-12-04 - Jehu Zepeda-Silva - isa.c - print_isa_table columns line up
@@ -36,6 +37,8 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
+    [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
+    [0x51] = {"NEG", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
     [0x70] = {"CMP", FMT_R, FLAG_Z, false, true},  // rd <- (rs1 != rs2) ? 1 : 0, Z = equal
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
     // branches: I-type, compare rd with rs1, imm = absolute target (zero-extended), Z = operands equal

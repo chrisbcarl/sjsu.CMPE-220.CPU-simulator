@@ -6,6 +6,7 @@
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - core_dump register names padded so columns line up
  *  2026-12-04 - Mark Haiko - core.h added jump_decode
  *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
+ *  2026-12-01 - Chris Carl - core.c - NEG/NOT
  *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
@@ -139,7 +140,7 @@ int core_cycle() {
      */
     int err = 0;;
     if(fetch()) return 1;
-    if(err = decode()) {
+    if((err = decode())) {
         if(err == -1) return err;
         return 2;
     }
@@ -216,7 +217,7 @@ int decode() {
     DEbus.flags = id_s.flags;  // carry the current flags; only instructions that change flags overwrite them
     DEbus.wb_ctrl.reg_wr = false;
     DEbus.wb_ctrl.reg_target = reg_target;
-    DEbus.wb_ctrl.branch = jmp && (ops == 3) && alu; 
+    DEbus.wb_ctrl.branch = jmp && (ops == 3) && alu;
     DEbus.wb_ctrl.jump = jmp;
     DEbus.wb_ctrl.pc_inc = true;  // only turned off for HALT
     DEbus.wb_ctrl.pc_wr = DEbus.wb_ctrl.jump | DEbus.wb_ctrl.branch;
@@ -229,14 +230,13 @@ int decode() {
 	int jump_result = jump_decode(FDbus.ir);
 	if (jump_result != -1) return jump_result;
 
-    if (jmp == 0 && ops == 0 && alu == 0 && ins == 0) {
-        // HALT
+    if (DEbus.wb_ctrl.jump == 0 && DEbus.ex_ctrl.ops == 0 && DEbus.ex_ctrl.alu == 0) {
+        // HALT 0x00, NOP 0x01
         DEbus.ex_ctrl.bypass = true;
         DEbus.mem_ctrl.bypass = true;
         DEbus.wb_ctrl.reg_wr = false;
-        DEbus.wb_ctrl.pc_inc = false;
-
-    } else if (DEbus.wb_ctrl.branch) { // if branch is set 
+        DEbus.wb_ctrl.pc_inc = (DEbus.ex_ctrl.ins == 0) ? false : true;  // HALT if ins 0, NOP if ins 1
+    } else if (DEbus.wb_ctrl.branch) { // if branch is set
         // BEQ/BNQ/BLT/BGT/BLE/BGE rd, rs1, target: compare R[rd] with R[rs1], PC <- imm if true
         DEbus.dataA = id_s.registers[reg_target]; // rd is a source
         DEbus.dataB = id_s.registers[reg_rs1];
@@ -246,11 +246,11 @@ int decode() {
         DEbus.wb_ctrl.reg_wr = false; // no register write; pc_wr is decided in execute
     } else if (DEbus.ex_ctrl.alu) {
         // Other opcode groups reuse these instruction numbers.
-        if (jmp || ops != 3) return 1;
+        if (jmp || ops <= 1) return 1;  // allow only arithmetic, logic, branch, and NEG/NOT, nothing else
         DEbus.wb_ctrl.reg_wr = true;
 
         DEbus.dataA = id_s.registers[reg_rs1];
-        DEbus.dataB = id_s.registers[reg_rs2];
+        DEbus.dataB = (DEbus.ex_ctrl.ops == 3) ? id_s.registers[reg_rs2] : 0;  // 3 operands, load rs2, else its a 0
         if (opcode == OP_ADDI) {
             // The low 16 bits are a signed number, not a second register.
             DEbus.dataB = imm;
@@ -258,7 +258,7 @@ int decode() {
         }
         DEbus.flags = id_s.flags;
     } else {
-        if (ops == 2) {
+        if (DEbus.ex_ctrl.ops == 2) {
             // LOAD, STORE, MOV, LI, LUI
             switch (DEbus.ex_ctrl.ins) {
                 case (INS_LOAD): {
@@ -276,6 +276,7 @@ int decode() {
                     DEbus.dataB = (INS_LI == DEbus.ex_ctrl.ins) ? imm : imm << 16;
                     DEbus.ex_ctrl.bypass = false;   // i need the ALU
                     DEbus.ex_ctrl.ins = INS_ADD;  // i need to add 0 + imm
+                    DEbus.ex_ctrl.ops = 3;  // pretend like its a 3 op ADD
                     DEbus.mem_ctrl.bypass = true;  // dont need mem
                     DEbus.wb_ctrl.reg_wr = true;  // need to write back
                     DEbus.wb_ctrl.reg_target = reg_target;  // to this register
@@ -288,22 +289,22 @@ int decode() {
     return 0;
 }
 
- /*
-	jump.c: JUMP, JR, CALL, RET
-	2026-12-02 Mark Haiko - jump.c - JUMP, JR, CALL, RET implemented
- */
-
- /*
-
-	If the IR is a JUMP, JR, CALL, or RET, jump, otherwise do nothing
-	JUMP 0x7 - PC = 0x7
-	JR R5 - PC = R5
-	CALL 0x4 - R14 = PC, PC = 0x4
-	RET - PC = R14
-
- */
-
 int jump_decode(uint32_t ir) {
+    /**
+     * @author Mark Haiko
+     *
+     * If it's a jump type, modifies registers and bypasses by side effect
+     *  Test if jump target is past RAM size
+     * 2026-12-02 Mark Haiko - jump.c - JUMP, JR, CALL, RET implemented
+     * If the IR is a JUMP, JR, CALL, or RET, jump, otherwise do nothing
+     * JUMP 0x7 - PC = 0x7
+     * JR R5 - PC = R5
+     * CALL 0x4 - R14 = PC, PC = 0x4
+     * RET - PC = R14
+     *
+     * @param ir uint32_t instruction register contents, also just a 32-bit word
+     * @return int - -1 if it's not a jump type
+     */
 
 	uint8_t opcode = (ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK; // choose instruction
 	uint8_t reg_target = (ir >> ISA_RD_SHIFT) & ISA_REG_MASK; // rd for JR :)
@@ -370,17 +371,38 @@ int execute() {
     if (is_cmp) return compare_execute();  // compare, result to rd
 
     // ONLY ALU operations in this switch!!!
-    switch (EMbus.ex_ctrl.ins) {
-        /* ----- arithmetic: 3 operands ----- */
-        case (INS_ADD):
-        case (INS_ADDI): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
-        case (INS_SUB): EMbus.dataC = EMbus.dataA - EMbus.dataB; break;
-        case (INS_MUL): EMbus.dataC = EMbus.dataA * EMbus.dataB; break;
-        case (INS_DIV):
-            if (EMbus.dataB == 0) return 1;
-            EMbus.dataC = EMbus.dataA / EMbus.dataB;
-            break;
-        default: return 1;
+    if (EMbus.ex_ctrl.ops == 3) {
+        switch (EMbus.ex_ctrl.ins) {
+            /* ----- arithmetic: 3 operands ----- */
+            case (INS_ADD):
+            case (INS_ADDI): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
+            case (INS_SUB): EMbus.dataC = EMbus.dataA - EMbus.dataB; break;
+            case (INS_MUL): EMbus.dataC = EMbus.dataA * EMbus.dataB; break;
+            case (INS_DIV):
+                if (EMbus.dataB == 0) return 1;
+                EMbus.dataC = EMbus.dataA / EMbus.dataB;
+                break;
+            default: return 1;
+        }
+    } else {
+        switch (EMbus.ex_ctrl.ins) {
+            /* ----- arithmetic: 2 operands ----- */
+            case (INS_NOT): {
+                // setting dataB is a bit jank, but this way the flags trip correctly
+                EMbus.dataB = EMbus.dataA;  // NOTE: setting in this order makes the flags work correctly
+                EMbus.dataA = ~EMbus.dataA;
+                EMbus.dataC = EMbus.dataA;
+                break;
+            }
+            case (INS_NEG): {
+                // setting dataB is a bit jank, but this way the flags trip correctly
+                EMbus.dataA = ~EMbus.dataA;
+                EMbus.dataB = 1;
+                EMbus.dataC = EMbus.dataA + EMbus.dataB;  // 2's complement
+                break;
+            }
+            default: break;  // shouldn't happen
+        }
     }
 
     // LI/LUI borrow the ADD path (decode switches ins to INS_ADD) but keep alu = 0.
