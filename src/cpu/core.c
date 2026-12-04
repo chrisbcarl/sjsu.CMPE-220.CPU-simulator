@@ -1,6 +1,6 @@
 /*
  *  Author: Donovan Burk
- *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added watchdog for unhalted programs
+ *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
  *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
@@ -530,21 +530,21 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) && break_on_halt) break;
 
         // We want to check to see if the program running is about to exit the program space of instructions
-        // most likely at the end where it will never stop on its own, so we stop it ourselves
+        // most likely at the end where it will never stop on its own, so we stop it ourselves before simulator errors
         // checks if instruction that just ran was NOP, because PC is already incremented
         if (RAM[if_s.pc-1] == 0) {  
-#if WATCHDOG_DEBUG
-            fprintf(stderr, "WATCHDOG: start: %u\n", RAM[if_s.pc]);
+#if RUNAWAY_DEBUG
+            fprintf(stderr, "RUNAWAY: start: %u\n", RAM[if_s.pc]);
 #endif
             int real_instructions = 0;
             for (int i = -1; i < 20; ++i) {
                 if (RAM[if_s.pc + i] != 0) real_instructions++;
-#if WATCHDOG_DEBUG
-                fprintf(stderr, "WATCHDOG: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
+#if RUNAWAY_DEBUG
+                fprintf(stderr, "RUNAWAY: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
 #endif
             }
             if(real_instructions == 0) {
-                fprintf(stderr, "WATCHDOG: run-on detected, program stopped\n");
+                fprintf(stderr, "RUNAWAY: run-on detected, program stopped\n");
                 return -2;
             }
         }
