@@ -5,6 +5,7 @@
  * 2026-11-23 - Chris Carl - test_isa.c - added LI, LUI, ADD
  * 2026-11-25 - Sriharsha Edukulla - restored opcode and buffer checks (#67)
  * 2026-12-02 - Jehu Zepeda-Silva - test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples
+ * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP examples
  * 2026-12-01 - Sriharsha Edukulla - arithmetic instruction examples (#40)
  *
  * Build and run from the repository root:
@@ -43,6 +44,8 @@ static const disassembly_case valid_instructions[] = {
     {0xF3780100, "BGT R7, R8, 0x100", false},
     {0xF49A0000, "BLE R9, R10, 0x0", false},
     {0xF5FEFFFF, "BGE R15, R14, 0xffff", false},  // highest target, highest registers
+    {0x70123000, "CMP R1, R2, R3", false},
+    {0x70FED000, "CMP R15, R14, R13", false},
     {0x72123000, "SUB R1, R2, R3", false},
     {0x73F01000, "MUL R15, R0, R1", false},
     {0x740FE000, "DIV R0, R15, R14", false},
