@@ -5,6 +5,7 @@
 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - branch tests end in an explicit HALT (0x01000000) after the HALT/NOP swap (#74);
     program_length counts the HALT too (only program_length words are loaded into RAM)
 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - CMP tests (CMP_TEST + equal-writes-0)
+2026-12-04 - Jehu Zepeda-Silva - test_programs.c - LI/LUI keep flags; BRANCH_TEST now checks Z in every case
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
 2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
 2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
@@ -55,11 +56,11 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  *      2: LI  R3, 0xBAD      (only runs if the branch is NOT taken)
  *      3: HALT           (explicit 0x01000000: since #74, 0x00000000 is NOP, not HALT)
  * R3 ends as 0x600D if taken, 0xBAD if not.
- * Flags: when not taken, LI runs last and currently LI goes through the ALU, which clears the flags (not sure if this is intended behavior),
- *        so Z is only expected when the branch was taken AND a == b.
+ * Flags: Z = (a == b) whether taken or not. LI does not change flags (ISA flags '-'), so the
+ *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are untouched.
  */
 #define BRANCH_TEST(name, opcode, a, b, taken) \
-    {name, false, false, 4, nZnCnO, ((taken) && (a) == (b)) ? ZnCnO : nZnCnO, \
+    {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
         (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}}
@@ -286,6 +287,21 @@ int main(void) {
         CMP_TEST("CMP(2, 1)", 0x2, 0x1),
         CMP_TEST("CMP(-1, -1)", 0xFFFFFFFF, 0xFFFFFFFF),
         CMP_TEST("CMP(-2147483648, 2147483647)", 0x80000000, 0x7FFFFFFF),
+        // LI/LUI never change flags (ISA flags '-'): flags must come out exactly as they went in,
+        // and LI R1, 0 must NOT set Z
+        {"LI keeps ZCO", false, false, 2, ZCO, ZCO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
+            (cua_t){INSTR_INIT, [0] = 0x4320BEEF, [1] = 0x01000000}},  // LI R2, 0xBEEF; HALT
+        {"LUI keeps ZCO", false, false, 2, ZCO, ZCO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
+            (cua_t){INSTR_INIT, [0] = 0x4430DEAD, [1] = 0x01000000}},  // LUI R3, 0xDEAD; HALT
+        {"LI 0 does not set Z", false, false, 2, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0xBAD}, (cua_t){REG_INIT},
+            (cua_t){INSTR_INIT, [0] = 0x43100000, [1] = 0x01000000}},  // LI R1, 0; HALT
+        {"LI keeps C only", false, false, 2, nZCnO, nZCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [4] = 0x1},
+            (cua_t){INSTR_INIT, [0] = 0x43400001, [1] = 0x01000000}},  // LI R4, 1; HALT
+
         // CMP equal really writes 0: load_run_test can't check a 0, so add the result to 0x600D
         {   "CMP(2, 2) writes 0", false, false, 3, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 2, [2] = 2, [3] = 0xBAD, [5] = 0x600D},
