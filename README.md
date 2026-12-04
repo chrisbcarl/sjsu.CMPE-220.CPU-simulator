@@ -2,12 +2,17 @@
 
 CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.
 
+[Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
+
 ## CPU Architecture Features
 
 - 32-bit RISC Architecture
   - 32-bit word size
   - R-type, I-type, J-type instructions
   - data-path is unified and shared among all instructions
+  - Link Register
+    - implies a data stack
+    - implies an instruction stack
 - Single Cycle
 - L1 RAM
 
@@ -15,6 +20,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 
 - input: .bin files with 32-bit words
 - output: text log with the memory, register, and telemetry information
+
+## Program Expectations
+
+To ensure that programs do not crash the simulator there are some expectations to how they are compiled and ran.
+
+If the program tells the core how many cycles to run, it must either HALT or not reach the end of the instructions space where it will execute only NOPs.
+I would prefer if all programs ended with a HALT, but super short ones with no branches can be excused and just use cycle count.
+Programs are expected to not access memory outside of the RAM specified, may cause segfaults
 
 ## Project Features
 
@@ -37,6 +50,8 @@ git config user.email "first.last@sjsu.com"
 poetry config virtualenvs.in-project true --local
 poetry install
 ```
+# Programming Guidance
+R14 is LR and R15 is SP so plz don't mess with it
 
 # Run
 
@@ -78,7 +93,7 @@ make -f ./Makefile
 |Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |Example Programs                                                                           |
 |Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                               |
 |Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |ISA Definition, BEQ/BNQ/BLT/BGT/BLE/BGE                                                    |
-|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs                                                                           |
+|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs, Jumps                                                                    |
 |Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |ISA validation and disassembly                                                             |
 
 ## AI Disclaimer
@@ -93,3 +108,5 @@ The following files are declared to have been partially developed with the use o
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+- Mark Haiko
+ - `test/isa/test_programs.c`

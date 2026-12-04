@@ -28,8 +28,8 @@
  *  }
  */
 const isa_opcode_info ISA_TABLE[OPCODES] = {
-    [0x00] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
-    [0x01] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x00] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x01] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
@@ -108,6 +108,7 @@ bool isa_is_valid(uint8_t opcode) {
 isa_instruction* isa_instruction_constructor() {
     /**
      * @authors Chris Carl
+     *
      * isa_instruction constructor/initializer
      * @return - isa_instruction* - NULL or the real deal
      */
@@ -125,6 +126,7 @@ isa_instruction* isa_instruction_constructor() {
 isa_instruction* isa_decode(uint32_t word) {
     /**
      * @authors Chris Carl
+     *
      * Given a 32-bit number, get back an isa_instruction struct pointer
      *  ex) isa_decode(0x71312000) returns {op=0x71, rd=3, rs1=1, rs2=2, imm=0, addr=0}
      *  ex) isa_decode(0x4430DEAD) returns {op=0x74, rd=3, rs1=0, rs2=X, imm=0xDEAD, addr=0}
@@ -183,6 +185,7 @@ isa_instruction* isa_decode(uint32_t word) {
 uint32_t isa_encode(isa_instruction* inst) {
     /**
      * @authors Chris Carl
+     *
      * Given an isa_instruction struct pointer, get back a number for that binary instruction.
      *  ex) isa_decode({op=0x71, rd=3, rs1=1, rs2=2, imm=0, addr=0})      returns 0x71312000
      *  ex) isa_decode({op=0x74, rd=3, rs1=0, rs2=X, imm=0xDEAD, addr=0}) returns 0x4430DEAD
@@ -210,6 +213,7 @@ uint32_t isa_encode(isa_instruction* inst) {
 const char* isa_mnemonic(uint8_t opcode) {
     /**
      * @authors Chris Carl
+     *
      * Given some 8-bit number, get back what our ISA says is its "mnemonic" or the "instruction class" in assembly
      *  ex) isa_mnemonic(0x00) returns "HALT"
      *  ex) isa_mnemonic(0x71) returns "ADD"
@@ -261,14 +265,15 @@ const char* isa_mnemonic(uint8_t opcode) {
 const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
     /**
      * @authors Chris Carl
+     *
      * Given this opcode, what should its operands look like?
      * You get back a formattable string of operands.
      *  ex) isa_operands(0x71, FMT_R) = "R%u, R%u, R%u"
      *  ex) isa_operands(0x44, FMT_I) = "R%u, %u"
      * NOTE: typically you'll be using an isa_instruction struct to get a word's opcode and format enum
      *
-     * @param - uint8_t - opcode
-     * @param - uint8_t - instruction_format (FMT_NONE, FMT_R, FMT_I, FMT_J)
+     * @param opcode uint8_t
+     * @param instruction_format uint8_t (FMT_NONE, FMT_R, FMT_I, FMT_J)
      * @return - const char*
      */
     switch (instruction_format) {
@@ -332,6 +337,7 @@ void isa_disassemble(uint32_t word, char* buf, size_t buflen)
 void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
     /**
      * @authors Chris Carl
+     *
      * Disassemble: number to ASM string
      * Given some binary instruction as a number, fill up a character buffer with what the ASM string is supposed to be
      *
@@ -386,6 +392,7 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
 void print_isa_table() {
     /**
      * @authors Chris Carl
+     *
      * We've written up isa.md. Can we reproduce it exactly? That's the goal here.
      */
     printf("|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Flags|\n");

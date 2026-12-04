@@ -1,4 +1,8 @@
 # PROJECT SPECIFIC
+html/*
+latex/*
+docs/doxygen/html/*
+docs/doxygen/latex/*
 .vscode/settings.json
 /build/
 /.venv/
