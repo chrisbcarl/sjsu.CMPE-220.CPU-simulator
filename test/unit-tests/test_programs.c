@@ -4,6 +4,8 @@
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
 2026-12-01 - Chris Carl - test_programs.c - NEG/NOT
 2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
+2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
+2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
 2026-12-04 - Chris Carl - test_programs.c - added NOP and HALT test cases properly accounting for new sim convention
 
 Build and run from the repository root:
@@ -143,6 +145,46 @@ int main(void) {
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
             (cua_t){INSTR_INIT, [0] = 0x4430DEAD}, 0},
 
+        // NOT - pure logical, only Z flag can go high (using NEG test cases to demonstrate)
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFE},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, ZnCnO,
+            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x0},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},  // the ONLY Z case.
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = ~(uint32_t)(69)},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x7FFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+
+        // NEG - 2's complement, aka invert + 1
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x1},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = (uint32_t)(-69)},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, ZCnO,  // inverting a 0 gets you 0xF, adding 1 carries
+            (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0x0},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCO,  // inverting a 0x80 gets you 0x7F, adding 1 results in signed overflows
+            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x80000000},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+        {   "NEG", false, false, 1, nZnCnO, nZnCnO,  // inverting a 0x7F gets you 0x80, adding 1 changes nothing
+            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000001},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
+
         // ADD R3, R1, R2 - normal, no flags
         {   "ADD(1+2)", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [1]=0x1, [2]=0x2, [3]=0x3},
@@ -270,45 +312,47 @@ int main(void) {
             (cua_t){REG_INIT, [1]=0x80000000}, (cua_t){REG_INIT, [1]=0x80000000, [3]=0x7FFFFFFF},
             (cua_t){INSTR_INIT, [0]=0x7531FFFF, }, 0},
 
-        // NEG - 2's complement, aka invert + 1
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x1},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = (uint32_t)(-69)},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, ZCnO,  // inverting a 0 gets you 0xF, adding 1 carries
-            (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0x0},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCO,  // inverting a 0x80 gets you 0x7F, adding 1 results in signed overflows
-            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,  // inverting a 0x7F gets you 0x80, adding 1 changes nothing
-            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000001},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
-
-        // NOT - pure logical, only Z flag can go high (using NEG test cases to demonstrate)
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFE},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, ZnCnO,
-            (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x0},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},  // the ONLY Z case.
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = ~(uint32_t)(69)},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x7FFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
-        {   "NEG", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
+        // JUMP - Address into PC
+        {   "JUMP", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111},  // R1 = 0x1111 means the 0xBAD was skipped
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0xA0000003,   // JUMP 0x3
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }, 0},
+        // JR - RD into PC
+        {   "JR", false, false, 5, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111, [5] = 0x4},  // R1 = 0x1111 means the 0xBAD was skipped, R5 = target
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0x43500004,   // LI R5, 0x4
+                [2] = 0xA1500000,   // JR R5
+                [3] = 0x43100BAD,   // LI R1, 0xBAD
+                [4] = 0x01000000    // HALT
+            }, 0},
+        // CALL - PC into LR, Address into PC
+        {   "CALL", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0xBAD},  // LR starts as 0xBAD so CALL has to change it
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x2},  // R1 = 0x1111 means the 0xBAD was skipped, LR = return address
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0xA2000003,   // CALL 0x3
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }, 0},
+        // RET - LR into PC
+        {   "RET", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0x3},  // LR set up front so RET doesn't depend on CALL
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x3},  // R1 = 0x1111 means the 0xBAD was skipped, LR unchanged
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0x80000000,   // RET
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }, 0},
     };
 
     // setup
