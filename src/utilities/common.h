@@ -6,7 +6,7 @@ common.h is designed to house commonly used utilities that don't really have muc
 */
 
 
-#ifndef H_COMMMON
+#ifndef H_COMMON
 #define H_COMMON
 
 #include <stddef.h>  // size_t

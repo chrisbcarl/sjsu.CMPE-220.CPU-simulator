@@ -7,19 +7,20 @@
 // #include <stdio.h>
 #include "common.h"
 
-char COMMON_BUFFER_0[COMMON_BUFFER_LEN] = {};  // temporary buffer for anyone to use
-char COMMON_BUFFER_1[COMMON_BUFFER_LEN] = {};  // temporary buffer for anyone to use
+char COMMON_BUFFER_0[COMMON_BUFFER_LEN] = {0};  // temporary buffer for anyone to use
+char COMMON_BUFFER_1[COMMON_BUFFER_LEN] = {0};  // temporary buffer for anyone to use
 
 int indexof(char* string, char c) {
     /**
-     * @authors Chris Carl
+     * @authors Chris Carl, NOTHING GOOD
+     *
      * Given a string, find the first index of a specific character.
      * https://stackoverflow.com/a/3217634
      *  ex) indexof("hello", 'e') returns 1
      *
-     * @param char* - string
-     * @param char - the character you're searching for
-     * @param int - -1 or string.indexof(c)
+     * @param string char*
+     * @param c char you're indexing
+     * @return int - -1 or string.indexof(c)
      */
 
     char *ptr = string;
@@ -38,10 +39,11 @@ int indexof(char* string, char c) {
 size_t strcnt(char* string, char c) {
     /**
      * @authors Chris Carl
+     *
      * Count the number of times a character occurs in a string, similar to indexof logic
      *
-     * @param char* - string
-     * @param char - c
+     * @param string char*
+     * @param c char you're counting
      * @return size_t - the amount of times that character occurred
      */
     size_t count = 0;

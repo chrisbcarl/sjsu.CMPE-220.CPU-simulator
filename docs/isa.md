@@ -8,7 +8,7 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
-|2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                |
+|2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
