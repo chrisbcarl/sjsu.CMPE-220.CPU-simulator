@@ -529,17 +529,21 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         clk += 1;
         if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) && break_on_halt) break;
 
-
-        if (RAM[if_s.pc-1] == 0) {  //checks if instruction that just ran was NOP, allows exact test programs
+        // We want to check to see if the program running is about to exit the program space of instructions
+        // most likely at the end where it will never stop on its own, so we stop it ourselves
+        // checks if instruction that just ran was NOP, because PC is already incremented
+        if (RAM[if_s.pc-1] == 0) {  
+#if WATCHDOG_DEBUG
             fprintf(stderr, "WATCHDOG: start: %u\n", RAM[if_s.pc]);
-            int n_empty = 0;
+#endif
+            int real_instructions = 0;
             for (int i = -1; i < 20; ++i) {
-                if (RAM[if_s.pc + i] != 0) n_empty++;
+                if (RAM[if_s.pc + i] != 0) real_instructions++;
 #if WATCHDOG_DEBUG
                 fprintf(stderr, "WATCHDOG: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
 #endif
             }
-            if(n_empty == 0) {
+            if(real_instructions == 0) {
                 fprintf(stderr, "WATCHDOG: run-on detected, program stopped\n");
                 return -2;
             }
