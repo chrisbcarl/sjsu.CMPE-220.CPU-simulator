@@ -41,6 +41,7 @@ MEM_bus MEMbus;
 int core_setup() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Allocate memory for the core object.
      * NOTE: must be called first! Please call core_teardown() later?
      *
@@ -60,6 +61,7 @@ int core_setup() {
 void core_reset() {
     /**
      * @authors Chris Carl
+     *
      * Set all values to 0 except the ones necessary to get the core running
      *      pc_inc needs to be high so pc can increment at all
      *      everything else is 0'd
@@ -123,6 +125,7 @@ void core_reset() {
 int core_cycle() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Canonical fetch-decode-execute cycle.
      *      Should a stage fail, the return value is that stage's index. ex) return 3 -> execute() failed
      *
@@ -143,6 +146,7 @@ int core_cycle() {
 int core_teardown() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * De-allocate the core object.
      *
      * @return int - Whether teardown successful or not
@@ -156,6 +160,7 @@ int core_teardown() {
 int fetch() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * "Fetch memory at PC, load to IR, increment PC"
      *
      * @return int - Whether this stage was successful or not
@@ -178,6 +183,7 @@ int fetch() {
 int decode() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Decode the IR's opcode, set control signals
      *      If an instruction can set dataA or dataB already, do so
      *      If an instruction needs shifted data, do so.
@@ -267,6 +273,7 @@ int decode() {
 int execute() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * ALU needed for this? Do the specific ALU instruction
      *      Bypassable!
      *
@@ -320,6 +327,7 @@ int execute() {
 uint8_t alu_flags_deassert(uint8_t flags) {
     /**
      * @authors Chris Carl
+     *
      * Set arithmetic flags are low
      *
      * @param flags uint8_t - any 8-bit number
@@ -332,6 +340,7 @@ uint8_t alu_flags_deassert(uint8_t flags) {
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags) {
     /**
      * @authors Chris Carl
+     *
      * If rd's value was due to what rs1 and rs2 were, Zero, Carry, or Overflow might have happend.
      *      Detect and mark it so.
      * NOTE: not the real rd, rs1, rs2 or flags, could be any numbers (and pointers wouldnt be faster, these are small things anyway)
@@ -367,6 +376,7 @@ uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags)
 int memory() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Alter the memory with data
      *      Bypassable!
      *
@@ -392,6 +402,7 @@ int memory() {
 int writeBack() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * If the computed data is supposed to go to a register, write it back
      *      Is the PC supposed to be altered?
      *      Bypassable!
@@ -424,6 +435,7 @@ int mem_access() {
 void core_dump(uint32_t clock, uint32_t total_addresses) {
     /**
      * @authors Chris Carl
+     *
      * Basic dump of core register and memory contents.
      * NOTE: i'm sure I did the sliding window poorly, but hey, math ain't my strong suit
      *
@@ -540,6 +552,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
 uint32_t get_register_value(uint8_t reg_target) {
     /**
      * @authors Chris Carl
+     *
      * Core registers are "private", so this func allows you to get values.
      *
      * @param reg_target uint8_t - registers [0, 15]
@@ -552,6 +565,7 @@ uint32_t get_register_value(uint8_t reg_target) {
 uint8_t get_flags() {
     /**
      * @authors Chris Carl
+     *
      * Core flags are "private", so this func allows you to get values.
      *
      * @return uint8_t - flag's value
@@ -563,6 +577,7 @@ uint8_t get_flags() {
 void set_register_value(uint8_t reg_target, uint32_t value) {
     /**
      * @authors Chris Carl
+     *
      * Core registers are "private", so this func allows you to set values.
      *
      * @param reg_target uint8_t - registers [0, 15]
@@ -575,6 +590,7 @@ void set_register_value(uint8_t reg_target, uint32_t value) {
 void set_flags(uint8_t value) {
     /**
      * @authors Chris Carl
+     *
      * Core flags are "private", so this func allows you to set values.
      *
      * @param value uint8_t - value

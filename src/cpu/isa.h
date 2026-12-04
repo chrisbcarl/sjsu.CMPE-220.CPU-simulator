@@ -280,7 +280,7 @@ uint32_t isa_encode(isa_instruction* inst);                     // fields → wo
 const char* isa_mnemonic(uint8_t opcode);                         // "ADD" or NULL
 const char* isa_operands(uint8_t opcode, uint8_t instruction_format);   // switch on the format, FMT_I, FMT_J, etc.
 void isa_disassemble(uint32_t word, char* buf, size_t buflen);
-void isa_disassemble_2(uint32_t word, char* buf, size_t buflen);  // alternate way of doing isa_disassemble
+void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size);  // alternate way of doing isa_disassemble
 void print_isa_table();
 
 #endif

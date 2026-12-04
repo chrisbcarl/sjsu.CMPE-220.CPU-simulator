@@ -1,0 +1,38 @@
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+name: Continuous Integration (CI)
+
+on:
+  push:  # whenever there is a push targeting:
+    branches: [ "main" ]
+  pull_request:  # whenever there is a pull_request event for a pull request targeting:
+    branches: [ "main" ]
+
+jobs:
+  integrate-build-test-run:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project in local container
+        uses: actions/checkout@v4
+
+      # dummy step to demonstrate how to create any new one
+      - name: Inspect container environment
+        run: |
+          whoami
+          uname -a
+          ls -lah
+          pwd
+          echo do not run this  # env  # basically it exposes all of the github secrets passed in as environment variables, lmao
+
+      # Makefile already runs all tests and main and if any exit poorly, dies
+      - name: Make all, run all tests and main
+        run: |
+          make -f ./Makefile
+
+      # the goal is to simply run the doxygen file generation. continuous delivery will publish them to github pages
+      - name: Generate doxygen files, ensure no documentation build problems
+        uses: mattnotmitt/doxygen-action@v1
+        with:
+          doxyfile-path: ./Doxyfile
+          working-directory: .

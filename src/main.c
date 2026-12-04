@@ -35,10 +35,11 @@ uint32_t ADDRESSES_IN_DUMP = 5;
 int main(int argc, char** argv) {
     /**
      * @authors Chris Carl
+     *
      * Entrypoint into the simulator itself. Will mostly contain user-interaction code for setting up simulation behavior.
      *
-     * @param int argc - CLI argument count
-     * @param char** argv - double array of strings, the compiled program name is always argv[0]
+     * @param argc int - CLI argument count
+     * @param argv char** - double array of strings, the compiled program name is always argv[0]
      * @return int - EXIT_SUCCESS or EXIT_FAILURE
      */
 

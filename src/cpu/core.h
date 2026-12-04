@@ -1,4 +1,4 @@
-/*
+/**
  *  Author: Donovan Burk
  *  2026-11-22 - isa - Chris Carl - externed some of the defines for instructions.h to use
  *  2026-11-19 - isa - Donovan Burk - structs, basic implement, compile, temps
@@ -20,10 +20,13 @@
 #define RAMSIZE 1024
 #define WATCHDOG_DEBUG false
 
-extern uint32_t* RAM;
+extern uint32_t* RAM;       //!< global RAM
 
+/**
+ * all it contains is the PC information for now
+ */
 typedef struct IF {
-    uint32_t pc;
+    uint32_t pc;            ///< PC is treated like a register here
 } IF;
 
 typedef struct ID {
@@ -51,7 +54,7 @@ typedef struct WB {
 
 typedef struct EX_ctrl {
     bool alu;
-    bool bypass; // sends data on bus right through
+    bool bypass;                ///< sends data on bus right through
     uint8_t ops;
     uint8_t ins;
 } EX_ctrl;
@@ -68,7 +71,7 @@ typedef struct WB_ctrl {
     bool pc_inc;
     bool pc_wr;
     bool branch;
-    bool jump;  // can act as branch confirm
+    bool jump;                  ///< can act as branch confirm
 } WB_ctrl;
 
 typedef struct F_D_bus {
@@ -80,8 +83,8 @@ typedef struct D_E_bus {
     EX_ctrl ex_ctrl;
     MEM_ctrl mem_ctrl;
     WB_ctrl wb_ctrl;
-    uint32_t dataA; // Operand 1, mem address
-    uint32_t dataB; // Operand 2
+    uint32_t dataA;             ///< Operand 1, mem address
+    uint32_t dataB;             ///< Operand 2
     uint8_t flags;
 } D_E_bus;
 extern D_E_bus DEbus;
@@ -92,7 +95,7 @@ typedef struct E_M_bus {
     WB_ctrl wb_ctrl;
     uint32_t dataA;
     uint32_t dataB;
-    uint32_t dataC; // ALU output, mem write data, branch target, reg writeback
+    uint32_t dataC;             ///< ALU output, mem write data, branch target, reg writeback
     uint8_t flags;
 } E_M_bus;
 extern E_M_bus EMbus;
@@ -137,5 +140,5 @@ uint8_t get_flags();
 void set_register_value(uint8_t reg_target, uint32_t value);
 void set_flags(uint8_t value);
 
-void core_dump(uint32_t cycle, uint32_t total_addresses);
-int core_run(uint32_t clocks, bool no_dumps, bool dump_every_clock, bool break_on_halt, uint32_t addresses_around_pc);
+void core_dump(uint32_t clock, uint32_t total_addresses);
+int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool break_on_halt, uint32_t addresses_around_pc);
