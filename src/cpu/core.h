@@ -124,6 +124,7 @@ int core_teardown();
 // TODO: Move definitions and implementation to own files?
 int fetch();
 int decode();
+int jump_decode(uint32_t ir);
 int execute();
 uint8_t alu_flags_deassert(uint8_t flags);
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags);

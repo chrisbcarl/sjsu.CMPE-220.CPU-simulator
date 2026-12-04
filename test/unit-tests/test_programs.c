@@ -154,12 +154,26 @@ int main(void) {
             (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
 			
-		// JUMP, JR, CALL, RET - 0xBAD is skipped, R14 starts as 0xBAD so a broken CALL makes RET fail
-        {
-            "JUMP-JR-CALL-RET", false, false, 11, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [14] = 0xBAD},
-            (cua_t){REG_INIT, [1] = 0x1111, [2] = 0x2222, [5] = 0x8,  [14] = 0x2},
-            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0xA2000005, [2] = 0x43500008, [3] = 0xA1500000, [4] = 0x43100BAD, [5] = 0x43202222, [6] = 0x80000000, [7] = 0x43100BAD, [8] = 0xA000000A, [9] = 0x43100BAD, [10] = 0x00000000}},
+		// JUMP - Address into PC
+        {   "JUMP", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111},  // R1 = 0x1111 means the 0xBAD was skipped
+            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0xA0000003, [2] = 0x43100BAD, [3] = 0x00000000}},  // LI R1, 0x1111 | JUMP 0x3 | LI R1, 0xBAD | HALT
+        // JR - RD into PC
+        {   "JR", false, false, 5, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111, [5] = 0x4},  // R1 = 0x1111 means the 0xBAD was skipped, R5 = target
+            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0x43500004, [2] = 0xA1500000, [3] = 0x43100BAD, [4] = 0x00000000}},  // LI R1, 0x1111 | LI R5, 0x4 | JR R5 | LI R1, 0xBAD | HALT
+        // CALL - PC into LR, Address into PC
+        {   "CALL", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0xBAD},  // LR starts as 0xBAD so CALL has to change it
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x2},  // R1 = 0x1111 means the 0xBAD was skipped, LR = return address
+            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0xA2000003, [2] = 0x43100BAD, [3] = 0x00000000}},  // LI R1, 0x1111 | CALL 0x3 | LI R1, 0xBAD | HALT
+        // RET - LR into PC
+        {   "RET", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0x3},  // LR set up front so RET doesn't depend on CALL
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x3},  // R1 = 0x1111 means the 0xBAD was skipped, LR unchanged
+            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0x80000000, [2] = 0x43100BAD, [3] = 0x00000000}},  // LI R1, 0x1111 | RET | LI R1, 0xBAD | HALT
     };
 
     // setup

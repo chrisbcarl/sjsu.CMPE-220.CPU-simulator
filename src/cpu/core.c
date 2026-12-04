@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-04 - Mark Haiko - core.h added jump_decode
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
  *  2026-11-22 - Chris Carl - core.c - dummy implementation for fetch/decode/execute/mem/wb (not so dummy)
@@ -18,8 +19,6 @@
 #include "common.h"
 #include "core.h"
 #include "isa.h"
-
-int jump_decode(uint32_t ir);
 
 // not externed, private
 IF if_s;
@@ -252,6 +251,62 @@ int decode() {
     }
 
     return 0;
+}
+
+ /*
+	jump.c: JUMP, JR, CALL, RET
+	2026-12-02 Mark Haiko - jump.c - JUMP, JR, CALL, RET implemented
+ */
+
+ /*
+ 
+	If the IR is a JUMP, JR, CALL, or RET, jump, otherwise do nothing
+	JUMP 0x7 - PC = 0x7
+	JR R5 - PC = R5
+	CALL 0x4 - R14 = PC, PC = 0x4
+	RET - PC = R14
+ 
+ */
+
+int jump_decode(uint32_t ir) {
+	
+	uint8_t opcode = (ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK; // choose instruction
+	uint8_t reg_target = (ir >> ISA_RD_SHIFT) & ISA_REG_MASK; // rd for JR :)
+    uint32_t addr = ir & ISA_ADDR_MASK; // Address for JUMP and CALL
+
+    uint32_t target = 0;
+    bool link = false; // for CALL to save a return
+    switch (opcode) {
+        case (OP_JUMP): target = addr; break; // Put address in PC
+        case (OP_CALL): target = addr; link = true; break; // Put PC in LR and address in PC
+        case (OP_JR): target = id_s.registers[reg_target]; break; // Put rd in PC
+        case (OP_RET): target = id_s.registers[ISA_REG_LR]; break; // Put LR (R14) into PC
+        default: return -1; // default doesn't jump
+    }
+
+	// don't jump if it's past the RAM :)
+    if (target >= RAMSIZE) {
+        fprintf(stderr, "ERROR: %s target 0x%x is outside RAM (RAMSIZE = 0x%x)!\n", isa_mnemonic(opcode), target, RAMSIZE);
+        return 1;
+    }
+
+	// it's a jump, leave most things be lmao
+    DEbus.dataA = 0;
+    DEbus.dataB = 0;
+    DEbus.flags = id_s.flags;
+    DEbus.ex_ctrl.bypass = true;
+    DEbus.mem_ctrl.bypass = true;
+    DEbus.mem_ctrl.read = false;
+    DEbus.mem_ctrl.write = false;
+    DEbus.wb_ctrl.reg_wr = false;
+    DEbus.wb_ctrl.pc_wr = false;
+    DEbus.wb_ctrl.pc_inc = true;
+
+
+    if (link) id_s.registers[ISA_REG_LR] = if_s.pc; // fetch already moved PC past the CALL so this is the return address
+    if_s.pc = target; // next fetch reads from here
+    return 0;
+	
 }
 
 int execute() {
