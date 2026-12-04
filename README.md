@@ -7,12 +7,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 ## CPU Architecture Features
 
 - 32-bit RISC Architecture
-  - 32-bit word size
-  - R-type, I-type, J-type instructions
-  - data-path is unified and shared among all instructions
-  - Link Register
-    - implies a data stack
-    - implies an instruction stack
+    - 32-bit word size
+    - R-type, I-type, J-type instructions
+    - data-path is unified and shared among all instructions
+    - 16 General Purpose Registers (GPR)
+    - Link Register (GP R14)
+      - implies an instruction stack
+    - Stack Register (GP R15)
+      - implies a data stack
 - Single Cycle
 - L1 RAM
 
@@ -23,11 +25,13 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 
 ## Program Expectations
 
-To ensure that programs do not crash the simulator there are some expectations to how they are compiled and ran.
+Well written programs will adhere to the following conventions:
 
-If the program tells the core how many cycles to run, it must either HALT or not reach the end of the instructions space where it will execute only NOPs.
-I would prefer if all programs ended with a HALT, but super short ones with no branches can be excused and just use cycle count.
-Programs are expected to not access memory outside of the RAM specified, may cause segfaults
+1. `HALT` - terminate a program with this instruction, opcode `0x01`
+    - invoke `core_run` with a specified number of cycles if included in a C program.
+2. `RAMSIZE` - programs should be under this size
+    - `JUMP` outside of this range is guarded against.
+    - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
 
 ## Project Features
 
@@ -50,8 +54,6 @@ git config user.email "first.last@sjsu.com"
 poetry config virtualenvs.in-project true --local
 poetry install
 ```
-# Programming Guidance
-R14 is LR and R15 is SP so plz don't mess with it
 
 # Run
 
@@ -101,12 +103,12 @@ make -f ./Makefile
 The following files are declared to have been partially developed with the use of generative AI:
 
 - Chris Carl
-  - `Makefile`
+    - `Makefile`
 - Jehu Zepeda-Silva
-  - `isa.md`, `isa.h`, `isa.c`
+    - `isa.md`, `isa.h`, `isa.c`
 - Harsha Krishnaswamy
-  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
+    - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla
-  - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+    - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
 - Mark Haiko
  - `test/isa/test_programs.c`
