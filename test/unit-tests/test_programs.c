@@ -1,8 +1,9 @@
 /*
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
-2026-12-01 - Sriharsha Edukulla - arithmetic and error cases (#40)
-2026-12-02 - Sriharsha Edukulla - clearer arithmetic test cases
+2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
+2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
+2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
 
 Build and run from the repository root:
     mkdir -p bin
@@ -256,6 +257,47 @@ int main(void) {
             (cua_t){REG_INIT, [1]=0x80000000}, (cua_t){REG_INIT, [1]=0x80000000, [3]=0x7FFFFFFF},
             (cua_t){INSTR_INIT, [0]=0x7531FFFF}},
 
+        // JUMP - Address into PC
+        {   "JUMP", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111},  // R1 = 0x1111 means the 0xBAD was skipped
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0xA0000003,   // JUMP 0x3
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }},
+        // JR - RD into PC
+        {   "JR", false, false, 5, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT},
+            (cua_t){REG_INIT, [1] = 0x1111, [5] = 0x4},  // R1 = 0x1111 means the 0xBAD was skipped, R5 = target
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0x43500004,   // LI R5, 0x4
+                [2] = 0xA1500000,   // JR R5
+                [3] = 0x43100BAD,   // LI R1, 0xBAD
+                [4] = 0x01000000    // HALT
+            }},
+        // CALL - PC into LR, Address into PC
+        {   "CALL", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0xBAD},  // LR starts as 0xBAD so CALL has to change it
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x2},  // R1 = 0x1111 means the 0xBAD was skipped, LR = return address
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0xA2000003,   // CALL 0x3
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }},
+        // RET - LR into PC
+        {   "RET", false, false, 4, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0x3},  // LR set up front so RET doesn't depend on CALL
+            (cua_t){REG_INIT, [1] = 0x1111, [14] = 0x3},  // R1 = 0x1111 means the 0xBAD was skipped, LR unchanged
+            (cua_t){INSTR_INIT,
+                [0] = 0x43101111,   // LI R1, 0x1111
+                [1] = 0x80000000,   // RET
+                [2] = 0x43100BAD,   // LI R1, 0xBAD
+                [3] = 0x01000000    // HALT
+            }},
     };
 
     // setup

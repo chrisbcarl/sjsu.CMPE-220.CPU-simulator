@@ -50,6 +50,8 @@ git config user.email "first.last@sjsu.com"
 poetry config virtualenvs.in-project true --local
 poetry install
 ```
+# Programming Guidance
+R14 is LR and R15 is SP so plz don't mess with it
 
 # Run
 
@@ -91,7 +93,7 @@ make -f ./Makefile
 |Harsha Krishnaswamy|<harsha.krishnaswamy@sjsu.edu>|harshakrishna15           |Example Programs                                                                           |
 |Donovan Burk       |<donovan.burk@sjsu.edu>       |ReverseBack2              |Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB                               |
 |Jehu Zepeda-Silva  |<jehu.zepeda-silva@sjsu.edu>  |jehuzepeda-silva-rgb      |ISA Definition                                                                             |
-|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs                                                                           |
+|Mark Haiko         |<mark.haiko@sjsu.edu>         |Bageldorf                 |Example Programs, Jumps                                                                    |
 |Sriharsha Edukulla |<sriharsha.edukulla@sjsu.edu> |sriharsha8000             |ISA validation and disassembly                                                             |
 
 ## AI Disclaimer
@@ -106,3 +108,5 @@ The following files are declared to have been partially developed with the use o
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+- Mark Haiko
+ - `test/isa/test_programs.c`
