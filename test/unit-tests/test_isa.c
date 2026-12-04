@@ -29,8 +29,8 @@ typedef struct {
 
 // Literal words let us check the bit layout without relying on isa_encode.
 static const disassembly_case valid_instructions[] = {
-    {0x00000000, "HALT", true},
-    {0x01000000, "NOP", true},
+    {0x00000000, "NOP", true},
+    {0x01000000, "HALT", true},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
     {0x43A06969, "LI R10, 26985", false},
@@ -120,8 +120,8 @@ static void test_sriharsha(void) {
     // }
 
     // Unused bits should not become extra operands.
-    check_disassembly(0x00FFFFFF, "HALT");
-    check_disassembly(0x01FFFFFF, "NOP");
+    check_disassembly(0x00FFFFFF, "NOP");
+    check_disassembly(0x01FFFFFF, "HALT");
     check_disassembly(0x71F0FFFF, "ADD R15, R0, R15");
     check_disassembly(0x710F0000, "ADD R0, R15, R0");
     check_disassembly(0x21CFFFFF, "POP R12");

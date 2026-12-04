@@ -28,8 +28,8 @@
  *  }
  */
 const isa_opcode_info ISA_TABLE[OPCODES] = {
-    [0x00] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
-    [0x01] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x00] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x01] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},

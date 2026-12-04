@@ -123,10 +123,10 @@ int main(void) {
         },
 
         // LI/LUI
-        {"LI R2, 0xBEEF", false, false, 3, nZnCnO, nZnCnO,
+        {"LI R2, 0xBEEF", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
             (cua_t){INSTR_INIT, [0] = 0x4320BEEF},},
-        {"LUI R3, 0xDEAD", false, false, 3, nZnCnO, nZnCnO,
+        {"LUI R3, 0xDEAD", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
             (cua_t){INSTR_INIT, [0] = 0x4430DEAD},},
 
