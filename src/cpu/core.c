@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
  *  2026-12-04 - Mark Haiko - core.h added jump_decode
  *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
@@ -360,7 +361,10 @@ int execute() {
     EMbus.flags = DEbus.flags;
 
     if (EMbus.ex_ctrl.bypass) return 0;  // do nothing!
+    // CMP shares ins 0 with BEQ and NOT, so it is picked out by its whole opcode group (no jump, ALU, 3 operands)
+    bool is_cmp = !EMbus.wb_ctrl.jump && EMbus.ex_ctrl.alu && EMbus.ex_ctrl.ops == 3 && EMbus.ex_ctrl.ins == INS_CMP;
     if (EMbus.wb_ctrl.branch) return branch_execute();  // compare + target
+    if (is_cmp) return compare_execute();  // compare, result to rd
 
     // ONLY ALU operations in this switch!!!
     switch (EMbus.ex_ctrl.ins) {
@@ -444,17 +448,39 @@ uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags)
     return flags;
 }
 
-int branch_execute() {
+int compare_execute() {
     /**
      * @authors Jehu Zepeda-Silva
-     * Execute stage for BEQ/BNQ/BLT/BGT/BLE/BGE.
-     *      Compares dataA (R[rd]) with dataB (R[rs1]) as 32-bit numbers (signed).
-     *      Taken     -> pc_wr stays high and dataC carries the target to writeBack
-     *      Not taken -> pc_wr is dropped, so writeBack leaves the PC alone
-     *      Flags: only Z changes (Z = operands are equal); C and O are kept as they were
+     * Execute stage for CMP rd, rs1, rs2, and the shared "compare" step of every branch.
+     *      dataA and dataB are the two values (CMP: R[rs1], R[rs2] | branches: R[rd], R[rs1])
+     *      dataC = (dataA - dataB != 0) ? 1 : 0, written to rd for CMP (decode already set reg_wr)
+     *      Flags: only Z changes (Z = values are equal); C and O are kept as they were
      *
      * @return int - Whether this stage was successful or not
      */
+
+    EMbus.flags &= ~FLAG_Z; // clear Z flag leave others as is
+    if (EMbus.dataA == EMbus.dataB) EMbus.flags |= FLAG_Z; // set Z if equal
+
+    EMbus.dataC = (EMbus.dataA != EMbus.dataB) ? 1 : 0;
+    return 0;
+}
+
+int branch_execute() {
+    /**
+     * @authors Jehu Zepeda-Silva
+     * Execute stage for BEQ/BNQ/BLT/BGT/BLE/BGE: a compare, then maybe a jump.
+     *      1. compare_execute() compares dataA (R[rd]) with dataB (R[rs1]) and sets Z
+     *      2. the branch condition is checked as SIGNED 32-bit numbers
+     *      Taken     -> pc_wr stays high and dataC carries the target to writeBack
+     *      Not taken -> pc_wr is dropped, so writeBack leaves the PC alone
+     *      (dataC from the compare is replaced by the target; branches never write a register)
+     *
+     * @return int - Whether this stage was successful or not
+     */
+
+     // for now, cmompare never returns 1, left to protect if this changes in the future
+    if (compare_execute()) return 1; // shared compare: sets Z
 
     int32_t a = (int32_t)EMbus.dataA;
     int32_t b = (int32_t)EMbus.dataB;
@@ -468,9 +494,6 @@ int branch_execute() {
         case (INS_BGE): taken = (a >= b); break;
         default: return 1;  // branch bits set, but not a branch we have
     }
-
-    EMbus.flags &= ~FLAG_Z; // clear Z flag leave others as is
-    if (a == b) EMbus.flags |= FLAG_Z; // set Z if equal
 
     EMbus.wb_ctrl.pc_wr = taken; // pass forward to writeback
     EMbus.dataC = DEbus.imm; // target address
