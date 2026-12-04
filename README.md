@@ -21,6 +21,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 - input: .bin files with 32-bit words
 - output: text log with the memory, register, and telemetry information
 
+## Program Expectations
+
+To ensure that programs do not crash the simulator there are some expectations to how they are compiled and ran.
+
+If the program tells the core how many cycles to run, it must either HALT or not reach the end of the instructions space where it will execute only NOPs.
+I would prefer if all programs ended with a HALT, but super short ones with no branches can be excused and just use cycle count.
+Programs are expected to not access memory outside of the RAM specified, may cause segfaults
+
 ## Project Features
 
 - documentation
