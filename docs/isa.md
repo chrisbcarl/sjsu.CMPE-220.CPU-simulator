@@ -10,6 +10,7 @@
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
 |2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
 |2026-12-01|Chris Carl        |NEG/NOT marked as implemented                                  |
+|2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
@@ -44,11 +45,15 @@ Implement in these areas:
 
 ## Instruction formats
 
-|Type |31–24 |23–20    |19–16    |15–12    |11–0     |
-|---  |---   |---      |---      |---      |---      |
-|**R**|opcode|rd       |rs1      |rs2      |unused   |
-|**I**|opcode|rd       |rs1      |imm16    |imm16    |
-|**J**|opcode|address24|address24|address24|address24|
+|Type |31–24 |23–20    |19–16    |15–12    |11–0     |variant|
+|---  |---   |---      |---      |---      |---      |       |
+|**R**|opcode|rd       |rs1      |rs2      |unused   |       |
+|**R**|opcode|rd       |rs1      |unused   |unused   |NEG/NOT|
+|**I**|opcode|rd       |rs1      |imm16    |imm16    |       |
+|**I**|opcode|rd       |unused   |imm16    |imm16    |LI/LUI |
+|**J**|opcode|address24|address24|address24|address24|       |
+|**J**|opcode|rd       |rs1      |imm16    |imm16    |B      |
+|**J**|opcode|unused   |unused   |unused   |unused   |RET    |
 
 Opcode bits:
 ```
@@ -62,8 +67,8 @@ bit:   7     6  5     4     3  2  1  0
 
 |Implemented|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Operation                     |Flags|
 |---        |---    |---                 |--- |---|---|---|---|---   |---                           |---  |
-|X          |`HALT` |`HALT`              |—   |0  |0  |0  |0  |`0x00`|stop the clock                |—    |
-|X          |`NOP`  |`NOP`               |—   |0  |0  |0  |1  |`0x01`|do nothing                    |—    |
+|X          |`NOP`  |`NOP`               |—   |0  |0  |0  |0  |`0x00`|do nothing                    |—    |
+|X          |`HALT` |`HALT`              |—   |0  |0  |0  |1  |`0x01`|terminate simulation w/ -1    |—    |
 |           |`RET`  |`RET`               |—   |1  |0  |0  |0  |`0x80`|PC ← LR                       |—    |
 |           |`PUSH` |`PUSH rd`           |R   |0  |1  |0  |0  |`0x20`|SP ← SP − 1; mem[SP] ← rd     |—    |
 |           |`POP`  |`POP rd`            |R   |0  |1  |0  |1  |`0x21`|rd ← mem[SP]; SP ← SP + 1     |—    |
@@ -102,8 +107,8 @@ bit:   7     6  5     4     3  2  1  0
 ### Via `print_isa_table` in `test_isa.c`
 |Instr|Syntax           |Type|jmp|ops|alu|ins|Opcode|Flags|
 |---  |---              |--- |---|---|---|---|---   |---  |
-|HALT |HALT             |N   |0  |0  |0  |0  |0x00  |-    |
-|NOP  |NOP              |N   |0  |0  |0  |1  |0x01  |-    |
+|NOP  |NOP              |N   |0  |0  |0  |0  |0x00  |-    |
+|HALT |HALT             |N   |0  |0  |0  |1  |0x01  |-    |
 |POP  |POP R%u          |R   |0  |1  |0  |1  |0x21  |-    |
 |LOAD |LOAD R%u, %u(R%u)|I   |0  |2  |0  |0  |0x40  |-    |
 |LI   |LI R%u, %u       |I   |0  |2  |0  |3  |0x43  |-    |
@@ -119,8 +124,8 @@ bit:   7     6  5     4     3  2  1  0
 ### Original, Sorted by Opcode Ascending
 |Instr|Syntax            |Type|jmp|ops|alu|ins|Opcode|Flags|
 |---  |---               |--- |---|---|---|---|---   |---  |
-|HALT |HALT              |N   |0  |0  |0  |0  |0x00  |-    |
-|NOP  |NOP               |N   |0  |0  |0  |1  |0x01  |-    |
+|NOP  |NOP               |N   |0  |0  |0  |0  |0x00  |-    |
+|HALT |HALT              |N   |0  |0  |0  |1  |0x01  |-    |
 |PUSH |PUSH rd           |R   |0  |1  |0  |0  |0x20  |-    |
 |POP  |POP rd            |R   |0  |1  |0  |1  |0x21  |-    |
 |LOAD |LOAD rd, imm(rs1) |I   |0  |2  |0  |0  |0x40  |-    |
