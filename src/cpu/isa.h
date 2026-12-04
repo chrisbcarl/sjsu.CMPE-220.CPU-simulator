@@ -116,8 +116,8 @@
  */
 typedef enum {
     /* ----- control: 0 operands ----- */
-    OP_HALT = ISA_OP(0, 0, 0, 0),   // 0x00 [added just in case] stop the clock
-    OP_NOP = ISA_OP(0, 0, 0, 1),   // 0x01 [added just in case] do nothing
+    OP_NOP = ISA_OP(0, 0, 0, 0),   // 0x00 [added just in case] do nothing
+    OP_HALT = ISA_OP(0, 0, 0, 1),   // 0x01 [doc needed] stop the execution, return control to sim
     OP_RET = ISA_OP(1, 0, 0, 0),   // 0x80 [added, not sure if we are using?] PC ← LR
 
     /* ----- stack: 1 operand ----- */
@@ -280,7 +280,7 @@ uint32_t isa_encode(isa_instruction* inst);                     // fields → wo
 const char* isa_mnemonic(uint8_t opcode);                         // "ADD" or NULL
 const char* isa_operands(uint8_t opcode, uint8_t instruction_format);   // switch on the format, FMT_I, FMT_J, etc.
 void isa_disassemble(uint32_t word, char* buf, size_t buflen);
-void isa_disassemble_2(uint32_t word, char* buf, size_t buflen);  // alternate way of doing isa_disassemble
+void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size);  // alternate way of doing isa_disassemble
 void print_isa_table();
 
 #endif

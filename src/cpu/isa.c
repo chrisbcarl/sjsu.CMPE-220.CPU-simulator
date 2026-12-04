@@ -1,5 +1,6 @@
 /**
  * isa.c: ISA lookup table and encode/decode helpers (see isa.h).
+ * 2026-12-01 - Sriharsha Edukulla - arithmetic metadata and formatting (#40)
  *
  * 2026-11-10 12:30 - Jehu Zepeda-Silva - isa.c - APIs for decoding/encoding
  * 2026-11-17 - Sriharsha Edukulla - isa.c - initial HALT/NOP validation and disassembly (#26)
@@ -26,13 +27,17 @@
  *  }
  */
 const isa_opcode_info ISA_TABLE[OPCODES] = {
-    [0x00] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
-    [0x01] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x00] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
+    [0x01] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x72] = {"SUB", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x73] = {"MUL", FMT_R, FLAG_Z, false, true},
+    [0x74] = {"DIV", FMT_R, FLAG_Z, false, true},
+    [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {
@@ -95,6 +100,7 @@ bool isa_is_valid(uint8_t opcode) {
 isa_instruction* isa_instruction_constructor() {
     /**
      * @authors Chris Carl
+     *
      * isa_instruction constructor/initializer
      * @return - isa_instruction* - NULL or the real deal
      */
@@ -112,6 +118,7 @@ isa_instruction* isa_instruction_constructor() {
 isa_instruction* isa_decode(uint32_t word) {
     /**
      * @authors Chris Carl
+     *
      * Given a 32-bit number, get back an isa_instruction struct pointer
      *  ex) isa_decode(0x71312000) returns {op=0x71, rd=3, rs1=1, rs2=2, imm=0, addr=0}
      *  ex) isa_decode(0x4430DEAD) returns {op=0x74, rd=3, rs1=0, rs2=X, imm=0xDEAD, addr=0}
@@ -151,6 +158,7 @@ isa_instruction* isa_decode(uint32_t word) {
             isa_i->rd = rd;
             isa_i->rs1 = rs1;
             isa_i->imm = imm;
+            if (ici.imm_signed && (imm & 0x8000u)) isa_i->imm -= 0x10000;
             break;
         }
         case (FMT_J): {
@@ -169,6 +177,7 @@ isa_instruction* isa_decode(uint32_t word) {
 uint32_t isa_encode(isa_instruction* inst) {
     /**
      * @authors Chris Carl
+     *
      * Given an isa_instruction struct pointer, get back a number for that binary instruction.
      *  ex) isa_decode({op=0x71, rd=3, rs1=1, rs2=2, imm=0, addr=0})      returns 0x71312000
      *  ex) isa_decode({op=0x74, rd=3, rs1=0, rs2=X, imm=0xDEAD, addr=0}) returns 0x4430DEAD
@@ -183,7 +192,7 @@ uint32_t isa_encode(isa_instruction* inst) {
     if (info.fmt == FMT_R) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT; // 0-11 unused
     } else if (info.fmt == FMT_I) {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->imm;
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
     } else if (info.fmt == FMT_J) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->addr;
     } else {
@@ -196,6 +205,7 @@ uint32_t isa_encode(isa_instruction* inst) {
 const char* isa_mnemonic(uint8_t opcode) {
     /**
      * @authors Chris Carl
+     *
      * Given some 8-bit number, get back what our ISA says is its "mnemonic" or the "instruction class" in assembly
      *  ex) isa_mnemonic(0x00) returns "HALT"
      *  ex) isa_mnemonic(0x71) returns "ADD"
@@ -247,14 +257,15 @@ const char* isa_mnemonic(uint8_t opcode) {
 const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
     /**
      * @authors Chris Carl
+     *
      * Given this opcode, what should its operands look like?
      * You get back a formattable string of operands.
      *  ex) isa_operands(0x71, FMT_R) = "R%u, R%u, R%u"
      *  ex) isa_operands(0x44, FMT_I) = "R%u, %u"
      * NOTE: typically you'll be using an isa_instruction struct to get a word's opcode and format enum
      *
-     * @param - uint8_t - opcode
-     * @param - uint8_t - instruction_format (FMT_NONE, FMT_R, FMT_I, FMT_J)
+     * @param opcode uint8_t
+     * @param instruction_format uint8_t (FMT_NONE, FMT_R, FMT_I, FMT_J)
      * @return - const char*
      */
     switch (instruction_format) {
@@ -270,6 +281,7 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
             if (opcode == OP_STORE) return "%u(R%u), R%u";
             if (opcode == OP_LI) return "R%u, %u";
             if (opcode == OP_LUI) return "R%u, %u";
+            if (opcode == OP_ADDI) return "R%u, R%u, %" PRId32;
             return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J): return "%x";
@@ -317,6 +329,7 @@ void isa_disassemble(uint32_t word, char* buf, size_t buflen)
 void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
     /**
      * @authors Chris Carl
+     *
      * Disassemble: number to ASM string
      * Given some binary instruction as a number, fill up a character buffer with what the ASM string is supposed to be
      *
@@ -353,7 +366,7 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
                 else if (isa_i->op == OP_LUI)
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->imm);
                 else
-                    // the branchers
+                    // ADDI and the branchers
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->rs1, isa_i->imm);
                 break;
             }
@@ -371,6 +384,7 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
 void print_isa_table() {
     /**
      * @authors Chris Carl
+     *
      * We've written up isa.md. Can we reproduce it exactly? That's the goal here.
      */
     printf("|Instr  |Syntax              |Type|jmp|ops|alu|ins|Opcode|Flags|\n");
@@ -391,9 +405,9 @@ void print_isa_table() {
             case (FMT_J): type = 'J'; break;
             default: type = 'N'; break;
         }
-        char Z = info.flags_set && FLAG_Z ? 'Z' : '-';
-        char C = info.flags_set && FLAG_C ? 'C' : ' ';
-        char O = info.flags_set && FLAG_O ? 'O' : ' ';
+        char Z = info.flags_set & FLAG_Z ? 'Z' : '-';
+        char C = info.flags_set & FLAG_C ? 'C' : ' ';
+        char O = info.flags_set & FLAG_O ? 'O' : ' ';
         printf(
             "|%s   |%s %s   |%c   |%d  |%d  |%d  |%d  |0x%x|%c %c %c|\n",
             mnemonic, mnemonic, operands, type, jmp, ops, alu, ins, opcode, Z, C, O);

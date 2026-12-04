@@ -35,10 +35,11 @@ uint32_t ADDRESSES_IN_DUMP = 5;
 int main(int argc, char** argv) {
     /**
      * @authors Chris Carl
+     *
      * Entrypoint into the simulator itself. Will mostly contain user-interaction code for setting up simulation behavior.
      *
-     * @param int argc - CLI argument count
-     * @param char** argv - double array of strings, the compiled program name is always argv[0]
+     * @param argc int - CLI argument count
+     * @param argv char** - double array of strings, the compiled program name is always argv[0]
      * @return int - EXIT_SUCCESS or EXIT_FAILURE
      */
 
@@ -55,7 +56,8 @@ int main(int argc, char** argv) {
     RAM[0] = 0x4320BEEF;  // LI R2, "0x0000 BEEF"
     RAM[1] = 0x4430DEAD;  // LUI R3, "0xDEAD 0000"
     RAM[2] = 0x71123000;  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
-    // NOTE: the rest of the RAM is 0's or HALTs... so must break on halt for now
+    RAM[3] = 0x01000000;  // HALT
+    // NOTE: the rest of the RAM is 0's or NOPs... so halt or runaway will trigger
 
     printf("INFO: running\n");
     core_run(CLOCKS, DUMP_FINAL_CLOCK, DUMP_EVERY_CLOCK, BREAK_ON_HALT, ADDRESSES_IN_DUMP);

@@ -2,12 +2,17 @@
 
 CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.
 
+[Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
+
 ## CPU Architecture Features
 
 - 32-bit RISC Architecture
   - 32-bit word size
   - R-type, I-type, J-type instructions
   - data-path is unified and shared among all instructions
+  - Link Register
+    - implies a data stack
+    - implies an instruction stack
 - Single Cycle
 - L1 RAM
 
@@ -15,6 +20,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 
 - input: .bin files with 32-bit words
 - output: text log with the memory, register, and telemetry information
+
+## Program Expectations
+
+To ensure that programs do not crash the simulator there are some expectations to how they are compiled and ran.
+
+If the program tells the core how many cycles to run, it must either HALT or not reach the end of the instructions space where it will execute only NOPs.
+I would prefer if all programs ended with a HALT, but super short ones with no branches can be excused and just use cycle count.
+Programs are expected to not access memory outside of the RAM specified, may cause segfaults
 
 ## Project Features
 

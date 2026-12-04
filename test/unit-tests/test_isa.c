@@ -4,10 +4,11 @@
  * 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that we're implementing, need to check that they're done correctly
  * 2026-11-23 - Chris Carl - test_isa.c - added LI, LUI, ADD
  * 2026-11-25 - Sriharsha Edukulla - restored opcode and buffer checks (#67)
+ * 2026-12-01 - Sriharsha Edukulla - arithmetic instruction examples (#40)
  *
  * Build and run from the repository root:
  * mkdir -p bin
- * cc -std=c11 -Wall -Wextra -I./src/utilities src/utilities/common.c -Isrc/cpu src/cpu/isa.c test/isa/test_isa.c -o bin/test_isa
+ * cc -std=c11 -Wall -Wextra -Isrc/utilities src/utilities/common.c -Isrc/cpu src/cpu/isa.c test/unit-tests/test_isa.c -o bin/test_isa
  * ./bin/test_isa
  */
 #include <inttypes.h>
@@ -27,14 +28,21 @@ typedef struct {
 
 // Literal words let us check the bit layout without relying on isa_encode.
 static const disassembly_case valid_instructions[] = {
-    {0x00000000, "HALT", true},
-    {0x01000000, "NOP", true},
+    {0x00000000, "NOP", true},
+    {0x01000000, "HALT", true},
     {0x71123000, "ADD R1, R2, R3", true},
     {0x71DEF000, "ADD R13, R14, R15", true},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
     {0x43A06969, "LI R10, 26985", false},
     {0x44306969, "LUI R3, 26985", false},
+    {0x72123000, "SUB R1, R2, R3", false},
+    {0x73F01000, "MUL R15, R0, R1", false},
+    {0x740FE000, "DIV R0, R15, R14", false},
+    {0x75120005, "ADDI R1, R2, 5", false},
+    {0x7512FFFF, "ADDI R1, R2, -1", false},
+    {0x75318000, "ADDI R3, R1, -32768", false},
+    {0x75317FFF, "ADDI R3, R1, 32767", false},
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
@@ -106,8 +114,8 @@ static void test_sriharsha(void) {
     }
 
     // Unused bits should not become extra operands.
-    check_disassembly(0x00FFFFFF, "HALT");
-    check_disassembly(0x01FFFFFF, "NOP");
+    check_disassembly(0x00FFFFFF, "NOP");
+    check_disassembly(0x01FFFFFF, "HALT");
     check_disassembly(0x71F0FFFF, "ADD R15, R0, R15");
     check_disassembly(0x710F0000, "ADD R0, R15, R0");
     check_disassembly(0x21CFFFFF, "POP R12");
@@ -155,6 +163,14 @@ int test_isa_is_valid(void) {
 
 int test_isa_decode(void) {
     fprintf(stdout, "    INFO: test_isa_decode()\n");
+    const uint32_t immediate_words[] = {0x75318000, 0x7531FFFF, 0x75317FFF, 0x4330FFFF};
+    const int32_t expected_immediates[] = {-32768, -1, 32767, 65535};
+    for (size_t i = 0; i < sizeof(immediate_words) / sizeof(immediate_words[0]); i++) {
+        isa_instruction* instr = isa_decode(immediate_words[i]);
+        assert(instr != NULL && instr->imm == expected_immediates[i],
+               "Wrong immediate for 0x%08" PRIX32 "!\n", immediate_words[i]);
+        free(instr);
+    }
     for (size_t i = 0; i < valid_instruction_count; i++) {
         uint32_t word = valid_instructions[i].word;
         const char* text = valid_instructions[i].text;

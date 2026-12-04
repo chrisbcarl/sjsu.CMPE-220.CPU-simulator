@@ -23,10 +23,10 @@ void adder(uint8_t bits, bool* x, bool* y, bool* s) {
      *  x[4] = {1,0,0,0} is 0x1000... MSB in lowest address
      * already works with 2's compliment for subtraction
      *
-     * @param uint8_t bits
-     * @param bool* x - input big endian array of size bits
-     * @param bool* y - input big endian array of size bits
-     * @param bool* s - output big endian array of size bits
+     * @param bits uint8_t
+     * @param x bool* - input big endian array of size bits
+     * @param y bool* - input big endian array of size bits
+     * @param s bool* - output big endian array of size bits
      */
     s[bits - 1] = half_adder(x[bits - 1], y[bits - 1], &FLAGS.carry);
 

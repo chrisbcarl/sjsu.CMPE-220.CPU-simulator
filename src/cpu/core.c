@@ -1,6 +1,8 @@
 /*
  *  Author: Donovan Burk
  *  2026-12-04 - Mark Haiko - core.h added jump_decode
+ *  2026-12-03 - Donovan Burk - modified halt behavior and hadling, added runaway check for unhalted programs
+ *  2026-12-01 - Sriharsha Edukulla - SUB, MUL, DIV and ADDI (#40)
  *  2026-11-25 - Chris Carl - core.c - closer in line with electrical reality rather than using functions, added reset, get/set register values, get/set flags
  *  2026-11-23 - Chris Carl - core.c - fetch "errors" if pc >= RAMSIZE, added get_register_value, get_flags, run
  *  2026-11-22 - Chris Carl - core.c - dummy implementation for fetch/decode/execute/mem/wb (not so dummy)
@@ -40,6 +42,7 @@ MEM_bus MEMbus;
 int core_setup() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Allocate memory for the core object.
      * NOTE: must be called first! Please call core_teardown() later?
      *
@@ -59,6 +62,7 @@ int core_setup() {
 void core_reset() {
     /**
      * @authors Chris Carl
+     *
      * Set all values to 0 except the ones necessary to get the core running
      *      pc_inc needs to be high so pc can increment at all
      *      everything else is 0'd
@@ -122,14 +126,18 @@ void core_reset() {
 int core_cycle() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Canonical fetch-decode-execute cycle.
      *      Should a stage fail, the return value is that stage's index. ex) return 3 -> execute() failed
      *
      * @return int - Whether a core_cycle successfully executed all stages. If not, the stage number from 1-5
      */
-
+    int err = 0;;
     if(fetch()) return 1;
-    if(decode()) return 2;
+    if(err = decode()) {
+        if(err == -1) return err;
+        return 2;
+    }
     if(execute()) return 3;
     if(memory()) return 4;
     if(writeBack()) return 5;
@@ -139,6 +147,7 @@ int core_cycle() {
 int core_teardown() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * De-allocate the core object.
      *
      * @return int - Whether teardown successful or not
@@ -152,6 +161,7 @@ int core_teardown() {
 int fetch() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * "Fetch memory at PC, load to IR, increment PC"
      *
      * @return int - Whether this stage was successful or not
@@ -174,12 +184,14 @@ int fetch() {
 int decode() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Decode the IR's opcode, set control signals
      *      If an instruction can set dataA or dataB already, do so
      *      If an instruction needs shifted data, do so.
      *      Set bypasses on the stages that wont contribute to the instruction's goals
      *
      * @return int - Whether this stage was successful or not
+     *      Return -1 if Halted (expected)
      */
 
     uint8_t opcode = (FDbus.ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK;
@@ -193,6 +205,8 @@ int decode() {
     uint16_t imm = (FDbus.ir & ISA_IMM_MASK);
     // uint32_t addr = FDbus.ir & ISA_ADDR_MASK;
 
+    if(opcode == OP_HALT) {return -1;}
+
     // data from previous stage (none, gotta init)
     DEbus.wb_ctrl.reg_wr = false;
     DEbus.wb_ctrl.reg_target = reg_target;
@@ -205,7 +219,7 @@ int decode() {
     DEbus.ex_ctrl.bypass = false;
     DEbus.ex_ctrl.ops = ops;
     DEbus.ex_ctrl.ins = ins;
-	
+
 	int jump_result = jump_decode(FDbus.ir);
 	if (jump_result != -1) return jump_result;
 
@@ -217,10 +231,17 @@ int decode() {
         DEbus.wb_ctrl.pc_inc = false;
 
     } else if (DEbus.ex_ctrl.alu) {
+        // Other opcode groups reuse these instruction numbers.
+        if (jmp || ops != 3) return 1;
         DEbus.wb_ctrl.reg_wr = true;
 
         DEbus.dataA = id_s.registers[reg_rs1];
         DEbus.dataB = id_s.registers[reg_rs2];
+        if (opcode == OP_ADDI) {
+            // The low 16 bits are a signed number, not a second register.
+            DEbus.dataB = imm;
+            if (imm & 0x8000u) DEbus.dataB |= 0xFFFF0000u;
+        }
         DEbus.flags = id_s.flags;
     } else {
         if (ops == 2) {
@@ -259,17 +280,17 @@ int decode() {
  */
 
  /*
- 
+
 	If the IR is a JUMP, JR, CALL, or RET, jump, otherwise do nothing
 	JUMP 0x7 - PC = 0x7
 	JR R5 - PC = R5
 	CALL 0x4 - R14 = PC, PC = 0x4
 	RET - PC = R14
- 
+
  */
 
 int jump_decode(uint32_t ir) {
-	
+
 	uint8_t opcode = (ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK; // choose instruction
 	uint8_t reg_target = (ir >> ISA_RD_SHIFT) & ISA_REG_MASK; // rd for JR :)
     uint32_t addr = ir & ISA_ADDR_MASK; // Address for JUMP and CALL
@@ -306,12 +327,13 @@ int jump_decode(uint32_t ir) {
     if (link) id_s.registers[ISA_REG_LR] = if_s.pc; // fetch already moved PC past the CALL so this is the return address
     if_s.pc = target; // next fetch reads from here
     return 0;
-	
+
 }
 
 int execute() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * ALU needed for this? Do the specific ALU instruction
      *      Bypassable!
      *
@@ -330,13 +352,34 @@ int execute() {
     if (EMbus.ex_ctrl.bypass) return 0;  // do nothing!
 
     // ONLY ALU operations in this switch!!!
-    EMbus.flags = alu_flags_deassert(EMbus.flags);  // always deassert the flags
     switch (EMbus.ex_ctrl.ins) {
         /* ----- arithmetic: 3 operands ----- */
-        case (INS_ADD): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
-        default: break;  // shouldn't happen
+        case (INS_ADD):
+        case (INS_ADDI): EMbus.dataC = EMbus.dataA + EMbus.dataB; break;
+        case (INS_SUB): EMbus.dataC = EMbus.dataA - EMbus.dataB; break;
+        case (INS_MUL): EMbus.dataC = EMbus.dataA * EMbus.dataB; break;
+        case (INS_DIV):
+            if (EMbus.dataB == 0) return 1;
+            EMbus.dataC = EMbus.dataA / EMbus.dataB;
+            break;
+        default: return 1;
     }
-    EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB, EMbus.flags);  // always check if we should assert some flags
+
+    if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
+        // MUL and DIV only update Z.
+        EMbus.flags &= ~FLAG_Z;
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
+    } else if (EMbus.ex_ctrl.ins == INS_SUB) {
+        EMbus.flags = alu_flags_deassert(EMbus.flags);
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
+        if (EMbus.dataA < EMbus.dataB) EMbus.flags |= FLAG_C;  // borrow
+        if (((EMbus.dataA ^ EMbus.dataB) & (EMbus.dataA ^ EMbus.dataC)) & 0x80000000u) {
+            EMbus.flags |= FLAG_O;
+        }
+    } else {
+        EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB,
+                                      alu_flags_deassert(EMbus.flags));
+    }
 
     return 0;
 }
@@ -344,21 +387,20 @@ int execute() {
 uint8_t alu_flags_deassert(uint8_t flags) {
     /**
      * @authors Chris Carl
+     *
      * Set arithmetic flags are low
      *
      * @param flags uint8_t - any 8-bit number
      * @return uint8_t - new flags value
      */
 
-    flags &= !FLAG_Z;
-    flags &= !FLAG_C;
-    flags &= !FLAG_O;
-    return flags;
+    return flags & ~(FLAG_Z | FLAG_C | FLAG_O);
 }
 
 uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags) {
     /**
      * @authors Chris Carl
+     *
      * If rd's value was due to what rs1 and rs2 were, Zero, Carry, or Overflow might have happend.
      *      Detect and mark it so.
      * NOTE: not the real rd, rs1, rs2 or flags, could be any numbers (and pointers wouldnt be faster, these are small things anyway)
@@ -394,6 +436,7 @@ uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags)
 int memory() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * Alter the memory with data
      *      Bypassable!
      *
@@ -419,6 +462,7 @@ int memory() {
 int writeBack() {
     /**
      * @authors Donovan Burk, Chris Carl
+     *
      * If the computed data is supposed to go to a register, write it back
      *      Is the PC supposed to be altered?
      *      Bypassable!
@@ -451,6 +495,7 @@ int mem_access() {
 void core_dump(uint32_t clock, uint32_t total_addresses) {
     /**
      * @authors Chris Carl
+     *
      * Basic dump of core register and memory contents.
      * NOTE: i'm sure I did the sliding window poorly, but hey, math ain't my strong suit
      *
@@ -514,14 +559,15 @@ const char* STAGES[] = {
 
 int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool break_on_halt, uint32_t addresses_around_pc) {
     /**
-     * @authors Chris Carl
+     * @authors Chris Carl, Donovan Burk
      * Actually run this simulated core that can execute our ISA if stuff is in RAM!
      * NOTE: must have run core_setup() first! please run core_teardown() after?
+     *
      *
      * @param clocks uint32_t - how many clocks do you want to run for?
      * @param dump_final_clock bool - want the last dump?
      * @param dump_every_clock bool - want a core dump printed every clock?
-     * @param break_on_halt bool - if you see HALT instruction, should we return from core_run?
+     * @param break_on_halt bool - if you see HALT instruction, should we return from core_run? treats halt as a valid exit
      * @param addresses_around_pc uint32_t - in the RAM portion of core_dump, how many addresses around PC to print?
      * @return int - EXIT_SUCCESS or the stage it failed on
      */
@@ -531,12 +577,37 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
     while (res == 0 && clk < clocks) {
         int res = core_cycle();
         if (dump_every_clock) core_dump(clk, addresses_around_pc);
-        if (res != 0) {
+        if (res == -1) {
+            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc-1, clk);
+            core_dump(clk, addresses_around_pc);
+            return res;
+        } else if (res != 0) {
             fprintf(stderr, "ERROR: failed at stage '%s', clock %u!\n", STAGES[res], clk);
+            core_dump(clk, addresses_around_pc);
             return res;
         }
         clk += 1;
-        if (RAM[if_s.pc] == 0 && break_on_halt) break;
+        if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) && break_on_halt) break;
+
+        // We want to check to see if the program running is about to exit the program space of instructions
+        // most likely at the end where it will never stop on its own, so we stop it ourselves before simulator errors
+        // checks if instruction that just ran was NOP, because PC is already incremented
+        if (RAM[if_s.pc-1] == 0) {
+#if RUNAWAY_DEBUG
+            fprintf(stderr, "RUNAWAY: start: %u\n", RAM[if_s.pc]);
+#endif
+            int real_instructions = 0;
+            for (int i = -1; i < 20; ++i) {
+                if (RAM[if_s.pc + i] != 0) real_instructions++;
+#if RUNAWAY_DEBUG
+                fprintf(stderr, "RUNAWAY: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
+#endif
+            }
+            if(real_instructions == 0) {
+                fprintf(stderr, "RUNAWAY: run-on detected, program stopped\n");
+                return -2;
+            }
+        }
     };
     if (dump_final_clock && !dump_every_clock) core_dump(clk, addresses_around_pc);
     return EXIT_SUCCESS;
@@ -545,6 +616,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
 uint32_t get_register_value(uint8_t reg_target) {
     /**
      * @authors Chris Carl
+     *
      * Core registers are "private", so this func allows you to get values.
      *
      * @param reg_target uint8_t - registers [0, 15]
@@ -557,6 +629,7 @@ uint32_t get_register_value(uint8_t reg_target) {
 uint8_t get_flags() {
     /**
      * @authors Chris Carl
+     *
      * Core flags are "private", so this func allows you to get values.
      *
      * @return uint8_t - flag's value
@@ -568,6 +641,7 @@ uint8_t get_flags() {
 void set_register_value(uint8_t reg_target, uint32_t value) {
     /**
      * @authors Chris Carl
+     *
      * Core registers are "private", so this func allows you to set values.
      *
      * @param reg_target uint8_t - registers [0, 15]
@@ -580,6 +654,7 @@ void set_register_value(uint8_t reg_target, uint32_t value) {
 void set_flags(uint8_t value) {
     /**
      * @authors Chris Carl
+     *
      * Core flags are "private", so this func allows you to set values.
      *
      * @param value uint8_t - value
