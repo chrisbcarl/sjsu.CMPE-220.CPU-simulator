@@ -153,6 +153,13 @@ int main(void) {
         {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [3]=0xFFFFFFFF},
             (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+			
+		// JUMP, JR, CALL, RET - 0xBAD is skipped, R14 starts as 0xBAD so a broken CALL makes RET fail
+        {
+            "JUMP-JR-CALL-RET", false, false, 11, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT, [14] = 0xBAD},
+            (cua_t){REG_INIT, [1] = 0x1111, [2] = 0x2222, [5] = 0x8,  [14] = 0x2},
+            (cua_t){INSTR_INIT, [0] = 0x43101111, [1] = 0xA2000005, [2] = 0x43500008, [3] = 0xA1500000, [4] = 0x43100BAD, [5] = 0x43202222, [6] = 0x80000000, [7] = 0x43100BAD, [8] = 0xA000000A, [9] = 0x43100BAD, [10] = 0x00000000}},
     };
 
     // setup

@@ -19,6 +19,8 @@
 #include "core.h"
 #include "isa.h"
 
+int jump_decode(uint32_t ir);
+
 // not externed, private
 IF if_s;
 ID id_s;
@@ -204,6 +206,9 @@ int decode() {
     DEbus.ex_ctrl.bypass = false;
     DEbus.ex_ctrl.ops = ops;
     DEbus.ex_ctrl.ins = ins;
+	
+	int jump_result = jump_decode(FDbus.ir);
+	if (jump_result != -1) return jump_result;
 
     if (jmp == 0 && ops == 0 && alu == 0 && ins == 0) {
         // HALT
