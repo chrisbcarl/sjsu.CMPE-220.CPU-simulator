@@ -1,3 +1,4 @@
+; 2026-12-04 - Chris Carl - fibonacci.isa - HALT to explicitly terminate program
 ; 2026-12-01 - Chris Carl - fibonacci.isa - first blush at it, not EXACTLY sure if it runs correctly...
 
 main:
@@ -42,4 +43,4 @@ fib_1:
     ret                     ; jump to current LR, LR popped from instr stack
 
 end:
-
+    halt

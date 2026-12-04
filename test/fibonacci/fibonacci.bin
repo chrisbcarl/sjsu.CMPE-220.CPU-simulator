@@ -1,3 +1,4 @@
+                                        ; 2026-12-01 - Chris Carl - fibonacci.bin - HALT to explicitly terminate program
                                         ; 2026-12-01 - Chris Carl - fibonacci.bin - first blush at it, not EXACTLY sure if it runs correctly...
                                         ;
 0x00000000                              ; main:  (0x0000)
@@ -42,3 +43,4 @@
 10000000 0000 0000 0000 0000 0000 0000  ;     ret                     ; jump to current LR, LR popped from instr stack
                                         ;
 25:                                     ; end:  (0x0400)
+00000001 0000 0000 0000 0000 0000 0000  ;     halt
