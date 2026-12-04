@@ -8,6 +8,7 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
+|2026-12-04|Jehu Zepeda-Silva |CMP implemented (shares compare_execute with branches)         |
 |2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
 |2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
 |2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
@@ -79,7 +80,7 @@ bit:   7     6  5     4     3  2  1  0
 |X          |`LUI`  |`LUI rd, imm`       |I   |0  |2  |0  |4  |`0x44`|rd ← imm << 16                |—    |
 |           |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
 |           |`NEG`  |`NEG rd, rs1`       |R   |0  |2  |1  |1  |`0x51`|rd ← −rs1                     |Z C O|
-|           |`CMP`  |`CMP rd, rs1, rs2`  |R   |0  |3  |1  |0  |`0x70`|rd ← (rs1 − rs2 ≠ 0) ? 1 : 0  |Z    |
+|X          |`CMP`  |`CMP rd, rs1, rs2`  |R   |0  |3  |1  |0  |`0x70`|rd ← (rs1 − rs2 ≠ 0) ? 1 : 0  |Z    |
 |X          |`ADD`  |`ADD rd, rs1, rs2`  |R   |0  |3  |1  |1  |`0x71`|rd ← rs1 + rs2                |Z C O|
 |X          |`SUB`  |`SUB rd, rs1, rs2`  |R   |0  |3  |1  |2  |`0x72`|rd ← rs1 − rs2                |Z C O|
 |X          |`MUL`  |`MUL rd, rs1, rs2`  |R   |0  |3  |1  |3  |`0x73`|rd ← low 32 bits of rs1 × rs2 |Z    |
@@ -110,6 +111,7 @@ bit:   7     6  5     4     3  2  1  0
 |LOAD |LOAD R%u, %u(R%u)|I   |0  |2  |0  |0  |0x40  |-    |
 |LI   |LI R%u, %u       |I   |0  |2  |0  |3  |0x43  |-    |
 |LUI  |LUI R%u, %u      |I   |0  |2  |0  |4  |0x44  |-    |
+|CMP  |CMP R%u, R%u, R%u|R   |0  |3  |1  |0  |0x70  |Z    |
 |ADD  |ADD R%u, R%u, R%u|R   |0  |3  |1  |1  |0x71  |Z C O|
 |BEQ  |BEQ R%u, R%u, 0x%x|I   |1  |3  |1  |0  |0xF0  |Z    |
 |BNQ  |BNQ R%u, R%u, 0x%x|I   |1  |3  |1  |1  |0xF1  |Z    |
