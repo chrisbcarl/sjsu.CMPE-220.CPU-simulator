@@ -8,7 +8,7 @@
 |2026-11-22|Chris Carl        |Sorted by opcode to compare with `test_isa.c`                  |
 |2026-11-23|Chris Carl        |Added 'implemented' column and New Instruction.                |
 |2026-11-25|Chris Carl        |Updated the instructions for new instruction addition          |
-|2026-12-04|Jehu Zepeda-Silva |CMP implemented (shares compare_execute with branches)         |
+|2026-12-04|Jehu Zepeda-Silva |CMP implemented (compare_execute, also used by branch_execute) |
 |2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
 |2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
 |2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
