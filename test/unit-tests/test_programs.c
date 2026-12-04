@@ -2,8 +2,9 @@
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
 2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
-2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
 2026-12-01 - Chris Carl - test_programs.c - NEG/NOT
+2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
+2026-12-04 - Chris Carl - test_programs.c - added NOP and HALT test cases properly accounting for new sim convention
 
 Build and run from the repository root:
     mkdir -p bin
@@ -30,6 +31,7 @@ typedef struct test_program {
     const uint32_t* gprs_init;
     const uint32_t* gprs_expected;
     const uint32_t* program;
+    int sim_exit_code_expected;
 } test_program;
 
 // reclaim some space, otherwise declaring an array of test_programs is quite verbose
@@ -59,7 +61,7 @@ void load_run_test(const test_program* tp) {
     }
     // run
     int res = core_run(tp->program_length, tp->dump_final_clock, tp->dump_every_clock, true, 3);
-    assert(res == EXIT_SUCCESS, "'%s' failed to run!\n", tp->program_name);
+    assert(res == tp->sim_exit_code_expected, "'%s' failed to run!\n", tp->program_name);
     // test
     for (size_t i = 0; i < ISA_NUM_GPRS; i++) {
         uint32_t expected = tp->gprs_expected[i];
@@ -120,187 +122,193 @@ int main(void) {
                 [1] = 0x4430DEAD,  // LUI R3, "0xDEAD 0000"
                 [2] = 0x71123000,  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
             },
+            0,  // expected simulator exit code
         },
+
+        // NOP - expected runaway, -2
+        {   "NOP", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT},
+            (cua_t){INSTR_INIT, [0] = 0x00000000,}, -2},  // RUNAWAY is -2
+
+        // HALT - simulator is supposed to terminate, -1
+        {   "HALT", false, false, 1, nZnCnO, nZnCnO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT},
+            (cua_t){INSTR_INIT, [0] = 0x01000000,}, -1},  // TERMINATED is -1
 
         // LI/LUI
         {"LI R2, 0xBEEF", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
-            (cua_t){INSTR_INIT, [0] = 0x4320BEEF},},
+            (cua_t){INSTR_INIT, [0] = 0x4320BEEF}, 0},
         {"LUI R3, 0xDEAD", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
-            (cua_t){INSTR_INIT, [0] = 0x4430DEAD},},
+            (cua_t){INSTR_INIT, [0] = 0x4430DEAD}, 0},
 
         // ADD R3, R1, R2 - normal, no flags
         {   "ADD(1+2)", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1]=0x1, [2]=0x2}, (cua_t){REG_INIT, [1]=0x1, [2]=0x2, [3]=0x3},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(1+2)-swap", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [2]=0x1, [1]=0x2}, (cua_t){REG_INIT, [2]=0x1, [1]=0x2, [3]=0x3},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // ADD R3, R1, R2 - create 0, expect ZO
         {   "ADD(1+-1)", false, false, 1, nZnCnO, ZCnO,
             (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF}, (cua_t){REG_INIT, [1]=0x1, [2]=0xFFFFFFFF, [3]=0x0},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(1+-1)-swap", false, false, 1, nZnCnO, ZCnO,
             (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF}, (cua_t){REG_INIT, [2]=0x1, [1]=0xFFFFFFFF, [3]=0x0},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(-1+1)", false, false, 1, nZnCnO, ZCnO,
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x1, [3]=0x0},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(-1+1)-swap", false, false, 1, nZnCnO, ZCnO,
             (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x1, [3]=0x0},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // ADD R3, R1, R2 - 2 positive, go negative, expect O
         {   "ADD(0x7F+1)", false, false, 1, nZnCnO, nZnCO,
             (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x1, [3]=0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(0x7F+1)-swap", false, false, 1, nZnCnO, nZnCO,
             (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1}, (cua_t){REG_INIT, [2]=0x7FFFFFFF, [1]=0x1, [3]=0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(0x7F+0x7F)", false, false, 1, nZnCnO, nZnCO,
             (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0x7FFFFFFF, [3]=0xFFFFFFFE},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // ADD R3, R1, R2 - 1 negative, 1 positive, go positive, expect C
         {   "ADD(-1+2)", false, false, 1, nZnCnO, nZCnO,
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=0x2, [3]=0x1},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(-1+2)-swap", false, false, 1, nZnCnO, nZCnO,
             (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2}, (cua_t){REG_INIT, [2]=0xFFFFFFFF, [1]=0x2, [3]=0x1},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // ADD R3, R1, R2 - 1 negative, 1 positive, go negative, expect nothing
         {   "ADD(-2+1)", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1}, (cua_t){REG_INIT, [1]=0xFFFFFFFE, [2]=0x1, [3]=0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
         {   "ADD(-2+1)-swap", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1}, (cua_t){REG_INIT, [2]=0xFFFFFFFE, [1]=0x1, [3]=0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x71312000,}},
+            (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // SUB updates Z/C/O and uses C for borrow.
         // 0x80 is an unused test bit that should survive; ZCO | 0x80 is 0b10000111.
         {"SUB 5-2 = 3 -> ZCO cleared, 0x80 kept", false, false, 1, ZCO | 0x80, 0x80,
             (cua_t){REG_INIT, [1]=5, [2]=2}, (cua_t){REG_INIT, [1]=5, [2]=2, [3]=3},
-            (cua_t){INSTR_INIT, [0]=0x72312000}},
+            (cua_t){INSTR_INIT, [0]=0x72312000, }, 0},
         {"SUB 7-7 = 0 -> Z", false, false, 1, ZCO, FLAG_Z,
             (cua_t){REG_INIT, [1]=7, [2]=7, [3]=99}, (cua_t){REG_INIT, [1]=7, [2]=7, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x72312000}},
+            (cua_t){INSTR_INIT, [0]=0x72312000, }, 0},
         {"SUB 0-1 = 0xFFFFFFFF -> C (borrow)", false, false, 1, 0, FLAG_C,
             (cua_t){REG_INIT, [2]=1}, (cua_t){REG_INIT, [2]=1, [3]=0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0]=0x72312000}},
+            (cua_t){INSTR_INIT, [0]=0x72312000, }, 0},
         {"SUB -2147483648-1 -> O (signed overflow)", false, false, 1, 0, FLAG_O,
             (cua_t){REG_INIT, [1]=0x80000000, [2]=1},
             (cua_t){REG_INIT, [1]=0x80000000, [2]=1, [3]=0x7FFFFFFF},
-            (cua_t){INSTR_INIT, [0]=0x72312000}},
+            (cua_t){INSTR_INIT, [0]=0x72312000, }, 0},
         {"SUB 2147483647-(-1) -> CO (borrow and signed overflow)", false, false, 1, 0, FLAG_C | FLAG_O,
             (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0xFFFFFFFF},
             (cua_t){REG_INIT, [1]=0x7FFFFFFF, [2]=0xFFFFFFFF, [3]=0x80000000},
-            (cua_t){INSTR_INIT, [0]=0x72312000}},
+            (cua_t){INSTR_INIT, [0]=0x72312000, }, 0},
         {"SUB 9-4 = 5 -> R1, no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT, [1]=9, [2]=4}, (cua_t){REG_INIT, [1]=5, [2]=4},
-            (cua_t){INSTR_INIT, [0]=0x72112000}},
+            (cua_t){INSTR_INIT, [0]=0x72112000, }, 0},
 
         // MUL and DIV change Z only; C, O and unrelated bits survive.
         {"MUL 3*7 = 21 -> Z cleared, CO and 0x80 kept", false, false, 1, ZCO | 0x80, FLAG_C | FLAG_O | 0x80,
             (cua_t){REG_INIT, [1]=3, [2]=7}, (cua_t){REG_INIT, [1]=3, [2]=7, [3]=21},
-            (cua_t){INSTR_INIT, [0]=0x73312000}},
+            (cua_t){INSTR_INIT, [0]=0x73312000, }, 0},
         {"MUL 0xFFFFFFFF*2 = 0xFFFFFFFE (low 32 bits) -> no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2},
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2, [3]=0xFFFFFFFE},
-            (cua_t){INSTR_INIT, [0]=0x73312000}},
+            (cua_t){INSTR_INIT, [0]=0x73312000, }, 0},
         {"MUL 65536*65536 = 0 (low 32 bits) -> Z, CO kept", false, false, 1, FLAG_C | FLAG_O, ZCO,
             (cua_t){REG_INIT, [1]=0x10000, [2]=0x10000, [3]=99},
             (cua_t){REG_INIT, [1]=0x10000, [2]=0x10000, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x73312000}},
+            (cua_t){INSTR_INIT, [0]=0x73312000, }, 0},
         {"MUL 7*0 = 0 -> Z", false, false, 1, 0, FLAG_Z,
             (cua_t){REG_INIT, [1]=7, [3]=99}, (cua_t){REG_INIT, [1]=7, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x73312000}},
+            (cua_t){INSTR_INIT, [0]=0x73312000, }, 0},
         {"DIV 8/3 = 2 (remainder dropped) -> Z cleared, CO kept", false, false, 1, ZCO, FLAG_C | FLAG_O,
             (cua_t){REG_INIT, [1]=8, [2]=3}, (cua_t){REG_INIT, [1]=8, [2]=3, [3]=2},
-            (cua_t){INSTR_INIT, [0]=0x74312000}},
+            (cua_t){INSTR_INIT, [0]=0x74312000, }, 0},
         {"DIV 2/3 = 0 -> Z", false, false, 1, 0, FLAG_Z,
             (cua_t){REG_INIT, [1]=2, [2]=3, [3]=99}, (cua_t){REG_INIT, [1]=2, [2]=3, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x74312000}},
+            (cua_t){INSTR_INIT, [0]=0x74312000, }, 0},
         {"DIV 4294967295/2 = 2147483647 (unsigned) -> no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2},
             (cua_t){REG_INIT, [1]=0xFFFFFFFF, [2]=2, [3]=0x7FFFFFFF},
-            (cua_t){INSTR_INIT, [0]=0x74312000}},
+            (cua_t){INSTR_INIT, [0]=0x74312000, }, 0},
         {"DIV 0/7 = 0 -> Z, CO kept", false, false, 1, FLAG_C | FLAG_O, ZCO,
             (cua_t){REG_INIT, [2]=7, [3]=99}, (cua_t){REG_INIT, [2]=7, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x74312000}},
+            (cua_t){INSTR_INIT, [0]=0x74312000, }, 0},
         {"DIV 9/3 = 3 -> R1, no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT, [1]=9, [2]=3}, (cua_t){REG_INIT, [1]=3, [2]=3},
-            (cua_t){INSTR_INIT, [0]=0x74112000}},
+            (cua_t){INSTR_INIT, [0]=0x74112000, }, 0},
 
         // ADDI uses a signed 16-bit immediate, including both boundary values.
         {"ADDI 7+5 = 12 -> ZCO cleared", false, false, 1, ZCO, 0,
             (cua_t){REG_INIT, [1]=7}, (cua_t){REG_INIT, [1]=7, [3]=12},
-            (cua_t){INSTR_INIT, [0]=0x75310005}},
+            (cua_t){INSTR_INIT, [0]=0x75310005, }, 0},
         {"ADDI 1+(-1) = 0 -> ZC", false, false, 1, 0, FLAG_Z | FLAG_C,
             (cua_t){REG_INIT, [1]=1, [3]=99}, (cua_t){REG_INIT, [1]=1, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x7531FFFF}},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFF, }, 0},
         {"ADDI 7+(-2) = 5 -> C", false, false, 1, 0, FLAG_C,
             (cua_t){REG_INIT, [1]=7}, (cua_t){REG_INIT, [1]=7, [3]=5},
-            (cua_t){INSTR_INIT, [0]=0x7531FFFE}},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFE, }, 0},
         {"ADDI 2147483647+1 -> O (signed overflow)", false, false, 1, 0, FLAG_O,
             (cua_t){REG_INIT, [1]=0x7FFFFFFF}, (cua_t){REG_INIT, [1]=0x7FFFFFFF, [3]=0x80000000},
-            (cua_t){INSTR_INIT, [0]=0x75310001}},
+            (cua_t){INSTR_INIT, [0]=0x75310001, }, 0},
         {"ADDI 0+(-32768) = -32768 -> no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3]=0xFFFF8000},
-            (cua_t){INSTR_INIT, [0]=0x75318000}},
+            (cua_t){INSTR_INIT, [0]=0x75318000, }, 0},
         {"ADDI 0+32767 = 32767 -> no flags", false, false, 1, 0, 0,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3]=32767},
-            (cua_t){INSTR_INIT, [0]=0x75317FFF}},
+            (cua_t){INSTR_INIT, [0]=0x75317FFF, }, 0},
         {"ADDI -2147483648+(-1) -> CO (signed overflow)", false, false, 1, 0, FLAG_C | FLAG_O,
             (cua_t){REG_INIT, [1]=0x80000000}, (cua_t){REG_INIT, [1]=0x80000000, [3]=0x7FFFFFFF},
-            (cua_t){INSTR_INIT, [0]=0x7531FFFF}},
-
-        // NOP - PC increments, nothing changes
-        {   "NOP", false, false, 1, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT}, (cua_t){REG_INIT},
-            (cua_t){INSTR_INIT, [0] = 0x01000000, [1] = 0x01000000,}},
+            (cua_t){INSTR_INIT, [0]=0x7531FFFF, }, 0},
 
         // NEG - 2's complement, aka invert + 1
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x1},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = (uint32_t)(-69)},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, ZCnO,  // inverting a 0 gets you 0xF, adding 1 carries
             (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0x0},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCO,  // inverting a 0x80 gets you 0x7F, adding 1 results in signed overflows
             (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,  // inverting a 0x7F gets you 0x80, adding 1 changes nothing
             (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000001},
-            (cua_t){INSTR_INIT, [0] = 0x51110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x51110000,}, 0},
 
         // NOT - pure logical, only Z flag can go high (using NEG test cases to demonstrate)
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x1}, (cua_t){REG_INIT, [1] = 0xFFFFFFFE},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, ZnCnO,
             (cua_t){REG_INIT, [1] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0x0},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},  // the ONLY Z case.
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},  // the ONLY Z case.
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 69}, (cua_t){REG_INIT, [1] = ~(uint32_t)(69)},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x0}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x80000000}, (cua_t){REG_INIT, [1] = 0x7FFFFFFF},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
         {   "NEG", false, false, 1, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0x7FFFFFFF}, (cua_t){REG_INIT, [1] = 0x80000000},
-            (cua_t){INSTR_INIT, [0] = 0x50110000,}},
+            (cua_t){INSTR_INIT, [0] = 0x50110000,}, 0},
     };
 
     // setup

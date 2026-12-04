@@ -134,7 +134,7 @@ int core_cycle() {
      */
     int err = 0;;
     if(fetch()) return 1;
-    if(err = decode()) {
+    if((err = decode())) {
         if(err == -1) return err;
         return 2;
     }
