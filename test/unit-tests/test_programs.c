@@ -68,21 +68,21 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are
  * untouched.
  */
-#define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code)            \
-    {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO,            \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                                 \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
-     (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code}
+#define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code)             \
+    { name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO,            \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b)},                                 \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
+      (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code }
 
 /* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address,
  * so taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change
  * Z. Z = (a == b), C and O stay set.
  */
 #define BRANCH_FLAGS_TEST(name, opcode, a, b, expected_exit_code) \
-    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,      \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                     \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                     \
-     (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}, expected_exit_code}
+    { name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,     \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b)},                    \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b)},                    \
+      (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}, expected_exit_code }
 
 /* CMP test: R1 = a, R2 = b, R3 = 0xBAD (proves CMP overwrites it), then
  *      0: CMP R3, R1, R2     R3 = (a != b) ? 1 : 0
@@ -91,11 +91,11 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers
  * that.
  */
-#define CMP_TEST(name, a, b, expected_exit_code)                          \
-    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,              \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD},                \
-     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
-     (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}, expected_exit_code}
+#define CMP_TEST(name, a, b, expected_exit_code)                           \
+    { name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,              \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD},                \
+      (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
+      (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}, expected_exit_code }
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 

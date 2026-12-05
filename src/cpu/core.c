@@ -291,8 +291,7 @@ int decode() {
         DEbus.wb_ctrl.reg_wr = false;  // no register write; pc_wr is decided in execute
     } else if (DEbus.ex_ctrl.alu) {
         // Other opcode groups reuse these instruction numbers.
-        if (jmp || ops <= 1)
-            return 1;  // allow only arithmetic, logic, branch, and NEG/NOT, nothing else
+        if (jmp || ops <= 1) return 1;  // allow only arithmetic, logic, branch, and NEG/NOT, nothing else
         DEbus.wb_ctrl.reg_wr = true;
 
         DEbus.dataA = id_s.registers[reg_rs1];
@@ -301,8 +300,7 @@ int decode() {
         if (opcode == OP_ADDI) {
             // The low 16 bits are a signed number, not a second register.
             DEbus.dataB = imm;
-            if (imm & 0x8000u)
-                DEbus.dataB |= 0xFFFF0000u;
+            if (imm & 0x8000u)     DEbus.dataB |= 0xFFFF0000u;
         }
         DEbus.flags = id_s.flags;
     } else {
@@ -374,14 +372,21 @@ int jump_decode(uint32_t ir) {
     uint32_t target = 0;
     bool link = false;  // for CALL to save a return
     switch (opcode) {
-        case (OP_JUMP): target = addr; break;  // Put address in PC
+        case (OP_JUMP):
+            target = addr;
+            break;  // Put address in PC
         case (OP_CALL):
             target = addr;
             link = true;
-            break;                                                  // Put PC in LR and address in PC
-        case (OP_JR): target = id_s.registers[reg_target]; break;   // Put rd in PC
-        case (OP_RET): target = id_s.registers[ISA_REG_LR]; break;  // Put LR (R14) into PC
-        default: return -1;                                         // default doesn't jump
+            break;  // Put PC in LR and address in PC
+        case (OP_JR):
+            target = id_s.registers[reg_target];
+            break;  // Put rd in PC
+        case (OP_RET):
+            target = id_s.registers[ISA_REG_LR];
+            break;  // Put LR (R14) into PC
+        default:
+            return -1;  // default doesn't jump
     }
 
     // don't jump if it's past the RAM :)
@@ -447,8 +452,7 @@ int execute() {
                 EMbus.dataC = EMbus.dataA * EMbus.dataB;
                 break;
             case (INS_DIV):
-                if (EMbus.dataB == 0)
-                    return 1;
+                if (EMbus.dataB == 0)         return 1;
                 EMbus.dataC = EMbus.dataA / EMbus.dataB;
                 break;
             default:
@@ -483,14 +487,11 @@ int execute() {
     if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
         // MUL and DIV only update Z.
         EMbus.flags &= ~FLAG_Z;
-        if (EMbus.dataC == 0)
-            EMbus.flags |= FLAG_Z;
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
     } else if (EMbus.ex_ctrl.ins == INS_SUB) {
         EMbus.flags = alu_flags_deassert(EMbus.flags);
-        if (EMbus.dataC == 0)
-            EMbus.flags |= FLAG_Z;
-        if (EMbus.dataA < EMbus.dataB)
-            EMbus.flags |= FLAG_C;  // borrow
+        if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
+        if (EMbus.dataA < EMbus.dataB) EMbus.flags |= FLAG_C;  // borrow
         if (((EMbus.dataA ^ EMbus.dataB) & (EMbus.dataA ^ EMbus.dataC)) & 0x80000000u) {
             EMbus.flags |= FLAG_O;
         }
@@ -593,13 +594,26 @@ int branch_execute() {
     int32_t b = (int32_t)EMbus.dataB;
     bool taken = false;
     switch (EMbus.ex_ctrl.ins) {
-        case (INS_BEQ): taken = (a == b); break;
-        case (INS_BNQ): taken = (a != b); break;
-        case (INS_BLT): taken = (a < b); break;
-        case (INS_BGT): taken = (a > b); break;
-        case (INS_BLE): taken = (a <= b); break;
-        case (INS_BGE): taken = (a >= b); break;
-        default: return 1;  // branch bits set, but not a branch we have
+        case (INS_BEQ):
+            taken = (a == b);
+            break;
+        case (INS_BNQ):
+            taken = (a != b);
+            break;
+        case (INS_BLT):
+            taken = (a < b);
+            break;
+        case (INS_BGT):
+            taken = (a > b);
+            break;
+        case (INS_BLE):
+            taken = (a <= b);
+            break;
+        case (INS_BGE):
+            taken = (a >= b);
+            break;
+        default:
+            return 1;  // branch bits set, but not a branch we have
     }
 
     EMbus.wb_ctrl.pc_wr = taken;  // pass forward to writeback
@@ -733,8 +747,7 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     } else if (pc < total_addresses) {  // early game
         // say total is 5, PC = -3 | dumping 0xFFFF FFFA - 0xFFFF FFFF
         start = pc - total_addresses / 2;
-        if (start > total_addresses)
-            start = 0;  // overflow
+        if (start > total_addresses) start = 0;  // overflow
         end = start + (total_addresses - 1);
         // printf("else if: start %u, end %u\n", start, end);
     } else {  // endgame (pc > (RAMSIZE - (total_addresses - 1)))
@@ -793,9 +806,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
             return res;
         }
         clk += 1;
-        if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) &&
-            break_on_halt)
-            break;
+        if (((RAM[if_s.pc] >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK) == (uint32_t)(OP_HALT) && break_on_halt) break;
 
         // We want to check to see if the program running is about to exit the program space of instructions
         // most likely at the end where it will never stop on its own, so we stop it ourselves before simulator errors

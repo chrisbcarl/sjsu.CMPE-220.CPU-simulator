@@ -241,41 +241,76 @@ const char* isa_mnemonic(uint8_t opcode) {
      */
     if (!isa_is_valid(opcode)) return NULL;
     switch (opcode) {
-        case (OP_HALT): return "HALT";
-        case (OP_NOP): return "NOP";
-        case (OP_RET): return "RET";
-        case (OP_PUSH): return "PUSH";
-        case (OP_POP): return "POP";
-        case (OP_JUMP): return "JUMP";
-        case (OP_JR): return "JR ";
-        case (OP_CALL): return "CALL";
-        case (OP_LOAD): return "LOAD";
-        case (OP_STORE): return "STORE";
-        case (OP_MOV): return "MOV";
-        case (OP_LI): return "LI";
-        case (OP_LUI): return "LUI";
-        case (OP_NOT): return "NOT";
-        case (OP_NEG): return "NEG";
-        case (OP_CMP): return "CMP";
-        case (OP_ADD): return "ADD";
-        case (OP_SUB): return "SUB";
-        case (OP_MUL): return "MUL";
-        case (OP_DIV): return "DIV";
-        case (OP_ADDI): return "ADDI";
-        case (OP_AND): return "AND";
-        case (OP_OR): return "OR";
-        case (OP_XOR): return "XOR";
-        case (OP_SL): return "SL";
-        case (OP_SR): return "SR";
-        case (OP_SLA): return "SLA";
-        case (OP_SRA): return "SRA";
-        case (OP_BEQ): return "BEQ";
-        case (OP_BNQ): return "BNQ";
-        case (OP_BLT): return "BLT";
-        case (OP_BGT): return "BGT";
-        case (OP_BLE): return "BLE";
-        case (OP_BGE): return "BGE";
-        default: return "UNSUPPORTED";
+        case (OP_HALT):
+            return "HALT";
+        case (OP_NOP):
+            return "NOP";
+        case (OP_RET):
+            return "RET";
+        case (OP_PUSH):
+            return "PUSH";
+        case (OP_POP):
+            return "POP";
+        case (OP_JUMP):
+            return "JUMP";
+        case (OP_JR):
+            return "JR ";
+        case (OP_CALL):
+            return "CALL";
+        case (OP_LOAD):
+            return "LOAD";
+        case (OP_STORE):
+            return "STORE";
+        case (OP_MOV):
+            return "MOV";
+        case (OP_LI):
+            return "LI";
+        case (OP_LUI):
+            return "LUI";
+        case (OP_NOT):
+            return "NOT";
+        case (OP_NEG):
+            return "NEG";
+        case (OP_CMP):
+            return "CMP";
+        case (OP_ADD):
+            return "ADD";
+        case (OP_SUB):
+            return "SUB";
+        case (OP_MUL):
+            return "MUL";
+        case (OP_DIV):
+            return "DIV";
+        case (OP_ADDI):
+            return "ADDI";
+        case (OP_AND):
+            return "AND";
+        case (OP_OR):
+            return "OR";
+        case (OP_XOR):
+            return "XOR";
+        case (OP_SL):
+            return "SL";
+        case (OP_SR):
+            return "SR";
+        case (OP_SLA):
+            return "SLA";
+        case (OP_SRA):
+            return "SRA";
+        case (OP_BEQ):
+            return "BEQ";
+        case (OP_BNQ):
+            return "BNQ";
+        case (OP_BLT):
+            return "BLT";
+        case (OP_BGT):
+            return "BGT";
+        case (OP_BLE):
+            return "BLE";
+        case (OP_BGE):
+            return "BGE";
+        default:
+            return "UNSUPPORTED";
     }
 }
 
@@ -299,23 +334,16 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
             return "";
         case (FMT_R): {
             uint8_t OPS = ISA_OP_OPS(opcode);
-            if (OPS == 1)
-                return "R%u";
-            if (OPS == 2)
-                return "R%u, R%u";
+            if (OPS == 1)     return "R%u";
+            if (OPS == 2)     return "R%u, R%u";
             return "R%u, R%u, R%u";
         }
         case (FMT_I): {
-            if (opcode == OP_LOAD)
-                return "R%u, %u(R%u)";
-            if (opcode == OP_STORE)
-                return "%u(R%u), R%u";
-            if (opcode == OP_LI)
-                return "R%u, %u";
-            if (opcode == OP_LUI)
-                return "R%u, %u";
-            if (opcode == OP_ADDI)
-                return "R%u, R%u, %" PRId32;
+            if (opcode == OP_LOAD)     return "R%u, %u(R%u)";
+            if (opcode == OP_STORE)     return "%u(R%u), R%u";
+            if (opcode == OP_LI)     return "R%u, %u";
+            if (opcode == OP_LUI)     return "R%u, %u";
+            if (opcode == OP_ADDI)     return "R%u, R%u, %" PRId32;
             return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J):
