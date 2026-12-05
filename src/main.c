@@ -153,23 +153,18 @@ int main(int argc, char **argv)
      * @return int - EXIT_SUCCESS or EXIT_FAILURE
      */
 
-    /**
-        for (int i = 0; i < argc; i++)
-        {
-            printf("%s\n", argv[i]);
-            // TODO: getopt here, -c clocks -a file.isa -b file.bin, -i interactive, etc.
-            //  modify the globals here
-        }
-    */
-
+    bool help = argc == 1;
     const char *bin_path = NULL;
-
-    if (argc == 3 && strcmp(argv[1], "-b") == 0)
-    {
-        bin_path = argv[2];
+    for (int i = 0; i < argc; i++) {
+        // printf("%s\n", argv[i]);
+        // TODO: getopt here, -c clocks -a file.isa -b file.bin, -i interactive, etc.
+        //  modify the globals here
+        if (strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--core-dump") == 0) {DUMP_EVERY_CLOCK=true;}
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {help = true; break;}
+        if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bin-path") == 0) {bin_path = argv[i + 1];}
     }
-    else if (argc != 1)
-    {
+
+    if (help) {
         fprintf(stderr, "Usage: %s [-b file.bin]\n", argv[0]);
         return EXIT_FAILURE;
     }
