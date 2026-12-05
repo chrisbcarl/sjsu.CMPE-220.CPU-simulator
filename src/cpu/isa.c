@@ -46,7 +46,7 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
     [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
     [0x51] = {"NEG", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
-    [0x70] = {"CMP", FMT_R, FLAG_Z, false, true}, // rd <- (rs1 != rs2) ? 1 : 0, Z = equal
+    [0x70] = {"CMP", FMT_R, FLAG_Z, false, true},  // rd <- (rs1 != rs2) ? 1 : 0, Z = equal
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
     // branches: I-type, compare rd with rs1, imm = absolute target (zero-extended), Z = operands
     // equal
@@ -62,8 +62,7 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
 };
 
-bool isa_is_valid(uint8_t opcode)
-{
+bool isa_is_valid(uint8_t opcode) {
     /**
      * Return whether an 8-bit number is a valid opcode within our ISA.
      *
@@ -71,8 +70,7 @@ bool isa_is_valid(uint8_t opcode)
      * @return - bool - this 8-bit number is or isn't legit
      */
 
-    switch (opcode)
-    {
+    switch (opcode) {
         // none
         case OP_HALT:
         case OP_NOP:
@@ -121,8 +119,7 @@ bool isa_is_valid(uint8_t opcode)
     }
 }
 
-isa_instruction *isa_instruction_constructor()
-{
+isa_instruction* isa_instruction_constructor() {
     /**
      * @authors Chris Carl
      *
@@ -130,7 +127,7 @@ isa_instruction *isa_instruction_constructor()
      * @return - isa_instruction* - NULL or the real deal
      */
 
-    isa_instruction *isa_i = malloc(sizeof(isa_instruction));
+    isa_instruction* isa_i = malloc(sizeof(isa_instruction));
     isa_i->op = 0;
     isa_i->rd = 0;
     isa_i->rs1 = 0;
@@ -140,8 +137,7 @@ isa_instruction *isa_instruction_constructor()
     return isa_i;
 }
 
-isa_instruction *isa_decode(uint32_t word)
-{
+isa_instruction* isa_decode(uint32_t word) {
     /**
      * @authors Chris Carl
      *
@@ -166,25 +162,22 @@ isa_instruction *isa_decode(uint32_t word)
     uint32_t imm = word & ISA_IMM_MASK;
     uint32_t addr = word & ISA_ADDR_MASK;
 
-    isa_instruction *isa_i = isa_instruction_constructor();
+    isa_instruction* isa_i = isa_instruction_constructor();
     isa_i->op = opcode;
 
-    switch (ici.fmt)
-    {
+    switch (ici.fmt) {
         // case (FMT_NONE): {
         //     // nothing to add
         //     break;
         // }
-        case (FMT_R):
-        {
+        case (FMT_R): {
             // uses all 3 registers (even unary, binary)
             isa_i->rd = rd;
             isa_i->rs1 = rs1;
             isa_i->rs2 = rs2;
             break;
         }
-        case (FMT_I):
-        {
+        case (FMT_I): {
             // uses 2 registers and rest are immediate
             isa_i->rd = rd;
             isa_i->rs1 = rs1;
@@ -193,23 +186,20 @@ isa_instruction *isa_decode(uint32_t word)
                 isa_i->imm -= 0x10000;
             break;
         }
-        case (FMT_J):
-        {
+        case (FMT_J): {
             // uses 0 registers
             isa_i->addr = addr;
             break;
         }
-        default:
-        {
-            break; // not possible
+        default: {
+            break;  // not possible
         }
     }
 
     return isa_i;
 }
 
-uint32_t isa_encode(isa_instruction *inst)
-{
+uint32_t isa_encode(isa_instruction* inst) {
     /**
      * @authors Chris Carl
      *
@@ -230,17 +220,14 @@ uint32_t isa_encode(isa_instruction *inst)
         binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
     } else if (info.fmt == FMT_J) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->addr;
-    }
-    else
-    {
+    } else {
         binary = inst->op << ISA_OPCODE_SHIFT;
     }
 
     return binary;
 }
 
-const char *isa_mnemonic(uint8_t opcode)
-{
+const char* isa_mnemonic(uint8_t opcode) {
     /**
      * @authors Chris Carl
      *
@@ -292,8 +279,7 @@ const char *isa_mnemonic(uint8_t opcode)
     }
 }
 
-const char *isa_operands(uint8_t opcode, uint8_t instruction_format)
-{
+const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
     /**
      * @authors Chris Carl
      *
@@ -308,12 +294,10 @@ const char *isa_operands(uint8_t opcode, uint8_t instruction_format)
      * @param instruction_format uint8_t (FMT_NONE, FMT_R, FMT_I, FMT_J)
      * @return - const char*
      */
-    switch (instruction_format)
-    {
+    switch (instruction_format) {
         case (FMT_NONE):
             return "";
-        case (FMT_R):
-        {
+        case (FMT_R): {
             uint8_t OPS = ISA_OP_OPS(opcode);
             if (OPS == 1)
                 return "R%u";
@@ -321,8 +305,7 @@ const char *isa_operands(uint8_t opcode, uint8_t instruction_format)
                 return "R%u, R%u";
             return "R%u, R%u, R%u";
         }
-        case (FMT_I):
-        {
+        case (FMT_I): {
             if (opcode == OP_LOAD)
                 return "R%u, %u(R%u)";
             if (opcode == OP_STORE)
@@ -333,7 +316,7 @@ const char *isa_operands(uint8_t opcode, uint8_t instruction_format)
                 return "R%u, %u";
             if (opcode == OP_ADDI)
                 return "R%u, R%u, %" PRId32;
-            return "R%u, R%u, 0x%x"; // the branchers
+            return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J):
             return "%x";
@@ -353,8 +336,7 @@ void isa_disassemble(uint32_t word, char* buf, size_t buflen) {
     unsigned int rs2 = (word >> ISA_RS2_SHIFT) & ISA_REG_MASK;
     uint32_t offset = word & ISA_IMM_MASK;
 
-    switch (opcode)
-    {
+    switch (opcode) {
         case OP_HALT:
             snprintf(buf, buflen, "HALT");
             break;
@@ -379,8 +361,7 @@ void isa_disassemble(uint32_t word, char* buf, size_t buflen) {
     }
 }
 
-void isa_disassemble_2(uint32_t word, char *buffer, size_t buffer_size)
-{
+void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
     /**
      * @authors Chris Carl
      *
@@ -393,7 +374,7 @@ void isa_disassemble_2(uint32_t word, char *buffer, size_t buffer_size)
      * @param buffer_size - size_t - how big is the char array you sent? bust be larger than ASM
      * instruction
      */
-    isa_instruction *isa_i = isa_decode(word);
+    isa_instruction* isa_i = isa_decode(word);
     isa_opcode_info info = ISA_TABLE[isa_i->op];
     const char* mnemonic = isa_mnemonic(isa_i->op);
     const char* operands = isa_operands(isa_i->op, info.fmt);
@@ -408,26 +389,20 @@ void isa_disassemble_2(uint32_t word, char *buffer, size_t buffer_size)
         i += 1;
     }
 
-    if (info.fmt == FMT_NONE)
-    {
+    if (info.fmt == FMT_NONE) {
         sprintf(COMMON_BUFFER_1, "%s", mnemonic);
-    }
-    else
-    {
+    } else {
         // fill up COMMON_BUFFER_0 with a format string like "ADD R%u, R%u, R%u"
         sprintf(COMMON_BUFFER_0, "%s %s", mnemonic, operands);
 
         // fill up COMMON_BUFFER_1 with that format string formatted with actual values for rd, rs1,
         // imm, addr, etc.
-        switch (info.fmt)
-        {
-            case (FMT_R):
-            {
+        switch (info.fmt) {
+            case (FMT_R): {
                 sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->rs1, isa_i->rs2);
                 break;
             }
-            case (FMT_I):
-            {
+            case (FMT_I): {
                 if (isa_i->op == OP_LOAD)
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->imm, isa_i->rs1);
                 else if (isa_i->op == OP_STORE)
@@ -441,21 +416,19 @@ void isa_disassemble_2(uint32_t word, char *buffer, size_t buffer_size)
                     sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->rd, isa_i->rs1, isa_i->imm);
                 break;
             }
-            case (FMT_J):
-            {
+            case (FMT_J): {
                 sprintf(COMMON_BUFFER_1, COMMON_BUFFER_0, isa_i->addr);
                 break;
             }
             default:
-                break; // not possible
+                break;  // not possible
         }
     }
     // finally copy the formatted string COMMON_BUFFER_1 into the container the user needs
     strncpy(buffer, COMMON_BUFFER_1, buffer_size - 1);
 }
 
-void print_isa_table()
-{
+void print_isa_table() {
     /**
      * @authors Chris Carl
      *
@@ -463,8 +436,7 @@ void print_isa_table()
      */
     printf("|Instr |Syntax                |Type|jmp|ops|alu|ins|Opcode|Flags|\n");
     printf("|------|----------------------|----|---|---|---|---|------|-----|\n");
-    for (uint16_t opcode = 0; opcode < OPCODES; opcode++)
-    {
+    for (uint16_t opcode = 0; opcode < OPCODES; opcode++) {
         isa_opcode_info info = ISA_TABLE[opcode];
         if (!info.valid)
             continue;
@@ -472,11 +444,10 @@ void print_isa_table()
         uint8_t ops = ISA_OP_OPS(opcode);
         uint8_t alu = ISA_OP_ALU(opcode);
         uint8_t ins = ISA_OP_INS(opcode);
-        const char *mnemonic = isa_mnemonic(opcode);
-        const char *operands = isa_operands(opcode, info.fmt);
+        const char* mnemonic = isa_mnemonic(opcode);
+        const char* operands = isa_operands(opcode, info.fmt);
         char type = 'N';
-        switch (info.fmt)
-        {
+        switch (info.fmt) {
             case (FMT_R):
                 type = 'R';
                 break;

@@ -32,17 +32,16 @@ src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
 #include "core.h"
 #include "isa.h"
 
-typedef struct test_program
-{
-    const char *program_name;
+typedef struct test_program {
+    const char* program_name;
     bool dump_final_clock;
     bool dump_every_clock;
     size_t program_length;
     uint8_t flags_init;
     uint8_t flags_expected;
-    const uint32_t *gprs_init;
-    const uint32_t *gprs_expected;
-    const uint32_t *program;
+    const uint32_t* gprs_init;
+    const uint32_t* gprs_expected;
+    const uint32_t* program;
     int sim_exit_code_expected;
 } test_program;
 
@@ -100,26 +99,23 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
-void load_run_test(const test_program *tp)
-{
+void load_run_test(const test_program* tp) {
     // reset
-    core_reset(); // better to simply reset than to load and unload the core all the time
+    core_reset();  // better to simply reset than to load and unload the core all the time
     // load
     for (size_t i = 0; i < tp->program_length; i++) {
         RAM[i] = tp->program[i];
     }
     // init
     set_flags(tp->flags_init);
-    for (size_t i = 0; i < ISA_NUM_GPRS; i++)
-    {
+    for (size_t i = 0; i < ISA_NUM_GPRS; i++) {
         set_register_value(i, tp->gprs_init[i]);
     }
     // run
     int res = core_run(tp->program_length, tp->dump_final_clock, tp->dump_every_clock, true, 3);
     assert(res == tp->sim_exit_code_expected, "'%s' failed to run!\n", tp->program_name);
     // test
-    for (size_t i = 0; i < ISA_NUM_GPRS; i++)
-    {
+    for (size_t i = 0; i < ISA_NUM_GPRS; i++) {
         uint32_t expected = tp->gprs_expected[i];
         uint32_t value = get_register_value(i);
         // Zero results and registers that should stay unchanged matter too.
@@ -228,7 +224,7 @@ static void test_output_store(uint32_t address, uint32_t value) {
 
 static void test_instruction_errors(void) {
     core_reset();
-    RAM[0] = 0x74312000; // DIV R3, R1, R2, with R2 = 0
+    RAM[0] = 0x74312000;  // DIV R3, R1, R2, with R2 = 0
     set_register_value(1, 10);
     set_register_value(3, 99);
     set_flags(ZCO);
@@ -240,7 +236,7 @@ static void test_instruction_errors(void) {
      */
 
     core_reset();
-    RAM[0] = 0x21300000; // POP R3
+    RAM[0] = 0x21300000;  // POP R3
     set_register_value(3, 99);
     set_flags(ZCO);
 
@@ -265,8 +261,7 @@ static void test_instruction_errors(void) {
     // }
 }
 
-int main(void)
-{
+int main(void) {
     /**
      * @author Chris Carl
      * The intention of this is, write VERY SMALL test programs that utilize all of the instructions
@@ -289,11 +284,11 @@ int main(void)
             (cua_t){REG_INIT, [1] = 0x12345678, [2] = 0xFEDCBA98, [3] = 0xFEDCBA98,
                     [4] = 0x12345678, [ISA_REG_SP] = RAMSIZE},
             (cua_t){
-                [0] = 0x20100000, // PUSH R1
-                [1] = 0x20200000, // PUSH R2
-                [2] = 0x21300000, // POP R3
-                [3] = 0x21400000, // POP R4
-                [4] = 0x01000000, // HALT
+                [0] = 0x20100000,  // PUSH R1
+                [1] = 0x20200000,  // PUSH R2
+                [2] = 0x21300000,  // POP R3
+                [3] = 0x21400000,  // POP R4
+                [4] = 0x01000000,  // HALT
             },
             0,
         },
@@ -323,7 +318,7 @@ int main(void)
                 [1] = 0x4430DEAD,  // LUI R3, "0xDEAD 0000"
                 [2] = 0x71123000,  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
             },
-            0, // expected simulator exit code
+            0,  // expected simulator exit code
         },
 
         // NOP - expected runaway, -2
@@ -906,8 +901,7 @@ int main(void)
     size_t TEST_PROGRAM_COUNT = sizeof(tps) / sizeof(tps[0]);
     // pad every name to the longest one so PASS lines up in a column
     int name_width = 0;
-    for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++)
-    {
+    for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++) {
         int n = (int)strlen(tps[i].program_name);
         if (n > name_width)
             name_width = n;
