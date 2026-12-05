@@ -22,7 +22,7 @@
 MAKEFILE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 
 CC ?= gcc
-CFLAGS ?= -g -Wall -Wextra -O2
+CFLAGS ?= -g -Werror -Wall -Wextra -O2
 # NOTE: -Werror causes fail on any warnings, very stringent...
 
 # https://stackoverflow.com/a/4210072

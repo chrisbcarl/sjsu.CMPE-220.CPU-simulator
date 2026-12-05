@@ -64,21 +64,21 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  * Flags: Z = (a == b) whether taken or not. LI does not change flags (ISA flags '-'), so the
  *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are untouched.
  */
-#define BRANCH_TEST(name, opcode, a, b, taken) \
+#define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code) \
     {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
-        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}}
+        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code}
 
 /* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address, so
  * taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change Z.
  *      Z = (a == b), C and O stay set.
  */
-#define BRANCH_FLAGS_TEST(name, opcode, a, b) \
+#define BRANCH_FLAGS_TEST(name, opcode, a, b, expected_exit_code) \
     {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
-        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}}
+        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}, expected_exit_code}
 
 /* CMP test: R1 = a, R2 = b, R3 = 0xBAD (proves CMP overwrites it), then
  *      0: CMP R3, R1, R2     R3 = (a != b) ? 1 : 0
@@ -86,11 +86,11 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  * Starts with C and O high: CMP must only change Z (Z = a == b).
  * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers that.
  */
-#define CMP_TEST(name, a, b) \
+#define CMP_TEST(name, a, b, expected_exit_code) \
     {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD}, \
         (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
-        (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}}
+        (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}, expected_exit_code}
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -280,82 +280,82 @@ int main(void) {
             (cua_t){INSTR_INIT, [0] = 0x71312000,}, 0},
 
         // BEQ R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BEQ(1, 2)", OP_BEQ, 0x1, 0x2, false),
-        BRANCH_TEST("BEQ(2, 2)", OP_BEQ, 0x2, 0x2, true),
-        BRANCH_TEST("BEQ(2, 1)", OP_BEQ, 0x2, 0x1, false),
-        BRANCH_TEST("BEQ(-1, 1)", OP_BEQ, 0xFFFFFFFF, 0x1, false),
-        BRANCH_TEST("BEQ(1, -1)", OP_BEQ, 0x1, 0xFFFFFFFF, false),
-        BRANCH_TEST("BEQ(-2147483648, 2147483647)", OP_BEQ, 0x80000000, 0x7FFFFFFF, false),
+        BRANCH_TEST("BEQ(1, 2)", OP_BEQ, 0x1, 0x2, false, 0),
+        BRANCH_TEST("BEQ(2, 2)", OP_BEQ, 0x2, 0x2, true, 0),
+        BRANCH_TEST("BEQ(2, 1)", OP_BEQ, 0x2, 0x1, false, 0),
+        BRANCH_TEST("BEQ(-1, 1)", OP_BEQ, 0xFFFFFFFF, 0x1, false, 0),
+        BRANCH_TEST("BEQ(1, -1)", OP_BEQ, 0x1, 0xFFFFFFFF, false, 0),
+        BRANCH_TEST("BEQ(-2147483648, 2147483647)", OP_BEQ, 0x80000000, 0x7FFFFFFF, false, 0),
         // BNQ R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BNQ(1, 2)", OP_BNQ, 0x1, 0x2, true),
-        BRANCH_TEST("BNQ(2, 2)", OP_BNQ, 0x2, 0x2, false),
-        BRANCH_TEST("BNQ(2, 1)", OP_BNQ, 0x2, 0x1, true),
-        BRANCH_TEST("BNQ(-1, 1)", OP_BNQ, 0xFFFFFFFF, 0x1, true),
-        BRANCH_TEST("BNQ(1, -1)", OP_BNQ, 0x1, 0xFFFFFFFF, true),
-        BRANCH_TEST("BNQ(-2147483648, 2147483647)", OP_BNQ, 0x80000000, 0x7FFFFFFF, true),
+        BRANCH_TEST("BNQ(1, 2)", OP_BNQ, 0x1, 0x2, true, 0),
+        BRANCH_TEST("BNQ(2, 2)", OP_BNQ, 0x2, 0x2, false, 0),
+        BRANCH_TEST("BNQ(2, 1)", OP_BNQ, 0x2, 0x1, true, 0),
+        BRANCH_TEST("BNQ(-1, 1)", OP_BNQ, 0xFFFFFFFF, 0x1, true, 0),
+        BRANCH_TEST("BNQ(1, -1)", OP_BNQ, 0x1, 0xFFFFFFFF, true, 0),
+        BRANCH_TEST("BNQ(-2147483648, 2147483647)", OP_BNQ, 0x80000000, 0x7FFFFFFF, true, 0),
         // BLT R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BLT(1, 2)", OP_BLT, 0x1, 0x2, true),
-        BRANCH_TEST("BLT(2, 2)", OP_BLT, 0x2, 0x2, false),
-        BRANCH_TEST("BLT(2, 1)", OP_BLT, 0x2, 0x1, false),
-        BRANCH_TEST("BLT(-1, 1)", OP_BLT, 0xFFFFFFFF, 0x1, true),
-        BRANCH_TEST("BLT(1, -1)", OP_BLT, 0x1, 0xFFFFFFFF, false),
-        BRANCH_TEST("BLT(-2147483648, 2147483647)", OP_BLT, 0x80000000, 0x7FFFFFFF, true),
+        BRANCH_TEST("BLT(1, 2)", OP_BLT, 0x1, 0x2, true, 0),
+        BRANCH_TEST("BLT(2, 2)", OP_BLT, 0x2, 0x2, false, 0),
+        BRANCH_TEST("BLT(2, 1)", OP_BLT, 0x2, 0x1, false, 0),
+        BRANCH_TEST("BLT(-1, 1)", OP_BLT, 0xFFFFFFFF, 0x1, true, 0),
+        BRANCH_TEST("BLT(1, -1)", OP_BLT, 0x1, 0xFFFFFFFF, false, 0),
+        BRANCH_TEST("BLT(-2147483648, 2147483647)", OP_BLT, 0x80000000, 0x7FFFFFFF, true, 0),
         // BGT R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BGT(1, 2)", OP_BGT, 0x1, 0x2, false),
-        BRANCH_TEST("BGT(2, 2)", OP_BGT, 0x2, 0x2, false),
-        BRANCH_TEST("BGT(2, 1)", OP_BGT, 0x2, 0x1, true),
-        BRANCH_TEST("BGT(-1, 1)", OP_BGT, 0xFFFFFFFF, 0x1, false),
-        BRANCH_TEST("BGT(1, -1)", OP_BGT, 0x1, 0xFFFFFFFF, true),
-        BRANCH_TEST("BGT(-2147483648, 2147483647)", OP_BGT, 0x80000000, 0x7FFFFFFF, false),
+        BRANCH_TEST("BGT(1, 2)", OP_BGT, 0x1, 0x2, false, 0),
+        BRANCH_TEST("BGT(2, 2)", OP_BGT, 0x2, 0x2, false, 0),
+        BRANCH_TEST("BGT(2, 1)", OP_BGT, 0x2, 0x1, true, 0),
+        BRANCH_TEST("BGT(-1, 1)", OP_BGT, 0xFFFFFFFF, 0x1, false, 0),
+        BRANCH_TEST("BGT(1, -1)", OP_BGT, 0x1, 0xFFFFFFFF, true, 0),
+        BRANCH_TEST("BGT(-2147483648, 2147483647)", OP_BGT, 0x80000000, 0x7FFFFFFF, false, 0),
         // BLE R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BLE(1, 2)", OP_BLE, 0x1, 0x2, true),
-        BRANCH_TEST("BLE(2, 2)", OP_BLE, 0x2, 0x2, true),
-        BRANCH_TEST("BLE(2, 1)", OP_BLE, 0x2, 0x1, false),
-        BRANCH_TEST("BLE(-1, 1)", OP_BLE, 0xFFFFFFFF, 0x1, true),
-        BRANCH_TEST("BLE(1, -1)", OP_BLE, 0x1, 0xFFFFFFFF, false),
-        BRANCH_TEST("BLE(-2147483648, 2147483647)", OP_BLE, 0x80000000, 0x7FFFFFFF, true),
+        BRANCH_TEST("BLE(1, 2)", OP_BLE, 0x1, 0x2, true, 0),
+        BRANCH_TEST("BLE(2, 2)", OP_BLE, 0x2, 0x2, true, 0),
+        BRANCH_TEST("BLE(2, 1)", OP_BLE, 0x2, 0x1, false, 0),
+        BRANCH_TEST("BLE(-1, 1)", OP_BLE, 0xFFFFFFFF, 0x1, true, 0),
+        BRANCH_TEST("BLE(1, -1)", OP_BLE, 0x1, 0xFFFFFFFF, false, 0),
+        BRANCH_TEST("BLE(-2147483648, 2147483647)", OP_BLE, 0x80000000, 0x7FFFFFFF, true, 0),
         // BGE R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD
-        BRANCH_TEST("BGE(1, 2)", OP_BGE, 0x1, 0x2, false),
-        BRANCH_TEST("BGE(2, 2)", OP_BGE, 0x2, 0x2, true),
-        BRANCH_TEST("BGE(2, 1)", OP_BGE, 0x2, 0x1, true),
-        BRANCH_TEST("BGE(-1, 1)", OP_BGE, 0xFFFFFFFF, 0x1, false),
-        BRANCH_TEST("BGE(1, -1)", OP_BGE, 0x1, 0xFFFFFFFF, true),
-        BRANCH_TEST("BGE(-2147483648, 2147483647)", OP_BGE, 0x80000000, 0x7FFFFFFF, false),
+        BRANCH_TEST("BGE(1, 2)", OP_BGE, 0x1, 0x2, false, 0),
+        BRANCH_TEST("BGE(2, 2)", OP_BGE, 0x2, 0x2, true, 0),
+        BRANCH_TEST("BGE(2, 1)", OP_BGE, 0x2, 0x1, true, 0),
+        BRANCH_TEST("BGE(-1, 1)", OP_BGE, 0xFFFFFFFF, 0x1, false, 0),
+        BRANCH_TEST("BGE(1, -1)", OP_BGE, 0x1, 0xFFFFFFFF, true, 0),
+        BRANCH_TEST("BGE(-2147483648, 2147483647)", OP_BGE, 0x80000000, 0x7FFFFFFF, false, 0),
 
         // branch flags: Z = (R1 == R2), C and O untouched
-        BRANCH_FLAGS_TEST("BEQ-flags(2, 2)", OP_BEQ, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BEQ-flags(1, 2)", OP_BEQ, 0x1, 0x2),
-        BRANCH_FLAGS_TEST("BNQ-flags(2, 2)", OP_BNQ, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BNQ-flags(1, 2)", OP_BNQ, 0x1, 0x2),
-        BRANCH_FLAGS_TEST("BLT-flags(2, 2)", OP_BLT, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BLT-flags(1, 2)", OP_BLT, 0x1, 0x2),
-        BRANCH_FLAGS_TEST("BGT-flags(2, 2)", OP_BGT, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BGT-flags(1, 2)", OP_BGT, 0x1, 0x2),
-        BRANCH_FLAGS_TEST("BLE-flags(2, 2)", OP_BLE, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BLE-flags(1, 2)", OP_BLE, 0x1, 0x2),
-        BRANCH_FLAGS_TEST("BGE-flags(2, 2)", OP_BGE, 0x2, 0x2),
-        BRANCH_FLAGS_TEST("BGE-flags(1, 2)", OP_BGE, 0x1, 0x2),
+        BRANCH_FLAGS_TEST("BEQ-flags(2, 2)", OP_BEQ, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BEQ-flags(1, 2)", OP_BEQ, 0x1, 0x2, 0),
+        BRANCH_FLAGS_TEST("BNQ-flags(2, 2)", OP_BNQ, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BNQ-flags(1, 2)", OP_BNQ, 0x1, 0x2, 0),
+        BRANCH_FLAGS_TEST("BLT-flags(2, 2)", OP_BLT, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BLT-flags(1, 2)", OP_BLT, 0x1, 0x2, 0),
+        BRANCH_FLAGS_TEST("BGT-flags(2, 2)", OP_BGT, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BGT-flags(1, 2)", OP_BGT, 0x1, 0x2, 0),
+        BRANCH_FLAGS_TEST("BLE-flags(2, 2)", OP_BLE, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BLE-flags(1, 2)", OP_BLE, 0x1, 0x2, 0),
+        BRANCH_FLAGS_TEST("BGE-flags(2, 2)", OP_BGE, 0x2, 0x2, 0),
+        BRANCH_FLAGS_TEST("BGE-flags(1, 2)", OP_BGE, 0x1, 0x2, 0),
 
         // CMP R3, R1, R2: R3 = (R1 != R2) ? 1 : 0, Z = (R1 == R2), C and O untouched
-        CMP_TEST("CMP(1, 2)", 0x1, 0x2),
-        CMP_TEST("CMP(2, 2)", 0x2, 0x2),
-        CMP_TEST("CMP(2, 1)", 0x2, 0x1),
-        CMP_TEST("CMP(-1, -1)", 0xFFFFFFFF, 0xFFFFFFFF),
-        CMP_TEST("CMP(-2147483648, 2147483647)", 0x80000000, 0x7FFFFFFF),
+        CMP_TEST("CMP(1, 2)", 0x1, 0x2, 0),
+        CMP_TEST("CMP(2, 2)", 0x2, 0x2, 0),
+        CMP_TEST("CMP(2, 1)", 0x2, 0x1, 0),
+        CMP_TEST("CMP(-1, -1)", 0xFFFFFFFF, 0xFFFFFFFF, 0),
+        CMP_TEST("CMP(-2147483648, 2147483647)", 0x80000000, 0x7FFFFFFF, 0),
         // LI/LUI never change flags (ISA flags '-'): flags must come out exactly as they went in,
         // and LI R1, 0 must NOT set Z
         {"LI keeps ZCO", false, false, 2, ZCO, ZCO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
-            (cua_t){INSTR_INIT, [0] = 0x4320BEEF, [1] = 0x01000000}},  // LI R2, 0xBEEF; HALT
+            (cua_t){INSTR_INIT, [0] = 0x4320BEEF, [1] = 0x01000000}, 0},  // LI R2, 0xBEEF; HALT
         {"LUI keeps ZCO", false, false, 2, ZCO, ZCO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
-            (cua_t){INSTR_INIT, [0] = 0x4430DEAD, [1] = 0x01000000}},  // LUI R3, 0xDEAD; HALT
+            (cua_t){INSTR_INIT, [0] = 0x4430DEAD, [1] = 0x01000000}, 0},  // LUI R3, 0xDEAD; HALT
         {"LI 0 does not set Z", false, false, 2, nZnCnO, nZnCnO,
             (cua_t){REG_INIT, [1] = 0xBAD}, (cua_t){REG_INIT},
-            (cua_t){INSTR_INIT, [0] = 0x43100000, [1] = 0x01000000}},  // LI R1, 0; HALT
+            (cua_t){INSTR_INIT, [0] = 0x43100000, [1] = 0x01000000}, 0},  // LI R1, 0; HALT
         {"LI keeps C only", false, false, 2, nZCnO, nZCnO,
             (cua_t){REG_INIT}, (cua_t){REG_INIT, [4] = 0x1},
-            (cua_t){INSTR_INIT, [0] = 0x43400001, [1] = 0x01000000}},  // LI R4, 1; HALT
+            (cua_t){INSTR_INIT, [0] = 0x43400001, [1] = 0x01000000}, 0},  // LI R4, 1; HALT
 
         // CMP equal really writes 0: load_run_test can't check a 0, so add the result to 0x600D
         {   "CMP(2, 2) writes 0", false, false, 3, nZnCnO, nZnCnO,
@@ -365,7 +365,7 @@ int main(void) {
                 [0] = 0x70312000,  // CMP R3, R1, R2  -> R3 = 0
                 [1] = 0x71435000,  // ADD R4, R3, R5  -> R4 = 0 + 0x600D
                 [2] = 0x01000000,  // HALT
-            }},
+            }, 0},
 
         // BLT loop: count R1 from 0 up to 5 (backward branch), R4 = 1 is the step
         //  12 clocks: 2 x LI, then 5 x (ADD, BLT). Last BLT compares 5 with 5 -> not taken, Z set
@@ -377,7 +377,7 @@ int main(void) {
                 [2] = 0x71114000,  // ADD R1, R1, R4
                 [3] = 0xF2120002,  // BLT R1, R2, 2
                 [4] = 0x01000000,  // HALT
-            }},
+            }, 0},
 
         // SUB updates Z/C/O and uses C for borrow.
         // 0x80 is an unused test bit that should survive; ZCO | 0x80 is 0b10000111.
