@@ -12,13 +12,14 @@
  * 2026-12-04 - Jehu Zepeda-Silva - isa.c - CMP in ISA_TABLE
  * 2026-12-04 - Jehu Zepeda-Silva - isa.c - print_isa_table columns line up
  */
+#include "isa.h"
+
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "common.h"  // COMMON_BUFFER_0
-#include "isa.h"
 
 /**
  * Array of opcode_info meta description
@@ -72,7 +73,7 @@ bool isa_is_valid(uint8_t opcode) {
         case OP_POP:
         // jumps
         case OP_JUMP:
-        case OP_JR :
+        case OP_JR:
         case OP_CALL:
         // memory
         case OP_LOAD:
@@ -204,7 +205,7 @@ uint32_t isa_encode(isa_instruction* inst) {
 
     uint32_t binary = 0;
     if (info.fmt == FMT_R) {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT; // 0-11 unused
+        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT;  // 0-11 unused
     } else if (info.fmt == FMT_I) {
         binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
     } else if (info.fmt == FMT_J) {
@@ -236,7 +237,7 @@ const char* isa_mnemonic(uint8_t opcode) {
         case (OP_PUSH): return "PUSH";
         case (OP_POP): return "POP";
         case (OP_JUMP): return "JUMP";
-        case (OP_JR ): return "JR ";
+        case (OP_JR): return "JR ";
         case (OP_CALL): return "CALL";
         case (OP_LOAD): return "LOAD";
         case (OP_STORE): return "STORE";
@@ -303,8 +304,7 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
     }
 }
 
-void isa_disassemble(uint32_t word, char* buf, size_t buflen)
-{
+void isa_disassemble(uint32_t word, char* buf, size_t buflen) {
     if (buf == NULL || buflen == 0) {
         return;
     }
@@ -355,8 +355,16 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
     isa_opcode_info info = ISA_TABLE[isa_i->op];
     const char* mnemonic = isa_mnemonic(isa_i->op);
     const char* operands = isa_operands(isa_i->op, info.fmt);
-    size_t i = 0; while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_0[i] != '\0') {COMMON_BUFFER_0[i] = '\0'; i += 1;}
-    i = 0; while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_1[i] != '\0') {COMMON_BUFFER_1[i] = '\0'; i += 1;}
+    size_t i = 0;
+    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_0[i] != '\0') {
+        COMMON_BUFFER_0[i] = '\0';
+        i += 1;
+    }
+    i = 0;
+    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_1[i] != '\0') {
+        COMMON_BUFFER_1[i] = '\0';
+        i += 1;
+    }
 
     if (info.fmt == FMT_NONE) {
         sprintf(COMMON_BUFFER_1, "%s", mnemonic);
@@ -428,5 +436,4 @@ void print_isa_table() {
             "|%-6s|%-22s|%-4c|%-3d|%-3d|%-3d|%-3d|0x%02X  |%c %c %c|\n",
             mnemonic, syntax, type, jmp, ops, alu, ins, opcode, Z, C, O);
     }
-
 }
