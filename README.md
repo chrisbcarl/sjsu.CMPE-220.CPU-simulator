@@ -1,91 +1,75 @@
 # sjsu.CMPE-220.CPU-simulator
 
-CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.
+CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code assembled from MIPS-like assembly programs.
 
-[Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
+# Documents
+- [Project Report](./docs/REPORT.md)
+- [Instruction Set Architecture](./docs/isa.md)
+- [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
+- [Project Development Guide](./docs/development.md)
 
-## CPU Architecture Features
+# Quickstart
+## Quickstart - Linux
+```bash
+# dependencies
+sudo apt update -y && sudo apt install build-essential -y
+
+# build
+git clone https://github.com/chrisbcarl/sjsu.CMPE-220.CPU-simulator.git
+cd ./sjsu.CMPE-220.CPU-simulator
+make -f ./Makefile
+
+# run simulator
+./bin/main -i tests/factorial8/factorialof8.bin
+```
+## Quickstart - Windows
+```powershell
+# dependencies
+# run as administrator
+Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope LocalMachine
+Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+choco install mingw -y
+
+# build
+# restart the terminal as user
+git clone https://github.com/chrisbcarl/sjsu.CMPE-220.CPU-simulator.git
+cd ./sjsu.CMPE-220.CPU-simulator
+& ./Makefile.ps1
+
+# run simulator
+& ./bin/main -i tests/factorial8/factorialof8.bin
+```
+
+
+# Project Features
+
+## CPU Architecture
 
 - 32-bit RISC Architecture
     - 32-bit word size
     - R-type, I-type, J-type instructions
-    - data-path is unified and shared among all instructions
+    - Single Cycle, data-path is unified and shared among all instructions
     - 16 General Purpose Registers (GPR)
-    - Link Register (GP R14)
-        - implies an instruction stack
-    - Stack Register (GP R15)
-        - implies a data stack
-- Single Cycle
+        - Link Register (GP R14), with instruction stack
+        - Stack Register (GP R15), with data stack
 - L1 RAM
 
-## Simulator Features
+![CPU Architecture Diagram](./docs/imgs/cpu-diagram.png)
+
+## Simulator
 
 - input: .bin files with 32-bit words
-- output: text log with the memory, register, and telemetry information
+- output: core dump with the memory, register, and telemetry information
 
-## Program Expectations
 
-Well written programs will adhere to the following conventions:
+# TODO
+- `[ ]` segmented programs
+- `[ ]` assembler and disassembler
+- `[ ]` logic based emulation
+- `[ ]` l2 cache (RAM)
+- `[ ]` forwarding
+- `[ ]` functional units, superscaling
 
-1. `HALT` - terminate a program with this instruction, opcode `0x01`
-    - invoke `core_run` with a specified number of cycles if included in a C program.
-2. `RAMSIZE` - programs should be under this size
-    - `JUMP` outside of this range is guarded against.
-    - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
-
-## Project Features
-
-- documentation
-- collaborative group effort: no slackers
-- unionized (kidding)
-
-# Development Setup
-
-```bash
-git clone https://github.com/chrisbcarl/sjsu.CMPE-220.CPU-simulator
-cd sjsu.CMPE-220.CPU-simulator
-code ./  # launch vscode
-
-# setup custom git user with SJSU email address
-git config user.name "First Last"
-git config user.email "first.last@sjsu.com"
-
-# setup python virtualenv, requires 3.10+
-poetry config virtualenvs.in-project true --local
-poetry install
-```
-
-# Run
-
-- Windows
-
-```powershell
-# dependencies - gnu C for win32
-# RUN AS ADMINISTRATOR
-Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope LocalMachine  # WARNING: run any .ps1 script, dangerous but as a developer you are an adult
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-# restart the terminal
-choco install mingw -y
-
-# restart the terminal (non-admin)
-# build n run
-.\build.ps1
-
-wsl make  # alternative
-```
-
-- Linux
-
-```bash
-# dependencies - gnu C + make
-# RUN AS ADMINISTRATOR
-sudo apt update -y
-sudo apt upgrade -y && sudo shutdown -r now
-sudo apt install build-essential -y
-
-# build n run
-make -f ./Makefile
-```
 
 # Authors
 

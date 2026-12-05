@@ -18,6 +18,17 @@
 
 32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
+## Binary Program Expectations
+
+Well written programs will adhere to the following conventions:
+
+1. `HALT` - terminate a program with this instruction, opcode `0x01`
+    - invoke `core_run` with a specified number of cycles if included in a C program.
+2. `RAMSIZE` - programs should be under this size
+    - `JUMP` outside of this range is guarded against.
+    - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
+
+
 # New Instruction?
 Implement in these areas:
 - [`src/cpu/isa.c`](../src/cpu/isa.c)
