@@ -12,6 +12,7 @@
 |2026-12-04|Jehu Zepeda-Silva |CMP implemented (compare_execute, also used by branch_execute) |
 |2026-12-02|Jehu Zepeda-Silva |BEQ/BNQ/BLT/BGT/BLE/BGE implemented                            |
 |2026-12-01|Sriharsha Edukulla|SUB, MUL, DIV and ADDI for #40                                 |
+|2026-12-04|Sriharsha Edukulla|LOAD, STORE and MOV for #46                                  |
 |2026-12-01|Chris Carl        |NEG/NOT marked as implemented                                  |
 |2026-12-01|Chris Carl        |Explained the variants of the instruction types                |
 
@@ -78,9 +79,9 @@ bit:   7     6  5     4     3  2  1  0
 |X          |`JUMP` |`JUMP label`        |J   |1  |1  |0  |0  |`0xA0`|PC ← address                  |—    |
 |X          |`JR`   |`JR rd`             |R   |1  |1  |0  |1  |`0xA1`|PC ← rd                       |—    |
 |X          |`CALL` |`CALL label`        |J   |1  |1  |0  |2  |`0xA2`|LR ← PC; PC ← address         |—    |
-|           |`LOAD` |`LOAD rd, imm(rs1)` |I   |0  |2  |0  |0  |`0x40`|rd ← mem[rs1 + imm]           |—    |
-|           |`STORE`|`STORE imm(rd), rs1`|I   |0  |2  |0  |1  |`0x41`|mem[rd + imm] ← rs1           |—    |
-|           |`MOV`  |`MOV rd, rs1`       |R   |0  |2  |0  |2  |`0x42`|rd ← rs1                      |—    |
+|X          |`LOAD` |`LOAD rd, imm(rs1)` |I   |0  |2  |0  |0  |`0x40`|rd ← mem[rs1 + imm]           |—    |
+|X          |`STORE`|`STORE imm(rd), rs1`|I   |0  |2  |0  |1  |`0x41`|mem[rd + imm] ← rs1           |—    |
+|X          |`MOV`  |`MOV rd, rs1`       |R   |0  |2  |0  |2  |`0x42`|rd ← rs1                      |—    |
 |X          |`LI`   |`LI rd, imm`        |I   |0  |2  |0  |3  |`0x43`|rd ← imm (zero-extended)      |—    |
 |X          |`LUI`  |`LUI rd, imm`       |I   |0  |2  |0  |4  |`0x44`|rd ← imm << 16                |—    |
 |X          |`NOT`  |`NOT rd, rs1`       |R   |0  |2  |1  |0  |`0x50`|rd ← ~rs1                     |Z    |
@@ -114,6 +115,8 @@ bit:   7     6  5     4     3  2  1  0
 |HALT  |HALT                  |N   |0  |0  |0  |1  |0x01  |-    |
 |POP   |POP R%u               |R   |0  |1  |0  |1  |0x21  |-    |
 |LOAD  |LOAD R%u, %u(R%u)     |I   |0  |2  |0  |0  |0x40  |-    |
+|STORE |STORE %u(R%u), R%u    |I   |0  |2  |0  |1  |0x41  |-    |
+|MOV   |MOV R%u, R%u          |R   |0  |2  |0  |2  |0x42  |-    |
 |LI    |LI R%u, %u            |I   |0  |2  |0  |3  |0x43  |-    |
 |LUI   |LUI R%u, %u           |I   |0  |2  |0  |4  |0x44  |-    |
 |NOT   |NOT R%u, R%u          |R   |0  |2  |1  |0  |0x50  |Z    |
@@ -182,6 +185,12 @@ The newer `isa_disassemble_2` also formats `SUB`, `MUL`, `DIV` and `ADDI`;
 - `MUL` keeps the low 32 bits. `DIV` divides unsigned values and discards the remainder.
   Both update Z and preserve the other flags. Division by zero fails in execute (stage 3).
 - `ADDI` sign-extends its 16-bit immediate and updates Z, C and O like ADD.
+
+## Memory behavior (#46)
+
+- `LOAD`, `STORE` and `MOV` preserve flags. The existing operand formatting also handles them in `isa_disassemble_2`.
+- LOAD/STORE offsets are unsigned 16-bit word offsets. Address overflow fails in decode (stage 2); out-of-range RAM access fails in memory (stage 4), before write-back.
+- STORE to `0xFF00` prints the low byte as a character; `0xFF01` prints a signed 32-bit integer. LOAD cannot read these output addresses.
 
 Run the focused checks:
 

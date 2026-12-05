@@ -1,4 +1,5 @@
 /*
+2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV programs, memory bounds and output checks (#46)
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
 2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed cases, BLT loop
@@ -115,6 +116,97 @@ void load_run_test(const test_program* tp) {
         assert(value == expected, "'%s' R%lu expected 0x%x, encountered 0x%x!\n", tp->program_name, i, expected, value);
     }
     assert(get_flags() == tp->flags_expected, "'%s' FLAGS expected 0x%x, encountered 0x%x!\n", tp->program_name, tp->flags_expected, get_flags());
+}
+
+static void test_memory_access(void) {
+    core_reset();
+    RAM[0] = 0x41120002;  // STORE 2(R1), R2
+    RAM[1] = 0x40310002;  // LOAD R3, 2(R1)
+    RAM[2] = 0x43400009;  // LI R4, 9
+    RAM[3] = 0x71534000;  // ADD R5, R3, R4
+    set_register_value(1, RAMSIZE - 3);
+    set_register_value(2, 0x12345678);
+    set_register_value(3, 99);
+    set_flags(ZCO);
+
+    assert(core_cycle() == 0, "STORE to the last RAM word failed!\n");
+    assert(RAM[RAMSIZE - 1] == 0x12345678, "STORE wrote the wrong value!\n");
+    assert(get_register_value(1) == RAMSIZE - 3 && get_register_value(2) == 0x12345678,
+           "STORE changed its registers!\n");
+    assert(get_flags() == ZCO, "STORE changed flags!\n");
+
+    // The next fetch must not repeat the previous STORE.
+    RAM[RAMSIZE - 1] = 0;
+    assert(core_cycle() == 0, "LOAD from the last RAM word failed!\n");
+    assert(get_register_value(3) == 0, "LOAD failed to replace a register with zero!\n");
+    assert(get_flags() == ZCO, "LOAD changed flags!\n");
+    assert(core_cycle() == 0 && core_cycle() == 0, "Instructions after LOAD failed!\n");
+    assert(get_register_value(4) == 9 && get_register_value(5) == 9,
+           "Stale memory controls affected LI/ADD!\n");
+    assert(RAM[RAMSIZE - 1] == 0, "LI/ADD changed data memory!\n");
+
+    // Address zero is valid data memory too.
+    core_reset();
+    RAM[0] = 0x40310000;  // LOAD R3, 0(R1), with R1 = 0
+    assert(core_cycle() == 0 && get_register_value(3) == 0x40310000, "LOAD at address zero failed!\n");
+    core_reset();
+    RAM[0] = 0x41120000;  // STORE 0(R1), R2
+    assert(core_cycle() == 0 && RAM[0] == 0, "STORE of zero at address zero failed!\n");
+
+    // LOAD may replace its own base; STORE may use one register for both inputs.
+    core_reset();
+    RAM[0] = 0x40110000;  // LOAD R1, 0(R1)
+    RAM[100] = 42;
+    set_register_value(1, 100);
+    assert(core_cycle() == 0 && get_register_value(1) == 42, "LOAD overwrote its base too early!\n");
+    core_reset();
+    RAM[0] = 0x41110000;  // STORE 0(R1), R1
+    set_register_value(1, 100);
+    assert(core_cycle() == 0 && RAM[100] == 100 && get_register_value(1) == 100,
+           "STORE with a shared base/source failed!\n");
+    printf("  Memory: first/last word, zero loads and shared registers PASS\n");
+}
+
+static void test_memory_errors(void) {
+    const struct { const char* name; uint32_t word, base; int stage; } cases[] = {
+        {"LOAD past RAM", 0x40310000, RAMSIZE, 4},
+        {"STORE past RAM", 0x41120000, RAMSIZE, 4},
+        {"LOAD at UINT32_MAX", 0x40310000, UINT32_MAX, 4},
+        {"STORE at UINT32_MAX", 0x41120000, UINT32_MAX, 4},
+        {"LOAD address wraps", 0x40310001, UINT32_MAX, 2},
+        {"STORE address wraps", 0x41120001, UINT32_MAX, 2},
+        {"LOAD offset 65535", 0x4031FFFF, 0, 4},
+        {"STORE offset 65535", 0x4112FFFF, 0, 4},
+        {"LOAD from character output", 0x40310000, MMIO_PUTCHAR, 4},
+        {"LOAD from integer output", 0x40310000, MMIO_PUTINT, 4},
+        {"STORE to unmapped output", 0x41120000, MMIO_PUTINT + 1, 4},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        core_reset();
+        RAM[0] = cases[i].word;
+        RAM[RAMSIZE - 1] = 77;
+        set_register_value(1, cases[i].base);
+        set_register_value(2, 42);
+        set_register_value(3, 99);
+        set_flags(ZCO);
+        assert(core_cycle() == cases[i].stage, "%s did not fail at stage %d!\n", cases[i].name, cases[i].stage);
+        assert(get_register_value(1) == cases[i].base && get_register_value(2) == 42 &&
+               get_register_value(3) == 99 && get_flags() == ZCO, "%s changed registers or flags!\n", cases[i].name);
+        assert(RAM[0] == cases[i].word && RAM[RAMSIZE - 1] == 77, "%s changed RAM!\n", cases[i].name);
+    }
+    printf("  Memory: out-of-range and overflowing addresses PASS\n");
+}
+
+static void test_output_store(uint32_t address, uint32_t value) {
+    core_reset();
+    RAM[0] = 0x41120000;  // STORE 0(R1), R2, followed by NOP
+    set_register_value(1, address);
+    set_register_value(2, value);
+    set_flags(ZCO);
+    assert(core_cycle() == 0 && core_cycle() == 0, "Output STORE/NOP failed!\n");
+    assert(get_register_value(1) == address && get_register_value(2) == value,
+           "Output STORE changed its registers!\n");
+    assert(get_flags() == ZCO && RAM[0] == 0x41120000, "Output STORE changed flags or RAM!\n");
 }
 
 static void test_instruction_errors(void) {
@@ -457,6 +549,42 @@ int main(void) {
             (cua_t){REG_INIT, [1]=0x80000000}, (cua_t){REG_INIT, [1]=0x80000000, [3]=0x7FFFFFFF},
             (cua_t){INSTR_INIT, [0]=0x7531FFFF, }, 0},
 
+        // Memory instructions keep flags, even when the copied value is zero.
+        {"MOV R15=42 to itself -> flags kept", false, false, 1, ZCO, ZCO,
+            (cua_t){REG_INIT, [15]=42}, (cua_t){REG_INIT, [15]=42},
+            (cua_t){INSTR_INIT, [0]=0x42FF0000}, 0},
+        {"MOV R15=0 to R0=99 -> R0=0, C kept", false, false, 1, FLAG_C, FLAG_C,
+            (cua_t){REG_INIT, [0]=99}, (cua_t){REG_INIT, [0]=0},
+            (cua_t){INSTR_INIT, [0]=0x420F0000}, 0},
+        {"MOV 0xFFFFFFFF to R1 -> flags kept", false, false, 1, ZCO, ZCO,
+            (cua_t){REG_INIT, [15]=0xFFFFFFFF}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [15]=0xFFFFFFFF},
+            (cua_t){INSTR_INIT, [0]=0x421F0000}, 0},
+        {"STORE/MOV/LOAD 5 at R2+3 -> R3=R4=5", false, false, 5, ZCO, ZCO,
+            (cua_t){REG_INIT}, (cua_t){REG_INIT, [1]=5, [2]=100, [3]=5, [4]=5},
+            (cua_t){INSTR_INIT,
+                [0]=0x43100005,  // LI R1, 5
+                [1]=0x43200064,  // LI R2, 100
+                [2]=0x41210003,  // STORE 3(R2), R1
+                [3]=0x42310000,  // MOV R3, R1
+                [4]=0x40420003}, 0},  // LOAD R4, 3(R2)
+        {"STORE/LOAD zero -> R3=0, no flags", false, false, 2, 0, 0,
+            (cua_t){REG_INIT, [2]=100, [3]=99}, (cua_t){REG_INIT, [2]=100, [3]=0},
+            (cua_t){INSTR_INIT, [0]=0x41210000, [1]=0x40320000}, 0},
+        {"STORE/LOAD 6 then MUL -> R4=36, CO kept", false, false, 3, ZCO, FLAG_C | FLAG_O,
+            (cua_t){REG_INIT, [1]=6, [2]=100}, (cua_t){REG_INIT, [1]=6, [2]=100, [3]=6, [4]=36},
+            (cua_t){INSTR_INIT, [0]=0x41210000, [1]=0x40320000, [2]=0x73413000}, 0},
+        {"STORE/LOAD then BEQ skips R4=0xBAD", false, false, 5, FLAG_C | FLAG_O, ZCO,
+            (cua_t){REG_INIT, [1]=7, [2]=100, [4]=7}, (cua_t){REG_INIT, [1]=7, [2]=100, [3]=7, [4]=7},
+            (cua_t){INSTR_INIT,
+                [0]=0x41210000, [1]=0x40320000,  // STORE 0(R2), R1; LOAD R3, 0(R2)
+                [2]=0xF0130004,                // BEQ R1, R3, 4
+                [3]=0x43400BAD, [4]=0x01000000}, 0},
+        {"STORE then JUMP skips R3=0xBAD", false, false, 4, ZCO, ZCO,
+            (cua_t){REG_INIT, [1]=42, [2]=100, [3]=7}, (cua_t){REG_INIT, [1]=42, [2]=100, [3]=7},
+            (cua_t){INSTR_INIT,
+                [0]=0x41210000, [1]=0xA0000003,  // STORE 0(R2), R1; JUMP 3
+                [2]=0x43300BAD, [3]=0x01000000}, 0},
+
         // JUMP - Address into PC
         {   "JUMP", false, false, 4, nZnCnO, nZnCnO,
             (cua_t){REG_INIT},
@@ -518,6 +646,17 @@ int main(void) {
         fprintf(stdout, "PASS\n");
     }
     test_instruction_errors();
+    test_memory_access();
+    test_memory_errors();
+    printf("  Memory-mapped output (expected A -1 -2147483648 2147483647): ");
+    test_output_store(MMIO_PUTCHAR, 0x141);  // only the low byte: A
+    printf(" ");
+    test_output_store(MMIO_PUTINT, UINT32_MAX);
+    printf(" ");
+    test_output_store(MMIO_PUTINT, 0x80000000);
+    printf(" ");
+    test_output_store(MMIO_PUTINT, 0x7FFFFFFF);
+    printf("\n");
     // teardown
     core_teardown();
 
