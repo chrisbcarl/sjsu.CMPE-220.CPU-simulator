@@ -44,14 +44,28 @@ jobs:
             echo "SKIP! ci/cd: clang-format and commit"
           fi
 
+      # auto-format Markdown files
+      - name: Markdown-format and commit
+        run: |
+          npx --yes prettier --write "**/*.md"
+          git config --local user.name "${GITHUB_ACTOR}"
+          git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
+          git add -- '*.md'
+          if ! git diff --staged --quiet; then
+            git commit -m "ci/cd: Markdown-format and commit"
+            git push
+          else
+            echo "SKIP! ci/cd: Markdown-format and commit"
+          fi
+
       # Makefile already runs all tests and main and if any exit poorly, dies
       - name: Make all, run all tests and main
         run: |
           make -f ./Makefile
 
       # the goal is to simply run the doxygen file generation. continuous delivery will publish them to github pages
-      - name: Generate doxygen files, ensure no documentation build problems
-        uses: mattnotmitt/doxygen-action@v1
+      - name: Generate doxygen files, ensure no documentation build problems (uses latest branch)
+        uses: mattnotmitt/doxygen-action@master
         with:
           doxyfile-path: ./Doxyfile
           working-directory: .
