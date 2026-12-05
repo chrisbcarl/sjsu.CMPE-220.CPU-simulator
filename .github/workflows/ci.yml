@@ -25,6 +25,14 @@ jobs:
           pwd
           echo do not run this  # env  # basically it exposes all of the github secrets passed in as environment variables, lmao
 
+      # auto-format C files - https://github.com/RafikFarhad/clang-format-github-action
+      - name: clang-format
+      - uses:
+        - actions/checkout@v5
+        - RafikFarhad/clang-format-github-action@v6
+        with:
+          sources: "src/**/*.h,src/**/*.c,test/**/*.c"
+
       # Makefile already runs all tests and main and if any exit poorly, dies
       - name: Make all, run all tests and main
         run: |
