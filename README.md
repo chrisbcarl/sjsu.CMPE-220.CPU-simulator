@@ -114,7 +114,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 
 ## Simple Programs
 
-  - simple
+- simple
 
 - c program
 - isa
@@ -122,7 +122,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 
 ## Factorial 8
 
-  - factorial8
+- factorial8
 
 - simple program
 - factorial8, expected value in a memory location
@@ -179,7 +179,7 @@ INFO: teardown
 
 ## Fibonacci
 
-  - recursive
+- recursive
 
 # Project
 
@@ -189,15 +189,15 @@ INFO: teardown
 
 ## AI Disclosure
 
-  - statement of work, contribution of work
+- statement of work, contribution of work
 
 ## Existing Features
 
-  - existing features
+- existing features
 
 ## Missing Features
 
-  - missing features
+- missing features
 
 # Project Features
 
