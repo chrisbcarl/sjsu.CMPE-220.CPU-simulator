@@ -37,13 +37,11 @@ uint32_t ADDRESSES_IN_DUMP = 5;
 /** Return 1 for an instruction, 0 for a blank or comment line, and -1 for invalid input.
  * @author Harsha Krishnaswamy
  */
-static int parse_bin_line(const char *line, uint32_t *word)
-{
+static int parse_bin_line(const char* line, uint32_t* word) {
     uint32_t value = 0;
     unsigned int bits = 0;
 
-    for (size_t i = 0; line[i] != '\0' && line[i] != ';'; i++)
-    {
+    for (size_t i = 0; line[i] != '\0' && line[i] != ';'; i++) {
         char ch = line[i];
 
         if (isspace((unsigned char)ch))
@@ -55,12 +53,10 @@ static int parse_bin_line(const char *line, uint32_t *word)
         bits++;
     }
 
-    if (bits == 0)
-    {
+    if (bits == 0) {
         return 0;
     }
-    if (bits != 32)
-    {
+    if (bits != 32) {
         return -1;
     }
 
@@ -74,11 +70,9 @@ static int parse_bin_line(const char *line, uint32_t *word)
  * @author Harsha Krishnaswamy
  */
 
-static int load_bin_file(const char *path)
-{
-    FILE *file = fopen(path, "r");
-    if (file == NULL)
-    {
+static int load_bin_file(const char* path) {
+    FILE* file = fopen(path, "r");
+    if (file == NULL) {
         perror(path);
         return EXIT_FAILURE;
     }
@@ -88,12 +82,10 @@ static int load_bin_file(const char *path)
     size_t word_count = 0;
     int status = EXIT_SUCCESS;
 
-    while (fgets(line, sizeof(line), file) != NULL)
-    {
+    while (fgets(line, sizeof(line), file) != NULL) {
         line_number++;
 
-        if (strchr(line, '\n') == NULL && !feof(file))
-        {
+        if (strchr(line, '\n') == NULL && !feof(file)) {
             fprintf(stderr, "%s:%zu: line is too long\n", path, line_number);
             status = EXIT_FAILURE;
             break;
@@ -101,20 +93,17 @@ static int load_bin_file(const char *path)
 
         uint32_t word;
         int result = parse_bin_line(line, &word);
-        if (result == 0)
-        {
+        if (result == 0) {
             continue;
         }
 
-        if (result < 0)
-        {
+        if (result < 0) {
             fprintf(stderr, "%s:%zu: expected a 32-bit instruction\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
 
-        if (word_count == RAMSIZE)
-        {
+        if (word_count == RAMSIZE) {
             fprintf(stderr, "%s:%zu: program exceeds RAM capacity\n", path, line_number);
             status = EXIT_FAILURE;
             break;
@@ -123,13 +112,10 @@ static int load_bin_file(const char *path)
         RAM[word_count++] = word;
     }
 
-    if (ferror(file))
-    {
+    if (ferror(file)) {
         perror(path);
         status = EXIT_FAILURE;
-    }
-    else if (status == EXIT_SUCCESS && word_count == 0)
-    {
+    } else if (status == EXIT_SUCCESS && word_count == 0) {
         fprintf(stderr, "%s: no instructions found\n", path);
         status = EXIT_FAILURE;
     }
@@ -140,8 +126,7 @@ static int load_bin_file(const char *path)
 
 // Run ./bin/main -b path/to/program.bin to load and execute a .bin file.
 // Run ./bin/main with no arguments to execute the built-in demo.
-int main(int argc, char **argv)
-{
+int main(int argc, char** argv) {
     /**
      * @authors Chris Carl, Harsha Krishnaswamy
      *
@@ -154,14 +139,21 @@ int main(int argc, char **argv)
      */
 
     bool help = false;
-    const char *bin_path = NULL;
+    const char* bin_path = NULL;
     for (int i = 0; i < argc; i++) {
         // printf("%s\n", argv[i]);
         // TODO: getopt here, -c clocks -a file.isa -b file.bin, -i interactive, etc.
         //  modify the globals here
-        if (strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--core-dump") == 0) {DUMP_EVERY_CLOCK=true;}
-        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {help = true; break;}
-        if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bin-path") == 0) {bin_path = argv[i + 1];}
+        if (strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--core-dump") == 0) {
+            DUMP_EVERY_CLOCK = true;
+        }
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            help = true;
+            break;
+        }
+        if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bin-path") == 0) {
+            bin_path = argv[i + 1];
+        }
     }
 
     if (help) {
@@ -174,20 +166,16 @@ int main(int argc, char **argv)
     if (core_setup() != 0)
         return EXIT_FAILURE;
 
-    if (bin_path != NULL)
-    {
-        if (load_bin_file(bin_path) != EXIT_SUCCESS)
-        {
+    if (bin_path != NULL) {
+        if (load_bin_file(bin_path) != EXIT_SUCCESS) {
             core_teardown();
             return EXIT_FAILURE;
         }
-    }
-    else
-    {
-        RAM[0] = 0x4320BEEF; // LI R2, "0x0000 BEEF"
-        RAM[1] = 0x4430DEAD; // LUI R3, "0xDEAD 0000"
-        RAM[2] = 0x71123000; // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
-        RAM[3] = 0x01000000; // HALT
+    } else {
+        RAM[0] = 0x4320BEEF;  // LI R2, "0x0000 BEEF"
+        RAM[1] = 0x4430DEAD;  // LUI R3, "0xDEAD 0000"
+        RAM[2] = 0x71123000;  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
+        RAM[3] = 0x01000000;  // HALT
     }
     // NOTE: the rest of the RAM is 0's or NOPs... so halt or runaway will trigger
 
@@ -198,8 +186,7 @@ int main(int argc, char **argv)
     printf("INFO: teardown\n");
     core_teardown();
 
-    if (result == 0 || result == -1)
-    {
+    if (result == 0 || result == -1) {
         return EXIT_SUCCESS;
     }
 
