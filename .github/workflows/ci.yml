@@ -27,9 +27,8 @@ jobs:
 
       # auto-format C files - https://github.com/RafikFarhad/clang-format-github-action
       - name: clang-format
-      - uses:
-        - actions/checkout@v5
-        - RafikFarhad/clang-format-github-action@v6
+        uses: actions/checkout@v5
+        uses: RafikFarhad/clang-format-github-action@v6
         with:
           sources: "src/**/*.h,src/**/*.c,test/**/*.c"
 
