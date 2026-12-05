@@ -153,7 +153,7 @@ int main(int argc, char **argv)
      * @return int - EXIT_SUCCESS or EXIT_FAILURE
      */
 
-    bool help = argc == 1;
+    bool help = false;
     const char *bin_path = NULL;
     for (int i = 0; i < argc; i++) {
         // printf("%s\n", argv[i]);
