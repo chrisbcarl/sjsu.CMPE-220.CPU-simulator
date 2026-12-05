@@ -1,7 +1,9 @@
 # GitHub
+
 Doc about GitHub, tips, tricks, techniques, etc.
 
 # Automated Issue Creation
+
 ```powershell
 choco install gh -y
 gh auth login  # interactive
@@ -32,12 +34,14 @@ PS C:\Users\chris\src\sjsu.CMPE-220.CPU-simulator>
 ```
 
 # Labels
+
 - bug
 - docs
 - duplicate
 - feature
 
 # Authors
+
 - chrisbcarl, chriscarl-sjsu
 - harshakrishna15
 - ReverseBack2
@@ -46,8 +50,9 @@ PS C:\Users\chris\src\sjsu.CMPE-220.CPU-simulator>
 - sriharsha8000
 
 # Milestones
-|milestone|description         |due date         |
-|---      |---                 |---              |
-|m1       |plans and prototypes|November 21, 2026|
-|m2       |simulator done      |December 5, 2026 |
-|r1       |release             |December 19, 2026|
+
+| milestone | description          | due date          |
+| --------- | -------------------- | ----------------- |
+| m1        | plans and prototypes | November 21, 2026 |
+| m2        | simulator done       | December 5, 2026  |
+| r1        | release              | December 19, 2026 |

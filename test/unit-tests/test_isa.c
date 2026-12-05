@@ -17,10 +17,10 @@
  * ./bin/test_isa
  */
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 
 #include "common.h"  // COMMON_BUFFER_0, assert
 #include "isa.h"
@@ -116,7 +116,7 @@ static void check_disassembly(uint32_t word, const char* expected) {
 
 static void test_sriharsha(void) {
     fprintf(stdout, "    INFO: test_sriharsha() - legacy disassembly and buffer sizes\n");
-    #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
     bool legacy_supported[OPCODES] = {false};
     for (size_t i = 0; i < valid_instruction_count; i++) {
         const disassembly_case* example = &valid_instructions[i];
@@ -161,14 +161,40 @@ static void test_sriharsha(void) {
 int test_isa_is_valid(void) {
     // Use the opcode bytes from docs/isa.md so this checks the full ISA.
     static const uint8_t defined_opcodes[] = {
-        0x00, 0x01,                               // NOP, HALT
-        0x20, 0x21,                               // stack
-        0x80, 0xA0, 0xA1, 0xA2,                   // RET, jumps
-        0x40, 0x41, 0x42, 0x43, 0x44,             // memory, move, immediates
-        0x50, 0x51,                               // unary ALU
-        0x70, 0x71, 0x72, 0x73, 0x74, 0x75,       // arithmetic
-        0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E, 0x7F, // logic and shifts
-        0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5,       // branches
+        0x00,
+        0x01,  // NOP, HALT
+        0x20,
+        0x21,  // stack
+        0x80,
+        0xA0,
+        0xA1,
+        0xA2,  // RET, jumps
+        0x40,
+        0x41,
+        0x42,
+        0x43,
+        0x44,  // memory, move, immediates
+        0x50,
+        0x51,  // unary ALU
+        0x70,
+        0x71,
+        0x72,
+        0x73,
+        0x74,
+        0x75,  // arithmetic
+        0x79,
+        0x7A,
+        0x7B,
+        0x7C,
+        0x7D,
+        0x7E,
+        0x7F,  // logic and shifts
+        0xF0,
+        0xF1,
+        0xF2,
+        0xF3,
+        0xF4,
+        0xF5,  // branches
     };
     bool expected[OPCODES] = {false};
     for (size_t i = 0; i < sizeof(defined_opcodes) / sizeof(defined_opcodes[0]); i++) {
@@ -246,8 +272,10 @@ int test_isa_mnemonic(void) {
         int idx_space = indexof((char*)text, ' ');
 
         // cannot use ternary statement due to int/size_t conversions
-        if (idx_space == -1) n = strlen(mnemonic);
-        else n = idx_space - 1;
+        if (idx_space == -1)
+            n = strlen(mnemonic);
+        else
+            n = idx_space - 1;
         assert(strncmp(mnemonic, COMMON_BUFFER_0, n) == 0, "ERROR: isa_mnemonic - valid[%lu] '%s' != '%s'!\n", i, COMMON_BUFFER_0, mnemonic);
     }
 
