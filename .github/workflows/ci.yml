@@ -38,10 +38,10 @@ jobs:
           git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
           git add .
           if ! git diff --staged --quiet; then
-            git commit -m "Automated clang-format"
+            git commit -m "ci/cd: clang-format and commit"
             git push
           else
-            echo "No formatting changes needed."
+            echo "SKIP! ci/cd: clang-format and commit"
           fi
 
       # Makefile already runs all tests and main and if any exit poorly, dies
