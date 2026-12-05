@@ -53,7 +53,7 @@ jobs:
       - name: Markdown-format and commit
         run: |
           # install deps
-          sudo apt install npx -y
+          sudo apt install nodejs npm -y  # npx comes along for the ride...
 
           # run
           npx --yes prettier --tabWidth 4 --write "**/*.md"
