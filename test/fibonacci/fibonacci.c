@@ -6,9 +6,9 @@ gcc test/fibonacci/fibonacci.c -o bin/fibonacci && bin/fibonacci
 Updates:
     2026-11-23 - Chris Carl - fibonacci.c - intentionally recursive fibonacci
 */
-#include <stdlib.h>
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 uint32_t fib(uint32_t n) {
     /*

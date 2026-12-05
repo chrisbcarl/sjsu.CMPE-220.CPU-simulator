@@ -1,13 +1,15 @@
 /*
- * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and
- * disassembly (#26) 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from
- * PR review 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that
- * we're implementing, need to check that they're done correctly 2026-11-23 - Chris Carl -
- * test_isa.c - added LI, LUI, ADD 2026-11-25 - Sriharsha Edukulla - test_isa.c - restored opcode
- * and buffer checks (#67) 2026-12-01 - Sriharsha Edukulla - test_isa.c - arithmetic instruction
- * examples (#40) 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT 2026-12-02 - Jehu Zepeda-Silva -
- * test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP
- * examples 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
+ * 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV word and disassembly examples (#46)
+ * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and disassembly (#26)
+ * 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from PR review
+ * 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that we're implementing, need to check that they're done correctly
+ * 2026-11-23 - Chris Carl - test_isa.c - added LI, LUI, ADD
+ * 2026-11-25 - Sriharsha Edukulla - test_isa.c - restored opcode and buffer checks (#67)
+ * 2026-12-01 - Sriharsha Edukulla - test_isa.c - arithmetic instruction examples (#40)
+ * 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT
+ * 2026-12-02 - Jehu Zepeda-Silva - test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples
+ * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP examples
+ * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
  * 2026-12-04 - Harsha Krishnaswamy - PUSH encoding test
  *
  * Build and run from the repository root:
@@ -39,6 +41,13 @@ static const disassembly_case valid_instructions[] = {
     {0x20300000, "PUSH R3", false},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
+    {0x400F0000, "LOAD R0, 0(R15)", true},
+    {0x40F0FFFF, "LOAD R15, 65535(R0)", true},
+    {0x41120003, "STORE 3(R1), R2", false},
+    {0x410F0000, "STORE 0(R0), R15", false},
+    {0x41F0FFFF, "STORE 65535(R15), R0", false},
+    {0x42F00000, "MOV R15, R0", false},
+    {0x420F0000, "MOV R0, R15", false},
     {0x43A06969, "LI R10, 26985", false},
     {0x44306969, "LUI R3, 26985", false},
     {0x509A0000, "NOT R9, R10", false},
@@ -163,14 +172,40 @@ int test_isa_is_valid(void)
 {
     // Use the opcode bytes from docs/isa.md so this checks the full ISA.
     static const uint8_t defined_opcodes[] = {
-        0x00, 0x01,                               // NOP, HALT
-        0x20, 0x21,                               // stack
-        0x80, 0xA0, 0xA1, 0xA2,                   // RET, jumps
-        0x40, 0x41, 0x42, 0x43, 0x44,             // memory, move, immediates
-        0x50, 0x51,                               // unary ALU
-        0x70, 0x71, 0x72, 0x73, 0x74, 0x75,       // arithmetic
-        0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E, 0x7F, // logic and shifts
-        0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5,       // branches
+        0x00,
+        0x01,  // NOP, HALT
+        0x20,
+        0x21,  // stack
+        0x80,
+        0xA0,
+        0xA1,
+        0xA2,  // RET, jumps
+        0x40,
+        0x41,
+        0x42,
+        0x43,
+        0x44,  // memory, move, immediates
+        0x50,
+        0x51,  // unary ALU
+        0x70,
+        0x71,
+        0x72,
+        0x73,
+        0x74,
+        0x75,  // arithmetic
+        0x79,
+        0x7A,
+        0x7B,
+        0x7C,
+        0x7D,
+        0x7E,
+        0x7F,  // logic and shifts
+        0xF0,
+        0xF1,
+        0xF2,
+        0xF3,
+        0xF4,
+        0xF5,  // branches
     };
     bool expected[OPCODES] = {false};
     for (size_t i = 0; i < sizeof(defined_opcodes) / sizeof(defined_opcodes[0]); i++)
@@ -272,8 +307,7 @@ int test_isa_mnemonic(void)
             n = strlen(mnemonic);
         else
             n = idx_space - 1;
-        assert(strncmp(mnemonic, COMMON_BUFFER_0, n) == 0,
-               "ERROR: isa_mnemonic - valid[%lu] '%s' != '%s'!\n", i, COMMON_BUFFER_0, mnemonic);
+        assert(strncmp(mnemonic, COMMON_BUFFER_0, n) == 0, "ERROR: isa_mnemonic - valid[%lu] '%s' != '%s'!\n", i, COMMON_BUFFER_0, mnemonic);
     }
 
     return EXIT_SUCCESS;

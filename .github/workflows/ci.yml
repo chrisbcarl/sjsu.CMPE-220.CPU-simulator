@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Checkout project in local container
         uses: actions/checkout@v4
+        with:
+          # NOTE: ESSENTIAL so that commiting happens legally through GitHub's specific hooks.
+          ref: ${{ github.head_ref || github.ref_name }}
 
       # dummy step to demonstrate how to create any new one
       - name: Inspect container environment
@@ -25,14 +28,55 @@ jobs:
           pwd
           echo do not run this  # env  # basically it exposes all of the github secrets passed in as environment variables, lmao
 
+      # auto-format C files
+      - name: clang-format and commit
+        run: |
+          # install deps
+          if ! command -v clang-format >/dev/null 2>&1; then sudo apt-get update -y && sudo apt-get install -y clang-format; fi
+
+          # run
+          find ./src ./test -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
+          find ./src ./src -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
+
+          # commit
+          git config --local user.name "${GITHUB_ACTOR}"
+          git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
+          git add .
+          if ! git diff --staged --quiet; then
+            git commit -m "ci/cd: clang-format and commit"
+            git push
+          else
+            echo "SKIP! ci/cd: clang-format and commit"
+          fi
+
+      # auto-format Markdown files
+      - name: Markdown-format and commit
+        run: |
+          # install deps
+          if ! command -v npx >/dev/null 2>&1; then sudo apt-get update -y && sudo apt-get install -y nodejs npm; fi
+
+          # run
+          npx --yes prettier --tabWidth 4 --write "**/*.md"
+
+          # commit
+          git config --local user.name "${GITHUB_ACTOR}"
+          git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
+          git add -- '*.md'
+          if ! git diff --staged --quiet; then
+            git commit -m "ci/cd: Markdown-format and commit"
+            git push
+          else
+            echo "SKIP! ci/cd: Markdown-format and commit"
+          fi
+
       # Makefile already runs all tests and main and if any exit poorly, dies
       - name: Make all, run all tests and main
         run: |
           make -f ./Makefile
 
       # the goal is to simply run the doxygen file generation. continuous delivery will publish them to github pages
-      - name: Generate doxygen files, ensure no documentation build problems
-        uses: mattnotmitt/doxygen-action@v1
+      - name: Generate doxygen files, ensure no documentation build problems (uses latest branch)
+        uses: mattnotmitt/doxygen-action@master
         with:
           doxyfile-path: ./Doxyfile
           working-directory: .

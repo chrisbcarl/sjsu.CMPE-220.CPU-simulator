@@ -105,7 +105,7 @@ make -f ./Makefile
 The following files are declared to have been partially developed with the use of generative AI:
 
 - Chris Carl
-  - `Makefile`
+  - `Makefile`, `./.github/workflows/ci.yml`
 - Jehu Zepeda-Silva
   - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy

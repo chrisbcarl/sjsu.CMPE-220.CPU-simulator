@@ -1,5 +1,6 @@
 /**
  * isa.c: ISA lookup table and encode/decode helpers (see isa.h).
+ * 2026-12-04 - Sriharsha Edukulla - memory instruction metadata (#46)
  * 2026-12-01 - Sriharsha Edukulla - arithmetic metadata and formatting (#40)
  *
  * 2026-11-10 12:30 - Jehu Zepeda-Silva - isa.c - APIs for decoding/encoding
@@ -13,13 +14,14 @@
  * print_isa_table columns line up
  * 2026-12-04 - Harsha Krishnaswamy - PUSH opcode
  */
+#include "isa.h"
+
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "common.h" // COMMON_BUFFER_0
-#include "isa.h"
+#include "common.h"  // COMMON_BUFFER_0
 
 /**
  * Array of opcode_info meta description
@@ -38,6 +40,8 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x020] = {"PUSH", FMT_R, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
+    [0x41] = {"STORE", FMT_I, FLAG_NONE, false, true},
+    [0x42] = {"MOV", FMT_R, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
     [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
@@ -220,18 +224,11 @@ uint32_t isa_encode(isa_instruction *inst)
     isa_opcode_info info = ISA_TABLE[inst->op];
 
     uint32_t binary = 0;
-    if (info.fmt == FMT_R)
-    {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT |
-                 inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT; // 0-11 unused
-    }
-    else if (info.fmt == FMT_I)
-    {
-        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT |
-                 inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
-    }
-    else if (info.fmt == FMT_J)
-    {
+    if (info.fmt == FMT_R) {
+        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT;  // 0-11 unused
+    } else if (info.fmt == FMT_I) {
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
+    } else if (info.fmt == FMT_J) {
         binary = inst->op << ISA_OPCODE_SHIFT | inst->addr;
     }
     else
@@ -255,80 +252,43 @@ const char *isa_mnemonic(uint8_t opcode)
      * @param opcode - uint8_t - 8-bit number, hopefully valid
      * @return - const char* - NULL or a string to print
      */
-    if (!isa_is_valid(opcode))
-        return NULL;
-    switch (opcode)
-    {
-        case (OP_HALT):
-            return "HALT";
-        case (OP_NOP):
-            return "NOP";
-        case (OP_RET):
-            return "RET";
-        case (OP_PUSH):
-            return "PUSH";
-        case (OP_POP):
-            return "POP";
-        case (OP_JUMP):
-            return "JUMP";
-        case (OP_JR):
-            return "JR ";
-        case (OP_CALL):
-            return "CALL";
-        case (OP_LOAD):
-            return "LOAD";
-        case (OP_STORE):
-            return "STORE";
-        case (OP_MOV):
-            return "MOV";
-        case (OP_LI):
-            return "LI";
-        case (OP_LUI):
-            return "LUI";
-        case (OP_NOT):
-            return "NOT";
-        case (OP_NEG):
-            return "NEG";
-        case (OP_CMP):
-            return "CMP";
-        case (OP_ADD):
-            return "ADD";
-        case (OP_SUB):
-            return "SUB";
-        case (OP_MUL):
-            return "MUL";
-        case (OP_DIV):
-            return "DIV";
-        case (OP_ADDI):
-            return "ADDI";
-        case (OP_AND):
-            return "AND";
-        case (OP_OR):
-            return "OR";
-        case (OP_XOR):
-            return "XOR";
-        case (OP_SL):
-            return "SL";
-        case (OP_SR):
-            return "SR";
-        case (OP_SLA):
-            return "SLA";
-        case (OP_SRA):
-            return "SRA";
-        case (OP_BEQ):
-            return "BEQ";
-        case (OP_BNQ):
-            return "BNQ";
-        case (OP_BLT):
-            return "BLT";
-        case (OP_BGT):
-            return "BGT";
-        case (OP_BLE):
-            return "BLE";
-        case (OP_BGE):
-            return "BGE";
-        default:
-            return "UNSUPPORTED";
+    if (!isa_is_valid(opcode)) return NULL;
+    switch (opcode) {
+        case (OP_HALT): return "HALT";
+        case (OP_NOP): return "NOP";
+        case (OP_RET): return "RET";
+        case (OP_PUSH): return "PUSH";
+        case (OP_POP): return "POP";
+        case (OP_JUMP): return "JUMP";
+        case (OP_JR): return "JR ";
+        case (OP_CALL): return "CALL";
+        case (OP_LOAD): return "LOAD";
+        case (OP_STORE): return "STORE";
+        case (OP_MOV): return "MOV";
+        case (OP_LI): return "LI";
+        case (OP_LUI): return "LUI";
+        case (OP_NOT): return "NOT";
+        case (OP_NEG): return "NEG";
+        case (OP_CMP): return "CMP";
+        case (OP_ADD): return "ADD";
+        case (OP_SUB): return "SUB";
+        case (OP_MUL): return "MUL";
+        case (OP_DIV): return "DIV";
+        case (OP_ADDI): return "ADDI";
+        case (OP_AND): return "AND";
+        case (OP_OR): return "OR";
+        case (OP_XOR): return "XOR";
+        case (OP_SL): return "SL";
+        case (OP_SR): return "SR";
+        case (OP_SLA): return "SLA";
+        case (OP_SRA): return "SRA";
+        case (OP_BEQ): return "BEQ";
+        case (OP_BNQ): return "BNQ";
+        case (OP_BLT): return "BLT";
+        case (OP_BGT): return "BGT";
+        case (OP_BLE): return "BLE";
+        case (OP_BGE): return "BGE";
+        default: return "UNSUPPORTED";
     }
 }
 
@@ -382,10 +342,8 @@ const char *isa_operands(uint8_t opcode, uint8_t instruction_format)
     }
 }
 
-void isa_disassemble(uint32_t word, char *buf, size_t buflen)
-{
-    if (buf == NULL || buflen == 0)
-    {
+void isa_disassemble(uint32_t word, char* buf, size_t buflen) {
+    if (buf == NULL || buflen == 0) {
         return;
     }
 
@@ -437,17 +395,15 @@ void isa_disassemble_2(uint32_t word, char *buffer, size_t buffer_size)
      */
     isa_instruction *isa_i = isa_decode(word);
     isa_opcode_info info = ISA_TABLE[isa_i->op];
-    const char *mnemonic = isa_mnemonic(isa_i->op);
-    const char *operands = isa_operands(isa_i->op, info.fmt);
+    const char* mnemonic = isa_mnemonic(isa_i->op);
+    const char* operands = isa_operands(isa_i->op, info.fmt);
     size_t i = 0;
-    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_0[i] != '\0')
-    {
+    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_0[i] != '\0') {
         COMMON_BUFFER_0[i] = '\0';
         i += 1;
     }
     i = 0;
-    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_1[i] != '\0')
-    {
+    while (i < COMMON_BUFFER_LEN && COMMON_BUFFER_1[i] != '\0') {
         COMMON_BUFFER_1[i] = '\0';
         i += 1;
     }

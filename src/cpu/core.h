@@ -11,29 +11,29 @@
  *  WB struct holds pointers to the registers is changes
  *  IF and MEM need to call mem_access() after filling the MEM bus
  *  Steps should only ever touch their struct, read from the previous bus, and and write to the next bus
-*/
+ */
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
 
 #include "isa.h"
 
 #define RAMSIZE 1024
 #define RUNAWAY_DEBUG 0
 
-extern uint32_t* RAM;       //!< global RAM
+extern uint32_t* RAM;  //!< global RAM
 
 /**
  * all it contains is the PC information for now
  */
 typedef struct IF {
-    uint32_t pc;            ///< PC is treated like a register here
+    uint32_t pc;  ///< PC is treated like a register here
 } IF;
 
 typedef struct ID {
     uint32_t* registers;
-    uint8_t flags;          // LSB to MSB: ZCO
+    uint8_t flags;  // LSB to MSB: ZCO
 } ID;
 
 typedef struct EX {
@@ -56,7 +56,7 @@ typedef struct WB {
 
 typedef struct EX_ctrl {
     bool alu;
-    bool bypass;                ///< sends data on bus right through
+    bool bypass;  ///< sends data on bus right through
     uint8_t ops;
     uint8_t ins;
 } EX_ctrl;
@@ -73,7 +73,7 @@ typedef struct WB_ctrl {
     bool pc_inc;
     bool pc_wr;
     bool branch;
-    bool jump;                  ///< can act as branch confirm
+    bool jump;  ///< can act as branch confirm
 } WB_ctrl;
 
 typedef struct F_D_bus {
@@ -85,9 +85,9 @@ typedef struct D_E_bus {
     EX_ctrl ex_ctrl;
     MEM_ctrl mem_ctrl;
     WB_ctrl wb_ctrl;
-    uint32_t dataA;             ///< Operand 1, mem address
-    uint32_t dataB;             ///< Operand 2
-    uint32_t imm;   // I-type immediate, zero-extended (branch target)
+    uint32_t dataA;  ///< Operand 1, mem address
+    uint32_t dataB;  ///< Operand 2
+    uint32_t imm;    // I-type immediate, zero-extended (branch target)
     uint8_t flags;
 } D_E_bus;
 extern D_E_bus DEbus;
@@ -98,7 +98,7 @@ typedef struct E_M_bus {
     WB_ctrl wb_ctrl;
     uint32_t dataA;
     uint32_t dataB;
-    uint32_t dataC;             ///< ALU output, mem write data, branch target, reg writeback
+    uint32_t dataC;  ///< ALU output, mem write data, branch target, reg writeback
     uint8_t flags;
 } E_M_bus;
 extern E_M_bus EMbus;

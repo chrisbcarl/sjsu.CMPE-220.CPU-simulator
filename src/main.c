@@ -15,11 +15,10 @@ gcc -g \
     ./bin/main && ./bin/main
 */
 
-
 // stdlib
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <string.h>
 
 // project
