@@ -1,4 +1,5 @@
 /*
+ * 2026-12-05 - Donovan Burk - Logical operations added
  * 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV word and disassembly examples (#46)
  * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and disassembly (#26)
  * 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from PR review

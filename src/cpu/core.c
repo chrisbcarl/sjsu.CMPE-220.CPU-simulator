@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-05 - Donovan Burk - Logical operations added
  *  2026-12-04 - Sriharsha Edukulla - LOAD, STORE and MOV (#46)
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags

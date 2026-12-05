@@ -1,3 +1,4 @@
+# 2026-12-05 - Donovan Burk - Makefile - added a different default on Macs because Apple-clang throws different warning errors vs GNU gcc
 # 2026-11-23 - Chris Carl - Makefile - added test_instructions.c, might need a for loop type thing somehow, augmented to run ALL tests in the ./test directory
 # 2026-11-22 - Chris Carl - Makefile - added -g flag for PDB debugging
 # 2026-11-20 18:39 - Chris Carl - Makefile - added isa.c test cases must pass first
