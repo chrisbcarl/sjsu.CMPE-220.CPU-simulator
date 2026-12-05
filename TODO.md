@@ -1,4 +1,5 @@
 # Bugs
+- `[ ]` ISA_TABLE not filled (confirm ALL INSTRUCTIONS IMPLEMENTED after merging everyone)
 - `[x]` unhalt (once halted, can't unhalt)
 
 # Optional
