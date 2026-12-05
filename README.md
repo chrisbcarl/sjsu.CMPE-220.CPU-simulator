@@ -1,5 +1,7 @@
 # sjsu.CMPE-220.CPU-simulator
 
+<!-- 2026-12-04 - Harsha Krishnaswamy - Loader attribution -->
+
 CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.
 
 [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
@@ -107,7 +109,7 @@ The following files are declared to have been partially developed with the use o
 - Jehu Zepeda-Silva
   - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
-  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`
+  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `main.c`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
 - Mark Haiko
