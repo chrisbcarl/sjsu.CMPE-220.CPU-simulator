@@ -1,4 +1,5 @@
 # Bugs
+
 - `[ ]` ISA_TABLE not filled (confirm ALL INSTRUCTIONS IMPLEMENTED after merging everyone)
 
 - `[x]` unhalt (once halted, can't unhalt)
@@ -8,13 +9,13 @@
 - `[ ]` Move definitions and implementation to own files?
 
 # Phases
+
 - `[ ]` segmented programs
 - `[ ]` assembler and disassembler
 - `[ ]` logic based emulation
 - `[ ]` l2 cache (RAM)
 - `[ ]` forwarding
 - `[ ]` functional units, superscaling
-
 
 Contributors
 
@@ -29,9 +30,7 @@ Contributors
 make && ./bin/main -c -b test/simple/simple.bin
 ```
 
-
 # CPU Design
-
 
 This is a team assignment. Only one submission per team, please!
 

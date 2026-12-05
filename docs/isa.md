@@ -23,11 +23,10 @@
 Well written programs will adhere to the following conventions:
 
 1. `HALT` - terminate a program with this instruction, opcode `0x01`
-    - invoke `core_run` with a specified number of cycles if included in a C program.
+   - invoke `core_run` with a specified number of cycles if included in a C program.
 2. `RAMSIZE` - programs should be under this size
-    - `JUMP` outside of this range is guarded against.
-    - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
-
+   - `JUMP` outside of this range is guarded against.
+   - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
 
 # New Instruction?
 
