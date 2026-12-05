@@ -440,8 +440,8 @@ int execute() {
 
     // ONLY ALU operations in this switch!!!
     if (EMbus.ex_ctrl.ops == 3) {
-        if(EMbus.ex_ctrl.ins >= INS_SL && EMbus.ex_ctrl.ins <= INS_SRA) {
-            if (EMbus.dataB >= 32) return 1;    // Fault on large shift values, undefined behavior
+        if (EMbus.ex_ctrl.ins >= INS_SL && EMbus.ex_ctrl.ins <= INS_SRA) {
+            if (EMbus.dataB >= 32) return 1;  // Fault on large shift values, undefined behavior
         }
         switch (EMbus.ex_ctrl.ins) {
             /* ----- arithmetic: 3 operands ----- */
