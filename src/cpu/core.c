@@ -439,6 +439,9 @@ int execute() {
 
     // ONLY ALU operations in this switch!!!
     if (EMbus.ex_ctrl.ops == 3) {
+        if(EMbus.ex_ctrl.ins >= INS_SL && EMbus.ex_ctrl.ins <= INS_SRA) {
+            if (EMbus.dataB >= 32) return 1;    // Fault on large shift values, undefined behavior
+        }
         switch (EMbus.ex_ctrl.ins) {
             /* ----- arithmetic: 3 operands ----- */
             case (INS_ADD):
@@ -504,8 +507,12 @@ int execute() {
     // MOV/LI/LUI borrow the ADD path but keep alu = 0, so their flags stay unchanged.
     if (!EMbus.ex_ctrl.alu) return 0;
 
-    if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
-        // MUL and DIV only update Z.
+    if (EMbus.ex_ctrl.ins == INS_MUL ||
+        EMbus.ex_ctrl.ins == INS_DIV ||
+        (EMbus.ex_ctrl.ops == 3 &&
+         EMbus.ex_ctrl.ins >= INS_AND &&
+         EMbus.ex_ctrl.ins <= INS_SRA)) {
+        // MUL, DIV and logic instructions update only Z.
         EMbus.flags &= ~FLAG_Z;
         if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
     } else if (EMbus.ex_ctrl.ins == INS_SUB) {
