@@ -27,7 +27,7 @@ jobs:
 
       # auto-format C files
       - name: clang-format and commit
-      - uses: actions/checkout@v4
+        uses: actions/checkout@v4
         uses: EndBug/add-and-commit@v10  # https://github.com/marketplace/actions/add-commit
         with:
           add: 'src test'
