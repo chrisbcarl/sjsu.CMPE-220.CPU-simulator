@@ -13,6 +13,7 @@ Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases 2026-12-02 
 JUMP/CALL/RET/JR test cases 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - one aligned line per
 test in the output 2026-12-04 - Chris Carl - test_programs.c - added NOP and HALT test cases
 properly accounting for new sim convention
+2026-12-04 - Harsha Krishnaswamy - Stack tests
 
 Build and run from the repository root:
     mkdir -p bin

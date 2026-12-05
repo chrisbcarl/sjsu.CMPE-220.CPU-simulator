@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-04 - Harsha Krishnaswamy - PUSH/POP execution
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it
  * for the shared compare 2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags
  * (ISA: flags '-'); decode always carries current flags 2026-12-02 - Jehu Zepeda-Silva - core.c -

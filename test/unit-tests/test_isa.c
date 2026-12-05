@@ -8,6 +8,7 @@
  * examples (#40) 2026-12-01 - Chris Carl - test_isa.c - NEG/NOT 2026-12-02 - Jehu Zepeda-Silva -
  * test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP
  * examples 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
+ * 2026-12-04 - Harsha Krishnaswamy - PUSH encoding test
  *
  * Build and run from the repository root:
  * mkdir -p bin

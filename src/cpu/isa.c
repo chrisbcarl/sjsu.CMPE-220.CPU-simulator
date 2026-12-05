@@ -11,6 +11,7 @@
  * NEG/NOT 2026-12-02 - Jehu Zepeda-Silva - isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE in ISA_TABLE 2026-12-04
  * - Jehu Zepeda-Silva - isa.c - CMP in ISA_TABLE 2026-12-04 - Jehu Zepeda-Silva - isa.c -
  * print_isa_table columns line up
+ * 2026-12-04 - Harsha Krishnaswamy - PUSH opcode
  */
 #include <inttypes.h>
 #include <stdio.h>
