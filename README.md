@@ -27,12 +27,12 @@ We chose a 32-bit sized fixed word instruction size, same width registers, same 
 
 - CPU Core
   - 32-bit RISC Architecture
-    - 32-bit word size
-    - R-type, I-type, J-type instructions
-    - Single Cycle, data-path is unified and shared among all instructions
-    - 16 General Purpose Registers (GPR)
-      - Link Register (GP R14), with instruction stack
-      - Stack Register (GP R15), with data stack
+  - 32-bit word size
+  - R-type, I-type, J-type instructions
+  - Single Cycle, data-path is unified and shared among all instructions
+  - 16 General Purpose Registers (GPR)
+    - Link Register (GP R14), with instruction stack
+    - Stack Register (GP R15), with data stack
   - L1 RAM
 - Simulation
   - input: .bin files with 32-bit words
@@ -114,7 +114,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 
 ## Simple Programs
 
-    - simple
+  - simple
 
 - c program
 - isa
@@ -122,7 +122,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 
 ## Factorial 8
 
-    - factorial8
+  - factorial8
 
 - simple program
 - factorial8, expected value in a memory location
@@ -179,7 +179,7 @@ INFO: teardown
 
 ## Fibonacci
 
-    - recursive
+  - recursive
 
 # Project
 
@@ -189,15 +189,15 @@ INFO: teardown
 
 ## AI Disclosure
 
-    - statement of work, contribution of work
+  - statement of work, contribution of work
 
 ## Existing Features
 
-    - existing features
+  - existing features
 
 ## Missing Features
 
-    - missing features
+  - missing features
 
 # Project Features
 
