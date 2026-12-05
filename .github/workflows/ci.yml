@@ -25,11 +25,20 @@ jobs:
           pwd
           echo do not run this  # env  # basically it exposes all of the github secrets passed in as environment variables, lmao
 
-      # auto-format C files - https://github.com/RafikFarhad/clang-format-github-action
-      - name: clang-format
-        uses: RafikFarhad/clang-format-github-action@v6
+      # auto-format C files
+      - name: clang-format and commit
+      - uses: actions/checkout@v4
+        uses: EndBug/add-and-commit@v10  # https://github.com/marketplace/actions/add-commit
         with:
-          sources: "src/**/*.h,src/**/*.c,test/**/*.c"
+          add: 'src test'
+          default_author: github_actor
+          message: 'Auto-commit from GitHub Actions - clang-format'
+          cwd: '.'
+        run: |
+          sudo apt install clang-format -y
+          clang-format -i $(find ./test -type f -name '*.c' -o -name '*.h')
+          clang-format -i $(find ./src -type f -name '*.c' -o -name '*.h')
+
 
       # Makefile already runs all tests and main and if any exit poorly, dies
       - name: Make all, run all tests and main
