@@ -2,22 +2,24 @@
 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV programs, memory bounds and output checks (#46)
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
-2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed cases, BLT loop
-2026-12-04 - Jehu Zepeda-Silva - test_programs.c - branch tests end in an explicit HALT (0x01000000) after the HALT/NOP swap (#74);
-    program_length counts the HALT too (only program_length words are loaded into RAM)
-2026-12-04 - Jehu Zepeda-Silva - test_programs.c - CMP tests (CMP_TEST + equal-writes-0)
-2026-12-04 - Jehu Zepeda-Silva - test_programs.c - LI/LUI keep flags; BRANCH_TEST now checks Z in every case
-2026-12-01 - Sriharsha Edukulla - test_programs.c - arithmetic and error cases (#40)
-2026-12-01 - Chris Carl - test_programs.c - NEG/NOT
-2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
-2026-12-02 - Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases
-2026-12-04 - Mark Haiko - test_programs.c - JUMP/CALL/RET/JR test cases
-2026-12-04 - Jehu Zepeda-Silva - test_programs.c - one aligned line per test in the output
-2026-12-04 - Chris Carl - test_programs.c - added NOP and HALT test cases properly accounting for new sim convention
+2026-12-02 - Jehu Zepeda-Silva - test_programs.c - BEQ/BNQ/BLT/BGT/BLE/BGE taken/not-taken + signed
+cases, BLT loop 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - branch tests end in an explicit
+HALT (0x01000000) after the HALT/NOP swap (#74); program_length counts the HALT too (only
+program_length words are loaded into RAM) 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - CMP
+tests (CMP_TEST + equal-writes-0) 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - LI/LUI keep
+flags; BRANCH_TEST now checks Z in every case 2026-12-01 - Sriharsha Edukulla - test_programs.c -
+arithmetic and error cases (#40) 2026-12-01 - Chris Carl - test_programs.c - NEG/NOT 2026-12-02 -
+Sriharsha Edukulla - test_programs.c - clearer arithmetic test cases 2026-12-02 - Sriharsha Edukulla
+- test_programs.c - clearer arithmetic test cases 2026-12-04 - Mark Haiko - test_programs.c -
+JUMP/CALL/RET/JR test cases 2026-12-04 - Jehu Zepeda-Silva - test_programs.c - one aligned line per
+test in the output 2026-12-04 - Chris Carl - test_programs.c - added NOP and HALT test cases
+properly accounting for new sim convention
+2026-12-04 - Harsha Krishnaswamy - Stack tests
 
 Build and run from the repository root:
     mkdir -p bin
-    cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
+    cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c
+src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
     ./bin/test_programs
 */
 #include <inttypes.h>
@@ -63,7 +65,8 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  *      3: HALT           (explicit 0x01000000: since #74, 0x00000000 is NOP, not HALT)
  * R3 ends as 0x600D if taken, 0xBAD if not.
  * Flags: Z = (a == b) whether taken or not. LI does not change flags (ISA flags '-'), so the
- *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are untouched.
+ *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are
+ * untouched.
  */
 #define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code)            \
     {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO,            \
@@ -71,9 +74,9 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
      (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
      (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code}
 
-/* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address, so
- * taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change Z.
- *      Z = (a == b), C and O stay set.
+/* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address,
+ * so taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change
+ * Z. Z = (a == b), C and O stay set.
  */
 #define BRANCH_FLAGS_TEST(name, opcode, a, b, expected_exit_code) \
     {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,      \
@@ -85,7 +88,8 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  *      0: CMP R3, R1, R2     R3 = (a != b) ? 1 : 0
  *      1: HALT
  * Starts with C and O high: CMP must only change Z (Z = a == b).
- * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers that.
+ * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers
+ * that.
  */
 #define CMP_TEST(name, a, b, expected_exit_code)                          \
     {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,              \
@@ -115,9 +119,11 @@ void load_run_test(const test_program* tp) {
         uint32_t expected = tp->gprs_expected[i];
         uint32_t value = get_register_value(i);
         // Zero results and registers that should stay unchanged matter too.
-        assert(value == expected, "'%s' R%lu expected 0x%x, encountered 0x%x!\n", tp->program_name, i, expected, value);
+        assert(value == expected, "'%s' R%lu expected 0x%x, encountered 0x%x!\n", tp->program_name,
+               i, expected, value);
     }
-    assert(get_flags() == tp->flags_expected, "'%s' FLAGS expected 0x%x, encountered 0x%x!\n", tp->program_name, tp->flags_expected, get_flags());
+    assert(get_flags() == tp->flags_expected, "'%s' FLAGS expected 0x%x, encountered 0x%x!\n",
+           tp->program_name, tp->flags_expected, get_flags());
 }
 
 static void test_memory_access(void) {
@@ -225,31 +231,67 @@ static void test_instruction_errors(void) {
     assert(core_cycle() == 3, "Division by zero should fail in execute!\n");
     assert(get_register_value(3) == 99 && get_flags() == ZCO, "Failed DIV changed state!\n");
 
+    /**
+     * @author Harsha Krishnaswamy
+     */
+
+    core_reset();
+    RAM[0] = 0x21300000;  // POP R3
+    set_register_value(3, 99);
+    set_flags(ZCO);
+
+    assert(core_cycle() == 2, "POP on an empty stack should fail in decode!\n");
+    assert(get_register_value(ISA_REG_SP) == RAMSIZE && get_register_value(3) == 99 &&
+               get_flags() == ZCO,
+           "Failed POP changed SP, R3, or flags!\n");
+
     // A shared instruction number must not turn NEG/BLT into an ALU .
     // TODO: @sriharsha8000 check if this still makes sense to hold onto for branching
     // 0x51310000 (NEG was in this group, but it usese the ALU path just fine)
-    // 0xF2310000 (BLT was in this group, "BLT is not SUB" is covered by the BRANCH_TEST programs above.)
-    // const uint32_t other_groups[] = {};
-    // for (size_t i = 0; i < sizeof(other_groups) / sizeof(other_groups[0]); i++) {
+    // 0xF2310000 (BLT was in this group, "BLT is not SUB" is covered by the BRANCH_TEST programs
+    // above.) const uint32_t other_groups[] = {}; for (size_t i = 0; i < sizeof(other_groups) /
+    // sizeof(other_groups[0]); i++) {
     //     core_reset();
     //     RAM[0] = other_groups[i];
     //     set_register_value(3, 99);
     //     set_flags(ZCO);
     //     assert(core_cycle() == 2, "An unsupported opcode group reached the arithmetic path!\n");
-    //     assert(get_register_value(3) == 99 && get_flags() == ZCO, "Unsupported instruction changed state!\n");
+    //     assert(get_register_value(3) == 99 && get_flags() == ZCO, "Unsupported instruction
+    //     changed state!\n");
     // }
 }
 
 int main(void) {
     /**
      * @author Chris Carl
-     * The intention of this is, write VERY SMALL test programs that utilize all of the instructions you've just added.
-     *  It's also a way to test flag results at the end of these programs.
+     * The intention of this is, write VERY SMALL test programs that utilize all of the instructions
+     * you've just added. It's also a way to test flag results at the end of these programs.
      */
     fprintf(stdout, "test_programs\n");
 
     // TODO: add new test programs here!
+
+    /** @author Harsha Krishnaswamy */
     const test_program tps[] = {
+        {
+            "PUSH/POP restore values in reverse order",
+            false,
+            false,
+            5,
+            ZCO,
+            ZCO,
+            (cua_t){REG_INIT, [1] = 0x12345678, [2] = 0xFEDCBA98, [ISA_REG_SP] = RAMSIZE},
+            (cua_t){REG_INIT, [1] = 0x12345678, [2] = 0xFEDCBA98, [3] = 0xFEDCBA98,
+                    [4] = 0x12345678, [ISA_REG_SP] = RAMSIZE},
+            (cua_t){
+                [0] = 0x20100000,  // PUSH R1
+                [1] = 0x20200000,  // PUSH R2
+                [2] = 0x21300000,  // POP R3
+                [3] = 0x21400000,  // POP R4
+                [4] = 0x01000000,  // HALT
+            },
+            0,
+        },
         // Chris Carl's very first program ever. It's a miracle how all of this just works...
         {
             "LI-LUI-ADD",
@@ -861,7 +903,8 @@ int main(void) {
     int name_width = 0;
     for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++) {
         int n = (int)strlen(tps[i].program_name);
-        if (n > name_width) name_width = n;
+        if (n > name_width)
+            name_width = n;
     }
     for (size_t i = 0; i < TEST_PROGRAM_COUNT; i++) {
         const test_program* tp = tps + i;
