@@ -46,8 +46,13 @@ typedef struct label {
 int parse_value(const char* token, label* labels, int label_count, long* value) {
     /**
      * @authors Mark Haiko
+     *
      * Turn a register, number or label into a value
      *
+     * @param token
+     * @param labels
+     * @param label_count
+     * @param value
      * @return int - 0 on success, 1 if it's none of those
      */
     char* end = NULL;
@@ -69,9 +74,13 @@ int parse_value(const char* token, label* labels, int label_count, long* value) 
 int assemble(char* text, uint32_t* word, label* labels, int label_count) {
     /**
      * @authors Mark Haiko
+     *
      * Assemble: ASM string to number, the reverse of isa_disassemble_2
      *
      * @param text - char* - one instruction, gets modified
+     * @param word
+     * @param labels
+     * @param label_count
      * @return int - 0 on success, 1 if it's not a valid instruction
      */
 
@@ -161,6 +170,7 @@ int assemble(char* text, uint32_t* word, label* labels, int label_count) {
 int load_isa_file(const char* path) {
     /**
      * @authors Mark Haiko
+     *
      * Assemble a .isa file into RAM starting at address 0x0. ; starts a comment, "name:" is a label
      * pass 1 finds the labels, pass 2 assembles each instruction
      * must have run core_setup() first
