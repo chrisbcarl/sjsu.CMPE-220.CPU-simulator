@@ -21,6 +21,13 @@
 
 MAKEFILE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 
+ifeq ($(origin CC), default)
+    ifeq ($(shell uname -s), Darwin)
+        CC := gcc-15
+    else
+        CC := gcc
+    endif
+endif
 CC ?= gcc
 CFLAGS ?= -g -Werror -Wall -Wextra -O2
 # NOTE: -Werror causes fail on any warnings, very stringent...
