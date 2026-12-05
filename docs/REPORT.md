@@ -9,6 +9,60 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 - missing features
 
 # Running a program
+- simple program
+- factorial8, expected value in a memory location
+
+```mips
+LI R2, 48879        ; "0x0000 BEEF"
+LUI R3, 57005       ; "0xDEAD 0000"
+ADD R1, R2, R3      ; "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
+HALT                ; terminate
+```
+
+
+```bash
+$ ./bin/main -c -b test/simple/simple.bin
+INFO: setup
+INFO: running
+    CLK 0
+    "LI R2, 48879"
+    GPRS: R0 : 0x00000000 | R1 : 0x00000000 | R2 : 0x0000beef | R3 : 0x00000000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
+    SPRS: PC: 0x00000001 | IR: 0x4320beef | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
+    MEM (5 ~[PC-1]@0x0):
+        addr        contents
+        0x00000004  0x00000000
+        0x00000003  0x01000000
+        0x00000002  0x71123000
+        0x00000001  0x4430dead
+        0x00000000  0x4320beef
+    CLK 1
+    "LUI R3, 57005"
+    GPRS: R0 : 0x00000000 | R1 : 0x00000000 | R2 : 0x0000beef | R3 : 0xdead0000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
+    SPRS: PC: 0x00000002 | IR: 0x4430dead | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
+    MEM (5 ~[PC-1]@0x1):
+        addr        contents
+        0x00000004  0x00000000
+        0x00000003  0x01000000
+        0x00000002  0x71123000
+        0x00000001  0x4430dead
+        0x00000000  0x4320beef
+    CLK 2
+    "ADD R1, R2, R3"
+    GPRS: R0 : 0x00000000 | R1 : 0xdeadbeef | R2 : 0x0000beef | R3 : 0xdead0000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
+    SPRS: PC: 0x00000003 | IR: 0x71123000 | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
+    MEM (5 ~[PC-1]@0x2):
+        addr        contents
+        0x00000004  0x00000000
+        0x00000003  0x01000000
+        0x00000002  0x71123000
+        0x00000001  0x4430dead
+        0x00000000  0x4320beef
+INFO: teardown
+```
+
 
 
 

@@ -20,6 +20,11 @@ Contributors
 - Bageldorf
 - sriharsha8000
 
+```bash
+make && ./bin/main -c -b test/simple/simple.bin
+```
+
+
 # CPU Design
 
 
