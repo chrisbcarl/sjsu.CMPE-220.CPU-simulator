@@ -65,21 +65,21 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  * Flags: Z = (a == b) whether taken or not. LI does not change flags (ISA flags '-'), so the
  *        branch's Z survives the LI at address 2. BRANCH_FLAGS_TEST also checks C and O are untouched.
  */
-#define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code) \
-    {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
-        (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code}
+#define BRANCH_TEST(name, opcode, a, b, taken, expected_exit_code)            \
+    {name, false, false, 4, nZnCnO, ((a) == (b)) ? ZnCnO : nZnCnO,            \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                                 \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = (taken) ? 0x600D : 0xBAD}, \
+     (cua_t){INSTR_INIT, [0] = 0x4330600D, [1] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120003, [2] = 0x43300BAD, [3] = 0x01000000}, expected_exit_code}
 
 /* Branch flags test: the branch is the only instruction, 0: Bxx R1, R2, 1 (target = next address, so
  * taken or not, HALT at address 1 is next). Starts with C and O set: branches must only change Z.
  *      Z = (a == b), C and O stay set.
  */
 #define BRANCH_FLAGS_TEST(name, opcode, a, b, expected_exit_code) \
-    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b)}, \
-        (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}, expected_exit_code}
+    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,      \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                     \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b)},                     \
+     (cua_t){INSTR_INIT, [0] = ((uint32_t)(opcode) << ISA_OPCODE_SHIFT) | 0x00120001, [1] = 0x01000000}, expected_exit_code}
 
 /* CMP test: R1 = a, R2 = b, R3 = 0xBAD (proves CMP overwrites it), then
  *      0: CMP R3, R1, R2     R3 = (a != b) ? 1 : 0
@@ -87,11 +87,11 @@ typedef const uint32_t cua_t[];  // const uint32_t[]
  * Starts with C and O high: CMP must only change Z (Z = a == b).
  * NOTE: when a == b the expected R3 is 0, which load_run_test skips; "CMP(2, 2) writes 0" covers that.
  */
-#define CMP_TEST(name, a, b, expected_exit_code) \
-    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD}, \
-        (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
-        (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}, expected_exit_code}
+#define CMP_TEST(name, a, b, expected_exit_code)                          \
+    {name, false, false, 2, nZCO, ((a) == (b)) ? ZCO : nZCO,              \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = 0xBAD},                \
+     (cua_t){REG_INIT, [1] = (a), [2] = (b), [3] = ((a) != (b)) ? 1 : 0}, \
+     (cua_t){INSTR_INIT, [0] = 0x70312000, [1] = 0x01000000}, expected_exit_code}
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -170,7 +170,11 @@ static void test_memory_access(void) {
 }
 
 static void test_memory_errors(void) {
-    const struct { const char* name; uint32_t word, base; int stage; } cases[] = {
+    const struct {
+        const char* name;
+        uint32_t word, base;
+        int stage;
+    } cases[] = {
         {"LOAD past RAM", 0x40310000, RAMSIZE, 4},
         {"STORE past RAM", 0x41120000, RAMSIZE, 4},
         {"LOAD at UINT32_MAX", 0x40310000, UINT32_MAX, 4},
@@ -193,7 +197,8 @@ static void test_memory_errors(void) {
         set_flags(ZCO);
         assert(core_cycle() == cases[i].stage, "%s did not fail at stage %d!\n", cases[i].name, cases[i].stage);
         assert(get_register_value(1) == cases[i].base && get_register_value(2) == 42 &&
-               get_register_value(3) == 99 && get_flags() == ZCO, "%s changed registers or flags!\n", cases[i].name);
+                   get_register_value(3) == 99 && get_flags() == ZCO,
+               "%s changed registers or flags!\n", cases[i].name);
         assert(RAM[0] == cases[i].word && RAM[RAMSIZE - 1] == 77, "%s changed RAM!\n", cases[i].name);
     }
     printf("  Memory: out-of-range and overflowing addresses PASS\n");
@@ -555,39 +560,43 @@ int main(void) {
         // LI/LUI never change flags (ISA flags '-'): flags must come out exactly as they went in,
         // and LI R1, 0 must NOT set Z
         {"LI keeps ZCO", false, false, 2, ZCO, ZCO,
-            (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
-            (cua_t){INSTR_INIT, [0] = 0x4320BEEF, [1] = 0x01000000}, 0},  // LI R2, 0xBEEF; HALT
+         (cua_t){REG_INIT}, (cua_t){REG_INIT, [2] = 0x0000BEEF},
+         (cua_t){INSTR_INIT, [0] = 0x4320BEEF, [1] = 0x01000000}, 0},  // LI R2, 0xBEEF; HALT
         {"LUI keeps ZCO", false, false, 2, ZCO, ZCO,
-            (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
-            (cua_t){INSTR_INIT, [0] = 0x4430DEAD, [1] = 0x01000000}, 0},  // LUI R3, 0xDEAD; HALT
+         (cua_t){REG_INIT}, (cua_t){REG_INIT, [3] = 0xDEAD0000},
+         (cua_t){INSTR_INIT, [0] = 0x4430DEAD, [1] = 0x01000000}, 0},  // LUI R3, 0xDEAD; HALT
         {"LI 0 does not set Z", false, false, 2, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 0xBAD}, (cua_t){REG_INIT},
-            (cua_t){INSTR_INIT, [0] = 0x43100000, [1] = 0x01000000}, 0},  // LI R1, 0; HALT
+         (cua_t){REG_INIT, [1] = 0xBAD}, (cua_t){REG_INIT},
+         (cua_t){INSTR_INIT, [0] = 0x43100000, [1] = 0x01000000}, 0},  // LI R1, 0; HALT
         {"LI keeps C only", false, false, 2, nZCnO, nZCnO,
-            (cua_t){REG_INIT}, (cua_t){REG_INIT, [4] = 0x1},
-            (cua_t){INSTR_INIT, [0] = 0x43400001, [1] = 0x01000000}, 0},  // LI R4, 1; HALT
+         (cua_t){REG_INIT}, (cua_t){REG_INIT, [4] = 0x1},
+         (cua_t){INSTR_INIT, [0] = 0x43400001, [1] = 0x01000000}, 0},  // LI R4, 1; HALT
 
         // CMP equal really writes 0: load_run_test can't check a 0, so add the result to 0x600D
-        {   "CMP(2, 2) writes 0", false, false, 3, nZnCnO, nZnCnO,
-            (cua_t){REG_INIT, [1] = 2, [2] = 2, [3] = 0xBAD, [5] = 0x600D},
-            (cua_t){REG_INIT, [1] = 2, [2] = 2, [4] = 0x600D, [5] = 0x600D},
-            (cua_t){INSTR_INIT,
-                [0] = 0x70312000,  // CMP R3, R1, R2  -> R3 = 0
-                [1] = 0x71435000,  // ADD R4, R3, R5  -> R4 = 0 + 0x600D
-                [2] = 0x01000000,  // HALT
-            }, 0},
+        {"CMP(2, 2) writes 0", false, false, 3, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [1] = 2, [2] = 2, [3] = 0xBAD, [5] = 0x600D},
+         (cua_t){REG_INIT, [1] = 2, [2] = 2, [4] = 0x600D, [5] = 0x600D},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x70312000,  // CMP R3, R1, R2  -> R3 = 0
+             [1] = 0x71435000,  // ADD R4, R3, R5  -> R4 = 0 + 0x600D
+             [2] = 0x01000000,  // HALT
+         },
+         0},
 
         // BLT loop: count R1 from 0 up to 5 (backward branch), R4 = 1 is the step
         //  12 clocks: 2 x LI, then 5 x (ADD, BLT). Last BLT compares 5 with 5 -> not taken, Z set
-        {   "BLT-loop(0..5)", false, false, 16, nZnCnO, ZnCnO,
-            (cua_t){REG_INIT, [4] = 1}, (cua_t){REG_INIT, [1] = 5, [2] = 5, [4] = 1},
-            (cua_t){INSTR_INIT,
-                [0] = 0x43100000,  // LI  R1, 0
-                [1] = 0x43200005,  // LI  R2, 5
-                [2] = 0x71114000,  // ADD R1, R1, R4
-                [3] = 0xF2120002,  // BLT R1, R2, 2
-                [4] = 0x01000000,  // HALT
-            }, 0},
+        {"BLT-loop(0..5)", false, false, 16, nZnCnO, ZnCnO,
+         (cua_t){REG_INIT, [4] = 1}, (cua_t){REG_INIT, [1] = 5, [2] = 5, [4] = 1},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x43100000,  // LI  R1, 0
+             [1] = 0x43200005,  // LI  R2, 5
+             [2] = 0x71114000,  // ADD R1, R1, R4
+             [3] = 0xF2120002,  // BLT R1, R2, 2
+             [4] = 0x01000000,  // HALT
+         },
+         0},
 
         // SUB updates Z/C/O and uses C for borrow.
         // 0x80 is an unused test bit that should survive; ZCO | 0x80 is 0b10000111.
@@ -757,39 +766,42 @@ int main(void) {
 
         // Memory instructions keep flags, even when the copied value is zero.
         {"MOV R15=42 to itself -> flags kept", false, false, 1, ZCO, ZCO,
-            (cua_t){REG_INIT, [15]=42}, (cua_t){REG_INIT, [15]=42},
-            (cua_t){INSTR_INIT, [0]=0x42FF0000}, 0},
+         (cua_t){REG_INIT, [15] = 42}, (cua_t){REG_INIT, [15] = 42},
+         (cua_t){INSTR_INIT, [0] = 0x42FF0000}, 0},
         {"MOV R15=0 to R0=99 -> R0=0, C kept", false, false, 1, FLAG_C, FLAG_C,
-            (cua_t){REG_INIT, [0]=99}, (cua_t){REG_INIT, [0]=0},
-            (cua_t){INSTR_INIT, [0]=0x420F0000}, 0},
+         (cua_t){REG_INIT, [0] = 99}, (cua_t){REG_INIT, [0] = 0},
+         (cua_t){INSTR_INIT, [0] = 0x420F0000}, 0},
         {"MOV 0xFFFFFFFF to R1 -> flags kept", false, false, 1, ZCO, ZCO,
-            (cua_t){REG_INIT, [15]=0xFFFFFFFF}, (cua_t){REG_INIT, [1]=0xFFFFFFFF, [15]=0xFFFFFFFF},
-            (cua_t){INSTR_INIT, [0]=0x421F0000}, 0},
+         (cua_t){REG_INIT, [15] = 0xFFFFFFFF}, (cua_t){REG_INIT, [1] = 0xFFFFFFFF, [15] = 0xFFFFFFFF},
+         (cua_t){INSTR_INIT, [0] = 0x421F0000}, 0},
         {"STORE/MOV/LOAD 5 at R2+3 -> R3=R4=5", false, false, 5, ZCO, ZCO,
-            (cua_t){REG_INIT}, (cua_t){REG_INIT, [1]=5, [2]=100, [3]=5, [4]=5},
-            (cua_t){INSTR_INIT,
-                [0]=0x43100005,  // LI R1, 5
-                [1]=0x43200064,  // LI R2, 100
-                [2]=0x41210003,  // STORE 3(R2), R1
-                [3]=0x42310000,  // MOV R3, R1
-                [4]=0x40420003}, 0},  // LOAD R4, 3(R2)
+         (cua_t){REG_INIT}, (cua_t){REG_INIT, [1] = 5, [2] = 100, [3] = 5, [4] = 5},
+         (cua_t){INSTR_INIT,
+                 [0] = 0x43100005,  // LI R1, 5
+                 [1] = 0x43200064,  // LI R2, 100
+                 [2] = 0x41210003,  // STORE 3(R2), R1
+                 [3] = 0x42310000,  // MOV R3, R1
+                 [4] = 0x40420003},
+         0},  // LOAD R4, 3(R2)
         {"STORE/LOAD zero -> R3=0, no flags", false, false, 2, 0, 0,
-            (cua_t){REG_INIT, [2]=100, [3]=99}, (cua_t){REG_INIT, [2]=100, [3]=0},
-            (cua_t){INSTR_INIT, [0]=0x41210000, [1]=0x40320000}, 0},
+         (cua_t){REG_INIT, [2] = 100, [3] = 99}, (cua_t){REG_INIT, [2] = 100, [3] = 0},
+         (cua_t){INSTR_INIT, [0] = 0x41210000, [1] = 0x40320000}, 0},
         {"STORE/LOAD 6 then MUL -> R4=36, CO kept", false, false, 3, ZCO, FLAG_C | FLAG_O,
-            (cua_t){REG_INIT, [1]=6, [2]=100}, (cua_t){REG_INIT, [1]=6, [2]=100, [3]=6, [4]=36},
-            (cua_t){INSTR_INIT, [0]=0x41210000, [1]=0x40320000, [2]=0x73413000}, 0},
+         (cua_t){REG_INIT, [1] = 6, [2] = 100}, (cua_t){REG_INIT, [1] = 6, [2] = 100, [3] = 6, [4] = 36},
+         (cua_t){INSTR_INIT, [0] = 0x41210000, [1] = 0x40320000, [2] = 0x73413000}, 0},
         {"STORE/LOAD then BEQ skips R4=0xBAD", false, false, 5, FLAG_C | FLAG_O, ZCO,
-            (cua_t){REG_INIT, [1]=7, [2]=100, [4]=7}, (cua_t){REG_INIT, [1]=7, [2]=100, [3]=7, [4]=7},
-            (cua_t){INSTR_INIT,
-                [0]=0x41210000, [1]=0x40320000,  // STORE 0(R2), R1; LOAD R3, 0(R2)
-                [2]=0xF0130004,                // BEQ R1, R3, 4
-                [3]=0x43400BAD, [4]=0x01000000}, 0},
+         (cua_t){REG_INIT, [1] = 7, [2] = 100, [4] = 7}, (cua_t){REG_INIT, [1] = 7, [2] = 100, [3] = 7, [4] = 7},
+         (cua_t){INSTR_INIT,
+                 [0] = 0x41210000, [1] = 0x40320000,  // STORE 0(R2), R1; LOAD R3, 0(R2)
+                 [2] = 0xF0130004,                    // BEQ R1, R3, 4
+                 [3] = 0x43400BAD, [4] = 0x01000000},
+         0},
         {"STORE then JUMP skips R3=0xBAD", false, false, 4, ZCO, ZCO,
-            (cua_t){REG_INIT, [1]=42, [2]=100, [3]=7}, (cua_t){REG_INIT, [1]=42, [2]=100, [3]=7},
-            (cua_t){INSTR_INIT,
-                [0]=0x41210000, [1]=0xA0000003,  // STORE 0(R2), R1; JUMP 3
-                [2]=0x43300BAD, [3]=0x01000000}, 0},
+         (cua_t){REG_INIT, [1] = 42, [2] = 100, [3] = 7}, (cua_t){REG_INIT, [1] = 42, [2] = 100, [3] = 7},
+         (cua_t){INSTR_INIT,
+                 [0] = 0x41210000, [1] = 0xA0000003,  // STORE 0(R2), R1; JUMP 3
+                 [2] = 0x43300BAD, [3] = 0x01000000},
+         0},
 
         // JUMP - Address into PC
         {"JUMP", false, false, 4, nZnCnO, nZnCnO,

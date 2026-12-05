@@ -22,10 +22,10 @@
  */
 #include "core.h"
 
+#include <inttypes.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <inttypes.h>
 
 #include "common.h"
 #include "isa.h"
@@ -244,8 +244,8 @@ int decode() {
     DEbus.dataA = 0;
     DEbus.dataB = 0;
 
-	int jump_result = jump_decode(FDbus.ir);
-	if (jump_result != -1) return jump_result;
+    int jump_result = jump_decode(FDbus.ir);
+    if (jump_result != -1) return jump_result;
 
     if (DEbus.wb_ctrl.jump == 0 && DEbus.ex_ctrl.ops == 0 && DEbus.ex_ctrl.alu == 0) {
         // HALT 0x00, NOP 0x01
