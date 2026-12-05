@@ -1,5 +1,6 @@
 /**
  * isa.c: ISA lookup table and encode/decode helpers (see isa.h).
+ * 2026-12-04 - Sriharsha Edukulla - memory instruction metadata (#46)
  * 2026-12-01 - Sriharsha Edukulla - arithmetic metadata and formatting (#40)
  *
  * 2026-11-10 12:30 - Jehu Zepeda-Silva - isa.c - APIs for decoding/encoding
@@ -35,6 +36,8 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x01] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
+    [0x41] = {"STORE", FMT_I, FLAG_NONE, false, true},
+    [0x42] = {"MOV", FMT_R, FLAG_NONE, false, true},
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
     [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},

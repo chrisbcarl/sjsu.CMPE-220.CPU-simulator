@@ -1,4 +1,5 @@
 /*
+ * 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV word and disassembly examples (#46)
  * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and disassembly (#26)
  * 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from PR review
  * 2026-11-22 - Chris Carl - test_isa.c - isa overhaul in prep for the instructions that we're implementing, need to check that they're done correctly
@@ -36,6 +37,13 @@ static const disassembly_case valid_instructions[] = {
     {0x01000000, "HALT", true},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
+    {0x400F0000, "LOAD R0, 0(R15)", true},
+    {0x40F0FFFF, "LOAD R15, 65535(R0)", true},
+    {0x41120003, "STORE 3(R1), R2", false},
+    {0x410F0000, "STORE 0(R0), R15", false},
+    {0x41F0FFFF, "STORE 65535(R15), R0", false},
+    {0x42F00000, "MOV R15, R0", false},
+    {0x420F0000, "MOV R0, R15", false},
     {0x43A06969, "LI R10, 26985", false},
     {0x44306969, "LUI R3, 26985", false},
     {0x509A0000, "NOT R9, R10", false},
