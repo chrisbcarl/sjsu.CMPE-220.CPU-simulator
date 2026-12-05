@@ -155,28 +155,16 @@ int main(int argc, char **argv)
 
     bool help = false;
     const char *bin_path = NULL;
-    for (int i = 0; i < argc; i++)
-    {
+    for (int i = 0; i < argc; i++) {
         // printf("%s\n", argv[i]);
         // TODO: getopt here, -c clocks -a file.isa -b file.bin, -i interactive, etc.
         //  modify the globals here
-        if (strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--core-dump") == 0)
-        {
-            DUMP_EVERY_CLOCK = true;
-        }
-        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0)
-        {
-            help = true;
-            break;
-        }
-        if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bin-path") == 0)
-        {
-            bin_path = argv[i + 1];
-        }
+        if (strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--core-dump") == 0) {DUMP_EVERY_CLOCK=true;}
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {help = true; break;}
+        if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bin-path") == 0) {bin_path = argv[i + 1];}
     }
 
-    if (help)
-    {
+    if (help) {
         fprintf(stderr, "Usage: %s [-b file.bin]\n", argv[0]);
         return EXIT_FAILURE;
     }
