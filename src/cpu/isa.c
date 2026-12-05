@@ -60,6 +60,13 @@ const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x73] = {"MUL", FMT_R, FLAG_Z, false, true},
     [0x74] = {"DIV", FMT_R, FLAG_Z, false, true},
     [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
+    [0x79] = {"AND", FMT_R, FLAG_Z, false, true},
+    [0x7A] = {"OR", FMT_R, FLAG_Z, false, true},
+    [0x7B] = {"XOR", FMT_R, FLAG_Z, false, true},
+    [0x7C] = {"SL", FMT_R, FLAG_Z, false, true},
+    [0x7E] = {"SLA", FMT_R, FLAG_Z, false, true},
+    [0x7D] = {"SR", FMT_R, FLAG_Z, false, true},
+    [0x7F] = {"SRA", FMT_R, FLAG_Z, false, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {

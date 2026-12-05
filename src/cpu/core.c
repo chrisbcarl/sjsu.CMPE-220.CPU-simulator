@@ -455,6 +455,26 @@ int execute() {
                 if (EMbus.dataB == 0) return 1;
                 EMbus.dataC = EMbus.dataA / EMbus.dataB;
                 break;
+            /* ----- logic: 3 operands ----- */
+            case (INS_AND):
+                EMbus.dataC = EMbus.dataA & EMbus.dataB;
+                break;
+            case (INS_OR):
+                EMbus.dataC = EMbus.dataA | EMbus.dataB;
+                break;
+            case (INS_XOR):
+                EMbus.dataC = EMbus.dataA ^ EMbus.dataB;
+                break;
+            case (INS_SL):
+            case (INS_SLA):
+                EMbus.dataC = EMbus.dataA << EMbus.dataB;
+                break;
+            case (INS_SR):
+                EMbus.dataC = EMbus.dataA >> EMbus.dataB;
+                break;
+            case (INS_SRA):
+                EMbus.dataC = (uint32_t)((int32_t)EMbus.dataA >> (int32_t)EMbus.dataB);
+                break;
             default:
                 return 1;
         }

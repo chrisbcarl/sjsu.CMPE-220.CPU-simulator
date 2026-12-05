@@ -69,6 +69,13 @@ static const disassembly_case valid_instructions[] = {
     {0xF3780100, "BGT R7, R8, 0x100", false},
     {0xF49A0000, "BLE R9, R10, 0x0", false},
     {0xF5FEFFFF, "BGE R15, R14, 0xffff", false},  // highest target, highest registers
+    {0x79248000, "AND R2, R4, R8", false},
+    {0x7A248000, "OR R2, R4, R8", false},
+    {0x7B248000, "XOR R2, R4, R8", false},
+    {0x7C248000, "SL R2, R4, R8", false},
+    {0x7E248000, "SLA R2, R4, R8", false},
+    {0x7D248000, "SR R2, R4, R8", false},
+    {0x7F248000, "SRA R2, R4, R8", false},
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
