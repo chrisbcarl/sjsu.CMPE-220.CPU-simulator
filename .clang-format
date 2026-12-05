@@ -1,6 +1,7 @@
 BasedOnStyle: Google
 IndentWidth: 4
 ColumnLimit: 0
+AllowShortCaseLabelsOnASingleLine: true
 AllowShortBlocksOnASingleLine: Always
 AllowShortIfStatementsOnASingleLine: AllIfsAndElse
 InsertBraces: false
