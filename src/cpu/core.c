@@ -19,14 +19,15 @@
  *  Need structs for each steps bus and registers
  *  WB struct holds pointers to the registers is changes
  *  IF and MEM need to call mem_access() after filling the MEM bus
-*/
-#include <stdio.h>
-#include <stdint.h>
+ */
+#include "core.h"
+
 #include <inttypes.h>
 #include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
 
 #include "common.h"
-#include "core.h"
 #include "isa.h"
 
 // not externed, private
@@ -78,14 +79,18 @@ void core_reset() {
     // stage reset
     if_s.pc = 0x0;
     id_s.flags = 0;
-    for (size_t i = 0; i < ISA_NUM_GPRS; i++) {id_s.registers[i] = 0;}
+    for (size_t i = 0; i < ISA_NUM_GPRS; i++) {
+        id_s.registers[i] = 0;
+    }
 
     ex_s.temp = 0;
     mem_s.temp = 0;
     wb_s.pc = &if_s.pc;
     wb_s.registers = &id_s.registers;
 
-    for (size_t i = 0; i < RAMSIZE; i++) {RAM[i] = 0;}
+    for (size_t i = 0; i < RAMSIZE; i++) {
+        RAM[i] = 0;
+    }
 
     // bus reset
     FDbus.ir = 0x0;
@@ -140,15 +145,16 @@ int core_cycle() {
      *
      * @return int - Whether a core_cycle successfully executed all stages. If not, the stage number from 1-5
      */
-    int err = 0;;
-    if(fetch()) return 1;
-    if((err = decode())) {
-        if(err == -1) return err;
+    int err = 0;
+    ;
+    if (fetch()) return 1;
+    if ((err = decode())) {
+        if (err == -1) return err;
         return 2;
     }
-    if(execute()) return 3;
-    if(memory()) return 4;
-    if(writeBack()) return 5;
+    if (execute()) return 3;
+    if (memory()) return 4;
+    if (writeBack()) return 5;
     return 0;
 }
 
@@ -213,7 +219,9 @@ int decode() {
     uint16_t imm = (FDbus.ir & ISA_IMM_MASK);
     // uint32_t addr = FDbus.ir & ISA_ADDR_MASK;
 
-    if(opcode == OP_HALT) {return -1;}
+    if (opcode == OP_HALT) {
+        return -1;
+    }
 
     // data from previous stage (none, gotta init)
     DEbus.flags = id_s.flags;  // carry the current flags; only instructions that change flags overwrite them
@@ -236,8 +244,8 @@ int decode() {
     DEbus.dataA = 0;
     DEbus.dataB = 0;
 
-	int jump_result = jump_decode(FDbus.ir);
-	if (jump_result != -1) return jump_result;
+    int jump_result = jump_decode(FDbus.ir);
+    if (jump_result != -1) return jump_result;
 
     if (DEbus.wb_ctrl.jump == 0 && DEbus.ex_ctrl.ops == 0 && DEbus.ex_ctrl.alu == 0) {
         // HALT 0x00, NOP 0x01
@@ -245,14 +253,14 @@ int decode() {
         DEbus.mem_ctrl.bypass = true;
         DEbus.wb_ctrl.reg_wr = false;
         DEbus.wb_ctrl.pc_inc = (DEbus.ex_ctrl.ins == 0) ? false : true;  // HALT if ins 0, NOP if ins 1
-    } else if (DEbus.wb_ctrl.branch) { // if branch is set
+    } else if (DEbus.wb_ctrl.branch) {                                   // if branch is set
         // BEQ/BNQ/BLT/BGT/BLE/BGE rd, rs1, target: compare R[rd] with R[rs1], PC <- imm if true
-        DEbus.dataA = id_s.registers[reg_target]; // rd is a source
+        DEbus.dataA = id_s.registers[reg_target];  // rd is a source
         DEbus.dataB = id_s.registers[reg_rs1];
-        DEbus.imm = imm; // absolute target address (zero-extended by C)
+        DEbus.imm = imm;  // absolute target address (zero-extended by C)
         DEbus.flags = id_s.flags;
-        DEbus.mem_ctrl.bypass = true; // no memory access
-        DEbus.wb_ctrl.reg_wr = false; // no register write; pc_wr is decided in execute
+        DEbus.mem_ctrl.bypass = true;  // no memory access
+        DEbus.wb_ctrl.reg_wr = false;  // no register write; pc_wr is decided in execute
     } else if (DEbus.ex_ctrl.alu) {
         // Other opcode groups reuse these instruction numbers.
         if (jmp || ops <= 1) return 1;  // allow only arithmetic, logic, branch, and NEG/NOT, nothing else
@@ -296,11 +304,11 @@ int decode() {
                     // LI, LUI
                     DEbus.dataA = 0;
                     DEbus.dataB = (INS_LI == DEbus.ex_ctrl.ins) ? imm : imm << 16;
-                    DEbus.ex_ctrl.bypass = false;   // i need the ALU
-                    DEbus.ex_ctrl.ins = INS_ADD;  // i need to add 0 + imm
-                    DEbus.ex_ctrl.ops = 3;  // pretend like its a 3 op ADD
-                    DEbus.mem_ctrl.bypass = true;  // dont need mem
-                    DEbus.wb_ctrl.reg_wr = true;  // need to write back
+                    DEbus.ex_ctrl.bypass = false;           // i need the ALU
+                    DEbus.ex_ctrl.ins = INS_ADD;            // i need to add 0 + imm
+                    DEbus.ex_ctrl.ops = 3;                  // pretend like its a 3 op ADD
+                    DEbus.mem_ctrl.bypass = true;           // dont need mem
+                    DEbus.wb_ctrl.reg_wr = true;            // need to write back
                     DEbus.wb_ctrl.reg_target = reg_target;  // to this register
                     break;
                 }
@@ -328,27 +336,30 @@ int jump_decode(uint32_t ir) {
      * @return int - -1 if it's not a jump type
      */
 
-	uint8_t opcode = (ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK; // choose instruction
-	uint8_t reg_target = (ir >> ISA_RD_SHIFT) & ISA_REG_MASK; // rd for JR :)
-    uint32_t addr = ir & ISA_ADDR_MASK; // Address for JUMP and CALL
+    uint8_t opcode = (ir >> ISA_OPCODE_SHIFT) & ISA_OPCODE_MASK;  // choose instruction
+    uint8_t reg_target = (ir >> ISA_RD_SHIFT) & ISA_REG_MASK;     // rd for JR :)
+    uint32_t addr = ir & ISA_ADDR_MASK;                           // Address for JUMP and CALL
 
     uint32_t target = 0;
-    bool link = false; // for CALL to save a return
+    bool link = false;  // for CALL to save a return
     switch (opcode) {
-        case (OP_JUMP): target = addr; break; // Put address in PC
-        case (OP_CALL): target = addr; link = true; break; // Put PC in LR and address in PC
-        case (OP_JR): target = id_s.registers[reg_target]; break; // Put rd in PC
-        case (OP_RET): target = id_s.registers[ISA_REG_LR]; break; // Put LR (R14) into PC
-        default: return -1; // default doesn't jump
+        case (OP_JUMP): target = addr; break;  // Put address in PC
+        case (OP_CALL):
+            target = addr;
+            link = true;
+            break;                                                  // Put PC in LR and address in PC
+        case (OP_JR): target = id_s.registers[reg_target]; break;   // Put rd in PC
+        case (OP_RET): target = id_s.registers[ISA_REG_LR]; break;  // Put LR (R14) into PC
+        default: return -1;                                         // default doesn't jump
     }
 
-	// don't jump if it's past the RAM :)
+    // don't jump if it's past the RAM :)
     if (target >= RAMSIZE) {
         fprintf(stderr, "ERROR: %s target 0x%x is outside RAM (RAMSIZE = 0x%x)!\n", isa_mnemonic(opcode), target, RAMSIZE);
         return 1;
     }
 
-	// it's a jump, leave most things be lmao
+    // it's a jump, leave most things be lmao
     DEbus.dataA = 0;
     DEbus.dataB = 0;
     DEbus.flags = id_s.flags;
@@ -360,11 +371,9 @@ int jump_decode(uint32_t ir) {
     DEbus.wb_ctrl.pc_wr = false;
     DEbus.wb_ctrl.pc_inc = true;
 
-
-    if (link) id_s.registers[ISA_REG_LR] = if_s.pc; // fetch already moved PC past the CALL so this is the return address
-    if_s.pc = target; // next fetch reads from here
+    if (link) id_s.registers[ISA_REG_LR] = if_s.pc;  // fetch already moved PC past the CALL so this is the return address
+    if_s.pc = target;                                // next fetch reads from here
     return 0;
-
 }
 
 int execute() {
@@ -390,7 +399,7 @@ int execute() {
     // CMP shares ins 0 with BEQ and NOT, so it is picked out by its whole opcode group (no jump, ALU, 3 operands)
     bool is_cmp = !EMbus.wb_ctrl.jump && EMbus.ex_ctrl.alu && EMbus.ex_ctrl.ops == 3 && EMbus.ex_ctrl.ins == INS_CMP;
     if (EMbus.wb_ctrl.branch) return branch_execute();  // compare + target
-    if (is_cmp) return compare_execute();  // compare, result to rd
+    if (is_cmp) return compare_execute();               // compare, result to rd
 
     // ONLY ALU operations in this switch!!!
     if (EMbus.ex_ctrl.ops == 3) {
@@ -443,7 +452,7 @@ int execute() {
         }
     } else {
         EMbus.flags = alu_flags_assert(EMbus.dataC, EMbus.dataA, EMbus.dataB,
-                                      alu_flags_deassert(EMbus.flags));
+                                       alu_flags_deassert(EMbus.flags));
     }
 
     return 0;
@@ -493,7 +502,7 @@ uint8_t alu_flags_assert(uint32_t rd, uint32_t rs1, uint32_t rs2, uint8_t flags)
     bool rd_sign = (rd >> 31) & 1;
     // printf("rs1_sign %d | rs2_sign %d | rd_sign %d\n", rs1_sign, rs2_sign, rd_sign);
     if (rs1_sign == rs2_sign) {
-        if (rd_sign != rs1_sign)  flags |= FLAG_O;
+        if (rd_sign != rs1_sign) flags |= FLAG_O;
     }
     return flags;
 }
@@ -509,8 +518,8 @@ int compare_execute() {
      * @return int - Whether this stage was successful or not
      */
 
-    EMbus.flags &= ~FLAG_Z; // clear Z flag leave others as is
-    if (EMbus.dataA == EMbus.dataB) EMbus.flags |= FLAG_Z; // set Z if equal
+    EMbus.flags &= ~FLAG_Z;                                 // clear Z flag leave others as is
+    if (EMbus.dataA == EMbus.dataB) EMbus.flags |= FLAG_Z;  // set Z if equal
 
     EMbus.dataC = (EMbus.dataA != EMbus.dataB) ? 1 : 0;
     return 0;
@@ -529,8 +538,8 @@ int branch_execute() {
      * @return int - Whether this stage was successful or not
      */
 
-     // for now, cmompare never returns 1, left to protect if this changes in the future
-    if (compare_execute()) return 1; // shared compare: sets Z
+    // for now, cmompare never returns 1, left to protect if this changes in the future
+    if (compare_execute()) return 1;  // shared compare: sets Z
 
     int32_t a = (int32_t)EMbus.dataA;
     int32_t b = (int32_t)EMbus.dataB;
@@ -538,15 +547,15 @@ int branch_execute() {
     switch (EMbus.ex_ctrl.ins) {
         case (INS_BEQ): taken = (a == b); break;
         case (INS_BNQ): taken = (a != b); break;
-        case (INS_BLT): taken = (a <  b); break;
-        case (INS_BGT): taken = (a >  b); break;
+        case (INS_BLT): taken = (a < b); break;
+        case (INS_BGT): taken = (a > b); break;
         case (INS_BLE): taken = (a <= b); break;
         case (INS_BGE): taken = (a >= b); break;
         default: return 1;  // branch bits set, but not a branch we have
     }
 
-    EMbus.wb_ctrl.pc_wr = taken; // pass forward to writeback
-    EMbus.dataC = DEbus.imm; // target address
+    EMbus.wb_ctrl.pc_wr = taken;  // pass forward to writeback
+    EMbus.dataC = DEbus.imm;      // target address
     return 0;
 }
 
@@ -591,14 +600,13 @@ int writeBack() {
     MWbus.dataC = MEMbus.rd ? MEMbus.rd_data : EMbus.dataC;
     MWbus.flags = MEMbus.flags;
 
-
     id_s.flags = MWbus.flags;
     if (MWbus.wb_ctrl.reg_wr) {
         (*wb_s.registers)[MWbus.wb_ctrl.reg_target] = MWbus.dataC;
     } else if (MWbus.wb_ctrl.pc_wr && MWbus.wb_ctrl.branch) {
         // taken branch: execute put the target in dataC, next fetch reads RAM[target]
         // TODO: JUMP/JR/CALL/RET - drop "&& branch" once they also put their target in dataC
-        *(wb_s.pc) = MWbus.dataC; // update pointer to PC with new address
+        *(wb_s.pc) = MWbus.dataC;  // update pointer to PC with new address
     }
     return 0;
 }
@@ -710,7 +718,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         int res = core_cycle();
         if (dump_every_clock) core_dump(clk, addresses_around_pc);
         if (res == -1) {
-            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc-1, clk);
+            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc - 1, clk);
             core_dump(clk, addresses_around_pc);
             return res;
         } else if (res != 0) {
@@ -724,7 +732,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         // We want to check to see if the program running is about to exit the program space of instructions
         // most likely at the end where it will never stop on its own, so we stop it ourselves before simulator errors
         // checks if instruction that just ran was NOP, because PC is already incremented
-        if (RAM[if_s.pc-1] == 0) {
+        if (RAM[if_s.pc - 1] == 0) {
 #if RUNAWAY_DEBUG
             fprintf(stderr, "RUNAWAY: start: %u\n", RAM[if_s.pc]);
 #endif
@@ -735,7 +743,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
                 fprintf(stderr, "RUNAWAY: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
 #endif
             }
-            if(real_instructions == 0) {
+            if (real_instructions == 0) {
                 fprintf(stderr, "RUNAWAY: run-on detected, program stopped\n");
                 return -2;
             }
