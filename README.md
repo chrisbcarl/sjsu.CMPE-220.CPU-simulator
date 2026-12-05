@@ -89,6 +89,25 @@ sudo apt install build-essential -y
 make -f ./Makefile
 ```
 
+## Assembler and disassembler
+
+<!-- 2026-12-05 - Sriharsha Edukulla - standalone tools (#62) -->
+
+```sh
+make MAKEFILE_DIR=. apps
+./bin/assembler test/exponentiation/exponential-5.isa bin/exponential-5.bin
+./bin/disassembler bin/exponential-5.bin bin/exponential-5.isa
+```
+
+Both tools take an input path and a new output path; existing output files are never overwritten.
+`.bin` means text containing one 32-bit binary word per instruction, with optional spaces and `;` comments.
+Labels are resolved to word addresses, and comments are kept. Disassembly uses numeric branch/jump targets.
+The disassembler also accepts the address markers in `fibonacci.bin`; it decodes the actual bits, even when a handwritten comment disagrees.
+Malformed input reports the file and line number without creating an output file.
+Instructions need a valid entry in `ISA_TABLE`; instructions still missing from that table are reported as unsupported.
+
+Run `make MAKEFILE_DIR=. test` for the unit tests and CLI checks. On macOS, existing flag-macro warnings may require `CFLAGS='-g -Wall -Wextra -O2'`.
+
 # Authors
 
 | Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
@@ -112,5 +131,6 @@ The following files are declared to have been partially developed with the use o
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+  - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
 - Mark Haiko
 - `test/isa/test_programs.c`

@@ -1,3 +1,4 @@
+# 2026-12-05 - Sriharsha Edukulla - standalone assembler/disassembler targets (#62)
 # 2026-11-23 - Chris Carl - Makefile - added test_instructions.c, might need a for loop type thing somehow, augmented to run ALL tests in the ./test directory
 # 2026-11-22 - Chris Carl - Makefile - added -g flag for PDB debugging
 # 2026-11-20 18:39 - Chris Carl - Makefile - added isa.c test cases must pass first
@@ -39,6 +40,10 @@ INC_DIRS := $(sort $(dir $(HDRS)))
 INC_FLAGS := $(addprefix -I,$(INC_DIRS))
 CPPFLAGS += $(INC_FLAGS) -MMD -MP
 
+# Each app has its own main; don't link them into the simulator or unit tests.
+APP_SRCS := $(filter $(MAKEFILE_DIR)/apps/%.c,$(SRCS))
+SRCS := $(filter-out $(APP_SRCS),$(SRCS))
+
 # find .c files under ./test that define main() entrypoint
 TEST_SRCS := $(shell find $(TEST_DIR) -type f -name '*.c' -exec grep -lE '^(int|void) *main' {} \;)
 
@@ -50,9 +55,11 @@ OBJS := $(patsubst $(MAKEFILE_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 LIB_OBJS := $(patsubst $(MAKEFILE_DIR)/%.c,$(BUILD_DIR)/%.o,$(filter-out $(MAIN_SRCS),$(SRCS)))
 TEST_OBJS := $(patsubst $(MAKEFILE_DIR)/%.c,$(BUILD_DIR)/%.o,$(TEST_SRCS))
 TEST_TARGETS := $(patsubst $(TEST_DIR)/%.c,$(MAKEFILE_DIR)/bin/test/%,$(TEST_SRCS))
-DEPS := $(sort $(OBJS:.o=.d) $(TEST_OBJS:.o=.d))
+APP_OBJS := $(patsubst $(MAKEFILE_DIR)/%.c,$(BUILD_DIR)/%.o,$(APP_SRCS))
+APP_TARGETS := $(patsubst $(MAKEFILE_DIR)/apps/%.c,$(MAKEFILE_DIR)/bin/%,$(APP_SRCS))
+DEPS := $(sort $(OBJS:.o=.d) $(TEST_OBJS:.o=.d) $(APP_OBJS:.o=.d))
 
-.PHONY: all clean test build run
+.PHONY: all clean test build apps run
 .NOTPARALLEL:
 
 # .NOTPARALLEL -> ordered, even with make -j.
@@ -62,7 +69,7 @@ clean:
 	rm -rf $(BUILD_DIR) $(MAKEFILE_DIR)/bin
 	rm -rf $(TARGET)
 
-test: $(TEST_TARGETS)
+test: $(TEST_TARGETS) $(APP_TARGETS)
 	@set -e; \
 	for t in $(TEST_TARGETS); do \
 		echo ""; \
@@ -70,13 +77,20 @@ test: $(TEST_TARGETS)
 		"$$t"; \
 		echo ""; \
 	done
+	sh $(MAKEFILE_DIR)/test/test_tools.sh
 
 # link each test binary with all non-main project objects
 $(MAKEFILE_DIR)/bin/test/%: $(BUILD_DIR)/test/%.o $(LIB_OBJS)
 	@mkdir -p $(dir $@)
 	$(CC) $^ $(LDFLAGS) -o $@
 
-build: $(TARGET)
+build: $(TARGET) $(APP_TARGETS)
+
+apps: $(APP_TARGETS)
+
+$(APP_TARGETS): $(MAKEFILE_DIR)/bin/%: $(BUILD_DIR)/apps/%.o $(LIB_OBJS)
+	@mkdir -p $(dir $@)
+	$(CC) $^ $(LDFLAGS) -o $@
 
 $(TARGET): $(OBJS)
 	@mkdir -p $(dir $@)
