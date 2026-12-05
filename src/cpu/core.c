@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-04 - Sriharsha Edukulla - LOAD, STORE and MOV (#46)
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
@@ -24,6 +25,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <inttypes.h>
 
 #include "common.h"
 #include "isa.h"
@@ -180,7 +182,7 @@ int fetch() {
      */
 
     FDbus.ir = RAM[if_s.pc];
-    mem_access();
+    // Fetch already reads RAM here; don't repeat the last data-memory request.
     // BUG: once turned off, you can't un-halt...
     if (MWbus.wb_ctrl.pc_inc) {
         if_s.pc += 1;  // 4 byte increment since +(1 x 32 bits)
@@ -235,8 +237,15 @@ int decode() {
     DEbus.ex_ctrl.ops = ops;
     DEbus.ex_ctrl.ins = ins;
 
-    int jump_result = jump_decode(FDbus.ir);
-    if (jump_result != -1) return jump_result;
+    // Memory controls and inputs belong to this instruction, not the previous one.
+    DEbus.mem_ctrl.read = false;
+    DEbus.mem_ctrl.write = false;
+    DEbus.mem_ctrl.bypass = true;
+    DEbus.dataA = 0;
+    DEbus.dataB = 0;
+
+	int jump_result = jump_decode(FDbus.ir);
+	if (jump_result != -1) return jump_result;
 
     if (DEbus.wb_ctrl.jump == 0 && DEbus.ex_ctrl.ops == 0 && DEbus.ex_ctrl.alu == 0) {
         // HALT 0x00, NOP 0x01
@@ -269,13 +278,26 @@ int decode() {
         if (DEbus.ex_ctrl.ops == 2) {
             // LOAD, STORE, MOV, LI, LUI
             switch (DEbus.ex_ctrl.ins) {
-                case (INS_LOAD): {
-                    break;
-                }
+                case (INS_LOAD):
                 case (INS_STORE): {
+                    bool store = ins == INS_STORE;
+                    uint32_t base = id_s.registers[store ? reg_target : reg_rs1];
+                    if (base > UINT32_MAX - (uint32_t)imm) return 1;
+
+                    DEbus.dataA = base + imm;
+                    DEbus.dataB = store ? id_s.registers[reg_rs1] : 0;
+                    DEbus.ex_ctrl.bypass = true;
+                    DEbus.mem_ctrl.bypass = false;
+                    DEbus.mem_ctrl.read = !store;
+                    DEbus.mem_ctrl.write = store;
+                    DEbus.wb_ctrl.reg_wr = !store;
                     break;
                 }
                 case (INS_MOV): {
+                    DEbus.dataB = id_s.registers[reg_rs1];
+                    DEbus.ex_ctrl.ins = INS_ADD;  // copy with 0 + source
+                    DEbus.ex_ctrl.ops = 3;
+                    DEbus.wb_ctrl.reg_wr = true;
                     break;
                 }
                 default: {
@@ -414,8 +436,7 @@ int execute() {
         }
     }
 
-    // LI/LUI borrow the ADD path (decode switches ins to INS_ADD) but keep alu = 0.
-    // Per the ISA (flags '-'), loading a constant must leave Z/C/O exactly as they were.
+    // MOV/LI/LUI borrow the ADD path but keep alu = 0, so their flags stay unchanged.
     if (!EMbus.ex_ctrl.alu) return 0;
 
     if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
@@ -554,14 +575,13 @@ int memory() {
     MEMbus.rd = EMbus.mem_ctrl.read;
     MEMbus.wr = EMbus.mem_ctrl.write;
     MEMbus.addr = EMbus.dataA;
-    // MEMbus.wr_data;
-    // MEMbus.rd_data;
+    MEMbus.wr_data = EMbus.dataB;
+    MEMbus.rd_data = 0;
     MEMbus.flags = EMbus.flags;
 
     if (MEMbus.mem_ctrl.bypass) return 0;  // do nothing!
 
-    mem_access();
-    return 0;
+    return mem_access();
 }
 
 int writeBack() {
@@ -575,10 +595,10 @@ int writeBack() {
      * @return int - Whether this stage was successful or not
      */
 
-    MWbus.mem_ctrl = EMbus.mem_ctrl;
-    MWbus.wb_ctrl = EMbus.wb_ctrl;
-    MWbus.dataC = EMbus.dataC;
-    MWbus.flags = EMbus.flags;
+    MWbus.mem_ctrl = MEMbus.mem_ctrl;
+    MWbus.wb_ctrl = MEMbus.wb_ctrl;
+    MWbus.dataC = MEMbus.rd ? MEMbus.rd_data : EMbus.dataC;
+    MWbus.flags = MEMbus.flags;
 
     id_s.flags = MWbus.flags;
     if (MWbus.wb_ctrl.reg_wr) {
@@ -592,7 +612,23 @@ int writeBack() {
 }
 
 int mem_access() {
-    // TODO: is this supposed to be a locking mechanism or fence?
+    if (!MEMbus.rd && !MEMbus.wr) return 0;
+
+    // These two addresses are output devices, not slots in the RAM array.
+    if (MEMbus.wr && MEMbus.addr == MMIO_PUTCHAR) {
+        printf("%c", (unsigned char)MEMbus.wr_data);
+        return 0;
+    }
+    if (MEMbus.wr && MEMbus.addr == MMIO_PUTINT) {
+        int64_t value = MEMbus.wr_data;
+        if (value > INT32_MAX) value -= INT64_C(0x100000000);
+        printf("%" PRId64, value);
+        return 0;
+    }
+
+    if (MEMbus.addr >= RAMSIZE) return 1;
+    if (MEMbus.rd) MEMbus.rd_data = RAM[MEMbus.addr];
+    if (MEMbus.wr) RAM[MEMbus.addr] = MEMbus.wr_data;
     return 0;
 }
 
