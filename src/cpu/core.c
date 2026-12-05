@@ -300,7 +300,7 @@ int decode() {
         if (opcode == OP_ADDI) {
             // The low 16 bits are a signed number, not a second register.
             DEbus.dataB = imm;
-            if (imm & 0x8000u)     DEbus.dataB |= 0xFFFF0000u;
+            if (imm & 0x8000u) DEbus.dataB |= 0xFFFF0000u;
         }
         DEbus.flags = id_s.flags;
     } else {
@@ -452,7 +452,7 @@ int execute() {
                 EMbus.dataC = EMbus.dataA * EMbus.dataB;
                 break;
             case (INS_DIV):
-                if (EMbus.dataB == 0)         return 1;
+                if (EMbus.dataB == 0) return 1;
                 EMbus.dataC = EMbus.dataA / EMbus.dataB;
                 break;
             default:

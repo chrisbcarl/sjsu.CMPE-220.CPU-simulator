@@ -334,16 +334,16 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
             return "";
         case (FMT_R): {
             uint8_t OPS = ISA_OP_OPS(opcode);
-            if (OPS == 1)     return "R%u";
-            if (OPS == 2)     return "R%u, R%u";
+            if (OPS == 1) return "R%u";
+            if (OPS == 2) return "R%u, R%u";
             return "R%u, R%u, R%u";
         }
         case (FMT_I): {
-            if (opcode == OP_LOAD)     return "R%u, %u(R%u)";
-            if (opcode == OP_STORE)     return "%u(R%u), R%u";
-            if (opcode == OP_LI)     return "R%u, %u";
-            if (opcode == OP_LUI)     return "R%u, %u";
-            if (opcode == OP_ADDI)     return "R%u, R%u, %" PRId32;
+            if (opcode == OP_LOAD) return "R%u, %u(R%u)";
+            if (opcode == OP_STORE) return "%u(R%u), R%u";
+            if (opcode == OP_LI) return "R%u, %u";
+            if (opcode == OP_LUI) return "R%u, %u";
+            if (opcode == OP_ADDI) return "R%u, R%u, %" PRId32;
             return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J):
