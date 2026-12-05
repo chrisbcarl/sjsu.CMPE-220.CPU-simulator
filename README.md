@@ -17,6 +17,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
     - implies an instruction stack
   - Stack Register (GP R15)
     - implies a data stack
+  - 32-bit word size
+  - R-type, I-type, J-type instructions
+  - data-path is unified and shared among all instructions
+  - 16 General Purpose Registers (GPR)
+  - Link Register (GP R14)
+    - implies an instruction stack
+  - Stack Register (GP R15)
+    - implies a data stack
 - Single Cycle
 - L1 RAM
 
@@ -99,6 +107,14 @@ make -f ./Makefile
 | Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
 | Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | Example Programs, Instructions, Instructions                               |
 | Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | ISA validation, ISA disassembly, Instructions                              |
+| Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
+| ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| Chris Carl          | <chris.carl@sjsu.edu>          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions      |
+| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            |                               | Example Programs, Instructions                                             |
+| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               |                               | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
+| Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
+| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | Example Programs, Instructions, Instructions                               |
+| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | ISA validation, ISA disassembly, Instructions                              |
 
 ## AI Disclaimer
 
@@ -107,6 +123,7 @@ The following files are declared to have been partially developed with the use o
 - Chris Carl
   - `Makefile`
 - Jehu Zepeda-Silva
+  - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
   - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `main.c`
