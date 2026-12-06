@@ -78,8 +78,6 @@ bit:   7     6  5     4     3  2  1  0
 | X           | `BLE`   | `BLE rd, rs1, label` | I    | 1   | 3   | 1   | 4   | `0xF4` | if rd <= rs1: PC <- imm         | Z     |
 | X           | `BGE`   | `BGE rd, rs1, label` | I    | 1   | 3   | 1   | 5   | `0xF5` | if rd >= rs1: PC <- imm         | Z     |
 
-
-
 ## New Instruction?
 
 Implement in these areas:
@@ -141,6 +139,7 @@ cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/c
 ```
 
 # Instructions Extra Info
+
 ## Instructions by Opcode - via `print_isa_table` in `test_isa.c`
 
 | Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |

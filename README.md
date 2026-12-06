@@ -287,7 +287,7 @@ INFO: teardown
 
 _NOTE_: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the _last_ instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
 
-**NOTE:** By convention, the core is dumped to `STDOUT` *only* on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). The `-d` flag enables dumping every clock while the rest of the sample program analysis does not use `-d` since there would be too much output.
+**NOTE:** By convention, the core is dumped to `STDOUT` _only_ on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). The `-d` flag enables dumping every clock while the rest of the sample program analysis does not use `-d` since there would be too much output.
 
 ### Factorial 8
 
