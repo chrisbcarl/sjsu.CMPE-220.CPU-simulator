@@ -282,7 +282,7 @@ BINGO.
 | Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
 | ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
 | Chris Carl          | <chris.carl@sjsu.edu>          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions      |
-| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV`              | CLI UI, Example Programs, Instructions                                     |
+| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV/PUSH/POP`     | CLI UI, Example Programs, Instructions                                     |
 | Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`    | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
 | Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
 | Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                                     |
@@ -297,7 +297,7 @@ The following files are declared to have been partially developed with the use o
 - Jehu Zepeda-Silva
   - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
-  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`
+  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`, `Makefile`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
   - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
