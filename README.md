@@ -310,7 +310,7 @@ The following files are declared to have been partially developed with the use o
 - 142 Test Programs: recursion works!
 - 6 Team Members: and it didn't fall apart!
 - `~50` commits
-- Academic integrity: CPU Core, ISA implementation, and most instructions were developed *BY HAND*!!!
+- Academic integrity: CPU Core, ISA implementation, and most instructions were developed _BY HAND_!!!
 
 ## Missing Features
 
