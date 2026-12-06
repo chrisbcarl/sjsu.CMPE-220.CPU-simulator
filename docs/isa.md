@@ -94,13 +94,13 @@ bit:   7     6  5     4     3  2  1  0
 | X           | `MUL`   | `MUL rd, rs1, rs2`   | R    | 0   | 3   | 1   | 3   | `0x73` | rd ← low 32 bits of rs1 × rs2  | Z     |
 | X           | `DIV`   | `DIV rd, rs1, rs2`   | R    | 0   | 3   | 1   | 4   | `0x74` | rd ← rs1 ÷ rs2                 | Z     |
 | X           | `ADDI`  | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd ← rs1 + imm (sign-extended) | Z C O |
-|             | `AND`   | `AND rd, rs1, rs2`   | R    | 0   | 3   | 1   | 9   | `0x79` | rd ← rs1 & rs2                 | Z     |
-|             | `OR`    | `OR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 10  | `0x7A` | rd ← rs1 OR rs2                | Z     |
-|             | `XOR`   | `XOR rd, rs1, rs2`   | R    | 0   | 3   | 1   | 11  | `0x7B` | rd ← rs1 ^ rs2                 | Z     |
-|             | `SL`    | `SL rd, rs1, rs2`    | R    | 0   | 3   | 1   | 12  | `0x7C` | rd ← rs1 << rs2 (zero-fill)    | Z     |
-|             | `SR`    | `SR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 13  | `0x7D` | rd ← rs1 >> rs2 (zero-fill)    | Z     |
-|             | `SLA`   | `SLA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 14  | `0x7E` | rd ← rs1 << rs2 (same as SL)   | Z     |
-|             | `SRA`   | `SRA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 15  | `0x7F` | rd ← rs1 >> rs2 (sign-fill)    | Z     |
+| X           | `AND`   | `AND rd, rs1, rs2`   | R    | 0   | 3   | 1   | 9   | `0x79` | rd ← rs1 & rs2                 | Z     |
+| X           | `OR`    | `OR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 10  | `0x7A` | rd ← rs1 OR rs2                | Z     |
+| X           | `XOR`   | `XOR rd, rs1, rs2`   | R    | 0   | 3   | 1   | 11  | `0x7B` | rd ← rs1 ^ rs2                 | Z     |
+| X           | `SL`    | `SL rd, rs1, rs2`    | R    | 0   | 3   | 1   | 12  | `0x7C` | rd ← rs1 << rs2 (zero-fill)    | Z     |
+| X           | `SR`    | `SR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 13  | `0x7D` | rd ← rs1 >> rs2 (zero-fill)    | Z     |
+| X           | `SLA`   | `SLA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 14  | `0x7E` | rd ← rs1 << rs2 (same as SL)   | Z     |
+| X           | `SRA`   | `SRA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 15  | `0x7F` | rd ← rs1 >> rs2 (sign-fill)    | Z     |
 | X           | `BEQ`   | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC ← imm          | Z     |
 | X           | `BNQ`   | `BNQ rd, rs1, label` | I    | 1   | 3   | 1   | 1   | `0xF1` | if rd ≠ rs1: PC ← imm          | Z     |
 | X           | `BLT`   | `BLT rd, rs1, label` | I    | 1   | 3   | 1   | 2   | `0xF2` | if rd < rs1: PC ← imm          | Z     |

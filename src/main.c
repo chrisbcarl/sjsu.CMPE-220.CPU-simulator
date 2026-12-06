@@ -2,6 +2,7 @@
 make -f CMPE-220/assignments/project/Makefile
 
 2026-12-04 - Mark Haiko - main.c - CLI: ./bin/main -f example.isa assembles, runs and core dumps a program
+2026-12-04 - Harsha Krishnaswamy - .bin loading
 2026-11-22 - Chris Carl - main.c - main runs mainloop of cpu cycle, incrementing every time
 2026-10-14 18:51 - Chris Carl - main.c - added test_bench_cpu_simple, worked without compilation or runtime errors first try, kinda strange that it didn't have anything.
 
@@ -18,6 +19,7 @@ gcc -g \
 
 // stdlib
 #include <ctype.h>
+#include <getopt.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -227,38 +229,142 @@ int load_isa_file(const char* path) {
     return errors == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static int parse_bin_line(const char* line, uint32_t* word) {
+    /**
+     * @authors Harsha Krishnaswamy
+     *
+     * Return 1 for an instruction, 0 for a blank or comment line, and -1 for invalid input.
+     */
+    uint32_t value = 0;
+    unsigned int bits = 0;
+
+    for (size_t i = 0; line[i] != '\0' && line[i] != ';'; i++) {
+        char ch = line[i];
+
+        if (isspace((unsigned char)ch)) continue;
+        if ((ch != '0' && ch != '1') || bits == 32) return -1;
+
+        value = (value << 1) | (uint32_t)(ch - '0');
+        bits++;
+    }
+
+    if (bits == 0) return 0;
+    if (bits != 32) return -1;
+
+    *word = value;
+    return 1;
+}
+
+static int load_bin_file(const char* path) {
+    /**
+     * @authors Harsha Krishnaswamy
+     *
+     * Load a text .bin program into RAM starting at address 0. core_setup() must be called first.
+     *
+     * @param path - const char* - the .bin file
+     * @return int - EXIT_SUCCESS or EXIT_FAILURE
+     */
+
+    FILE* file = fopen(path, "r");
+    if (file == NULL) {
+        perror(path);
+        return EXIT_FAILURE;
+    }
+
+    char line[512];
+    size_t line_number = 0;
+    size_t word_count = 0;
+    int status = EXIT_SUCCESS;
+
+    while (fgets(line, sizeof(line), file) != NULL) {
+        line_number++;
+
+        if (strchr(line, '\n') == NULL && !feof(file)) {
+            fprintf(stderr, "%s:%zu: line is too long\n", path, line_number);
+            status = EXIT_FAILURE;
+            break;
+        }
+
+        uint32_t word;
+        int result = parse_bin_line(line, &word);
+        if (result == 0) continue;
+
+        if (result < 0) {
+            fprintf(stderr, "%s:%zu: expected a 32-bit instruction\n", path, line_number);
+            status = EXIT_FAILURE;
+            break;
+        }
+
+        if (word_count == RAMSIZE) {
+            fprintf(stderr, "%s:%zu: program exceeds RAM capacity\n", path, line_number);
+            status = EXIT_FAILURE;
+            break;
+        }
+
+        RAM[word_count++] = word;
+    }
+
+    if (ferror(file)) {
+        perror(path);
+        status = EXIT_FAILURE;
+    } else if (status == EXIT_SUCCESS && word_count == 0) {
+        fprintf(stderr, "%s: no instructions found\n", path);
+        status = EXIT_FAILURE;
+    }
+
+    fclose(file);
+    return status;
+}
+
 int main(int argc, char** argv) {
     /**
-     * @authors Chris Carl, Mark Haiko
+     * @authors Chris Carl, Mark Haiko, Harsha Krishnaswamy
      *
      * Entrypoint into the simulator itself. Will mostly contain user-interaction code for setting up simulation behavior.
      *  ex) ./bin/main                  the built-in demo program
      *  ex) ./bin/main -f program.isa   assemble, run, core dump
+     *  ex) ./bin/main -b program.bin   load, run, core dump
      *
      * @param argc int - CLI argument count
      * @param argv char** - double array of strings, the compiled program name is always argv[0]
      * @return int - EXIT_SUCCESS or EXIT_FAILURE
      */
 
+    static const struct option long_options[] = {
+        {"bin-path", required_argument, NULL, 'b'},
+        {"core-dump", no_argument, NULL, 'c'},
+        {"help", no_argument, NULL, 'h'},
+        {NULL, 0, NULL, 0},
+    };
     const char* isa_file = NULL;
+    const char* bin_path = NULL;
     int option;
-    while ((option = getopt(argc, argv, "f:")) != -1) {
+    while ((option = getopt_long(argc, argv, "f:b:ch", long_options, NULL)) != -1) {
         if (option == 'f') {
             isa_file = optarg;
+        } else if (option == 'b') {
+            bin_path = optarg;
+        } else if (option == 'c') {
+            DUMP_EVERY_CLOCK = true;
         } else {
-            fprintf(stderr, "usage: %s [-f something.isa]\n", argv[0]);
+            fprintf(stderr, "usage: %s [-f file.isa | -b file.bin] [-c] [-h]\n", argv[0]);
             return EXIT_FAILURE;
         }
     }
 
-    printf("INFO: setup\n");
-    core_setup();
+    if (isa_file != NULL && bin_path != NULL) {
+        fprintf(stderr, "ERROR: specify either -f or -b\n");
+        return EXIT_FAILURE;
+    }
 
+    printf("INFO: setup\n");
+    if (core_setup() != 0) return EXIT_FAILURE;
+
+    int load_status = EXIT_SUCCESS;
     if (isa_file != NULL) {
-        if (load_isa_file(isa_file) != EXIT_SUCCESS) {
-            core_teardown();
-            return EXIT_FAILURE;
-        }
+        load_status = load_isa_file(isa_file);
+    } else if (bin_path != NULL) {
+        load_status = load_bin_file(bin_path);
     } else {
         RAM[0] = 0x4320BEEF;  // LI R2, "0x0000 BEEF"
         RAM[1] = 0x4430DEAD;  // LUI R3, "0xDEAD 0000"
@@ -267,10 +373,16 @@ int main(int argc, char** argv) {
         // NOTE: the rest of the RAM is 0's or NOPs... so halt or runaway will trigger
     }
 
+    if (load_status != EXIT_SUCCESS) {
+        core_teardown();
+        return EXIT_FAILURE;
+    }
+
     printf("INFO: running\n");
     int res = core_run(CLOCKS, DUMP_FINAL_CLOCK, DUMP_EVERY_CLOCK, BREAK_ON_HALT, ADDRESSES_IN_DUMP);
 
     printf("INFO: teardown\n");
     core_teardown();
+    if (bin_path != NULL) return (res == 0 || res == -1) ? EXIT_SUCCESS : EXIT_FAILURE;
     return res > 0 ? EXIT_FAILURE : EXIT_SUCCESS;
 }

@@ -1,7 +1,5 @@
 # sjsu.CMPE-220.CPU-simulator
 
-<!-- 2026-12-04 - Harsha Krishnaswamy - Stack attribution -->
-
 CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code compiled from C programs.
 
 [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)

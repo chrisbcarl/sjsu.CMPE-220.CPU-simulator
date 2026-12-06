@@ -1,5 +1,6 @@
 /*
 2026-12-05 - Sriharsha Edukulla - remove obsolete NEG/BLT error checks (#81)
+2026-12-05 - Donovan Burk - Logical operations added
 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV programs, memory bounds and output checks (#46)
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
 2026-11-25 - Chris Carl - test_programs.c - added ADD variants to test flag generation, all is well
@@ -522,6 +523,141 @@ int main(void) {
              INSTR_INIT,
              [0] = 0x71312000,
          },
+         0},
+
+        // Logical Operations
+        {"AND R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0xC, [8] = 0xA},
+         (cua_t){REG_INIT, [2] = 0x8, [4] = 0xC, [8] = 0xA},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x79248000,
+         },
+         0},
+
+        {"AND -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 0xAAAAAAAA, [8] = 0x55555555},
+         (cua_t){REG_INIT, [4] = 0xAAAAAAAA, [8] = 0x55555555},
+         (cua_t){INSTR_INIT, [0] = 0x79248000},
+         0},
+
+        {"OR R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0xC, [8] = 0xA},
+         (cua_t){REG_INIT, [2] = 0xE, [4] = 0xC, [8] = 0xA},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7A248000,
+         },
+         0},
+
+        {"OR high bit with zero -> high bit, Z cleared", false, false, 1, ZCO, nZCO,
+         (cua_t){REG_INIT, [4] = 0x80000000},
+         (cua_t){REG_INIT, [2] = 0x80000000, [4] = 0x80000000},
+         (cua_t){INSTR_INIT, [0] = 0x7A248000},
+         0},
+
+        {"XOR R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0xC, [8] = 0xA},
+         (cua_t){REG_INIT, [2] = 0x6, [4] = 0xC, [8] = 0xA},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7B248000,
+         },
+         0},
+
+        {"XOR identical values -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 0xFFFFFFFF, [8] = 0xFFFFFFFF},
+         (cua_t){REG_INIT, [4] = 0xFFFFFFFF, [8] = 0xFFFFFFFF},
+         (cua_t){INSTR_INIT, [0] = 0x7B248000},
+         0},
+
+        {"XOR two-register swap", false, false, 3, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [6] = 0xA, [9] = 0xC},
+         (cua_t){REG_INIT, [6] = 0xC, [9] = 0xA},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7B669000,  // XOR R6, R6, R9
+             [1] = 0x7B996000,  // XOR R9, R9, R6
+             [2] = 0x7B696000,  // XOR R6, R9, R6
+         },
+         0},
+
+        {"SL R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0x3, [8] = 0x2},
+         (cua_t){REG_INIT, [2] = 0xC, [4] = 0x3, [8] = 0x2},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7C248000,
+         },
+         0},
+
+        {"SL 0x800 << 31 -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 0x800, [8] = 31},
+         (cua_t){REG_INIT, [4] = 0x800, [8] = 31},
+         (cua_t){INSTR_INIT, [0] = 0x7C248000},
+         0},
+
+        {"SLA R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0xFFFFFFFE, [8] = 0x1},
+         (cua_t){REG_INIT, [2] = 0xFFFFFFFC, [4] = 0xFFFFFFFE, [8] = 0x1},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7E248000,
+         },
+         0},
+
+        {"SLA high bit << 1 -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 0x80000000, [8] = 1},
+         (cua_t){REG_INIT, [4] = 0x80000000, [8] = 1},
+         (cua_t){INSTR_INIT, [0] = 0x7E248000},
+         0},
+
+        {"SLA shift by zero -> unchanged", false, false, 1, ZCO, nZCO,
+         (cua_t){REG_INIT, [4] = 0xFFFFFFFF},
+         (cua_t){REG_INIT, [2] = 0xFFFFFFFF, [4] = 0xFFFFFFFF},
+         (cua_t){INSTR_INIT, [0] = 0x7E248000},
+         0},
+
+        {"SR R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0x80000000, [8] = 0x1},
+         (cua_t){REG_INIT, [2] = 0x40000000, [4] = 0x80000000, [8] = 0x1},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7D248000,
+         },
+         0},
+
+        {"SR all ones >> 31 -> 1", false, false, 1, ZCO, nZCO,
+         (cua_t){REG_INIT, [4] = 0xFFFFFFFF, [8] = 31},
+         (cua_t){REG_INIT, [2] = 1, [4] = 0xFFFFFFFF, [8] = 31},
+         (cua_t){INSTR_INIT, [0] = 0x7D248000},
+         0},
+
+        {"SR 1 >> 31 -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 1, [8] = 31},
+         (cua_t){REG_INIT, [4] = 1, [8] = 31},
+         (cua_t){INSTR_INIT, [0] = 0x7D248000},
+         0},
+
+        {"SRA R2, R4, R8", false, false, 1, nZnCnO, nZnCnO,
+         (cua_t){REG_INIT, [4] = 0x80000000, [8] = 0x1},
+         (cua_t){REG_INIT, [2] = 0xC0000000, [4] = 0x80000000, [8] = 0x1},
+         (cua_t){
+             INSTR_INIT,
+             [0] = 0x7F248000,
+         },
+         0},
+
+        {"SRA negative >> 31 -> all ones", false, false, 1, ZCO, nZCO,
+         (cua_t){REG_INIT, [4] = 0x80000000, [8] = 31},
+         (cua_t){REG_INIT, [2] = 0xFFFFFFFF, [4] = 0x80000000, [8] = 31},
+         (cua_t){INSTR_INIT, [0] = 0x7F248000},
+         0},
+
+        {"SRA positive >> 31 -> zero", false, false, 1, nZCO, ZCO,
+         (cua_t){REG_INIT, [2] = 99, [4] = 0x7FFFFFFF, [8] = 31},
+         (cua_t){REG_INIT, [4] = 0x7FFFFFFF, [8] = 31},
+         (cua_t){INSTR_INIT, [0] = 0x7F248000},
          0},
 
         // BEQ R1, R2: taken -> R3 = 0x600D, not taken -> R3 = 0xBAD

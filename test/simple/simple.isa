@@ -1,0 +1,4 @@
+LI R2, 48879        ; "0x0000 BEEF"
+LUI R3, 57005       ; "0xDEAD 0000"
+ADD R1, R2, R3      ; "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
+HALT                ; terminate
