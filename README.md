@@ -9,6 +9,7 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 These are the fundamental documents to help familiarize yourself with this project.
 
 - [README](./README.md)
+- [TODO.md](./TODO.md)
 - [Instruction Set Architecture](./docs/isa.md)
 - [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
 - [Project Development Guide](./docs/development.md)
@@ -109,64 +110,94 @@ cd ./sjsu.CMPE-220.CPU-simulator
 ```
 
 # Programs
+Our simulator runs programs that are compiled into binary using our ISA. You may use our assembler to accomplish this automatically from an assembly file.
 
-- programs
+## Program Expectations
+Well written programs will adhere to the following conventions:
 
-## Simple Programs
+1. `HALT` - terminate a program with this instruction, opcode `0x01`
+  - invoke `core_run` with a specified number of cycles if included in a C program.
+2. `RAMSIZE` - programs should be under this size
+  - `JUMP` outside of this range is guarded against by the CPU core
+  - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
 
-- simple
+## Program and Simulator Limitations
+Software developers will keep the following stipulations in mind:
+- **NO CODE SEGMENTATION**: at this time there are **no** restrictions on code placement. We have not implemented segmentation in any meaningful way, so the user is free to write text, data, stack, or heap logic in any location of RAM.
+- **1024 Word RAM Size**: at this time we do not implement virtual memory or multi-level caching and have implemented RAM to be a constant 1024 word size.
+  - **Counterexample:** The simulator increments the PC every cycle as it should, so if a program's 1024th word is not `HALT`, the PC will increment past the RAM size and the simulator will terminate with errors like [oops-1024.bin](./test/simple/oops-1024.bin):
+    ```log
+    ERROR: pc incremented above RAMSIZE! pc = 0x400
+    ERROR: failed at stage 'fetch', clock 1023!
+    ```
+  - **Counterexample:** programs like [oops-too-big.bin](./test/simple/oops-too-big.bin) will not run because the size exceeds RAM size.
+    ```log
+    ERROR: test/simple/oops-too-big.bin:1025: program exceeds RAM capacity
+    ```
+- **RUNAWAY**: if a program explicitly executes 20 or more `NOP` instructions (opcode `0x01`) in a row, the simulator terminates with RUNAWAY messages like in [oops-runaway.bin](./test/simple/oops-runaway.bin)
+  ```log
+  WARN: RUNAWAY detected, program stopped
+  ```
 
-- c program
-- isa
-- binary
+## Program Examples
 
-## Factorial 8
+### Simple Programs
+Let's demonstrate a simple program and our simulator behavior running it using [simple.bin](./test/simple/simple.bin)
 
-- factorial8
+The C program looks like [simple.c](./test/simple/simple.c):
+```c
+// gcc test/simple/simple.c -o bin/simple && bin/simple
+#include <stdint.h>
 
-- simple program
-- factorial8, expected value in a memory location
+int main() {
+    #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+    uint32_t a;
+    uint32_t b = 0xBEEF;
+    uint32_t c = 0xDEAD0000;
+    a = b + c;
+    return 0;
+}
+```
 
-```mips
+The Assembly-like ISA looks like [simple.isa](./test/simple/simple.isa), *note the `HALT` instruction at the end*:
+```asm
 LI R2, 48879        ; "0x0000 BEEF"
 LUI R3, 57005       ; "0xDEAD 0000"
 ADD R1, R2, R3      ; "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
 HALT                ; terminate
 ```
 
+The assembled binary looks like [simple.bin](./test/simple/simple.bin), *note the `HALT` instruction at the end*:
+```log
+01000011001000001011111011101111                ; LI R2, "0x0000 BEEF"
+01000100001100001101111010101101                ; LUI R3, "0xDEAD 0000"
+01110001000100100011000000000000                ; ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
+00000001000000000000000000000000                ; terminate
+```
+
+Running the simulator with the `-b` flag for binary will net the following core dump. By convention, the core is dumped to `STDOUT` on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). Pay attention to the following output:
+- line 1: `clk` - the 0-indexed clock number, indicating the state on the falling edge of the `CLK`-th clock.
+- line 2: `disassembly` - the executed binary instruction disassembled back into its original assembly instruction string
+- line 3/4: `GPRS` - general purpose registers
+  - GPR 14 is the link register, GPR 15 is the stack pointer, here printed in reverse because `SP` is typically more analyzed
+- line 5: `SPRS` - special purpose registers
+  - PC and IR are internal to the CPU core, `SP` and `LR` are GPRS 15, 14 respectively
+- line 6: `FLAGS` - post-instruction behavior indicators. 8-bit
+- line 7+: `MEM`: the text `(5 ~[PC-1]@0x2)` means "5 addreses around PC - 1, which is memory address 0x2 right now"
+
+*NOTE*: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the *last* instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
+
 ```bash
-$ ./bin/main -c -b test/simple/simple.bin
+$ make
+$ ./bin/main -b test/simple/simple.bin
 INFO: setup
 INFO: running
-    CLK 0
-    "LI R2, 48879"
-    GPRS: R0 : 0x00000000 | R1 : 0x00000000 | R2 : 0x0000beef | R3 : 0x00000000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
-          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
-    SPRS: PC: 0x00000001 | IR: 0x4320beef | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
-    MEM (5 ~[PC-1]@0x0):
-        addr        contents
-        0x00000004  0x00000000
-        0x00000003  0x01000000
-        0x00000002  0x71123000
-        0x00000001  0x4430dead
-        0x00000000  0x4320beef
-    CLK 1
-    "LUI R3, 57005"
-    GPRS: R0 : 0x00000000 | R1 : 0x00000000 | R2 : 0x0000beef | R3 : 0xdead0000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
-          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
-    SPRS: PC: 0x00000002 | IR: 0x4430dead | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
-    MEM (5 ~[PC-1]@0x1):
-        addr        contents
-        0x00000004  0x00000000
-        0x00000003  0x01000000
-        0x00000002  0x71123000
-        0x00000001  0x4430dead
-        0x00000000  0x4320beef
-    CLK 2
+    CLK 3
     "ADD R1, R2, R3"
     GPRS: R0 : 0x00000000 | R1 : 0xdeadbeef | R2 : 0x0000beef | R3 : 0xdead0000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
-          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000000 |
-    SPRS: PC: 0x00000003 | IR: 0x71123000 | FLAGS: 0x00000000 - Z: 0 | C: 0 | O: 0
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000400 |
+    SPRS: PC : 0x00000003 | IR : 0x71123000 | SP : 0x00000400 | LR : 0x00000000 |
+    FLAG:      0x00       |   Z: 0          |   C: 0          |   O: 0          |
     MEM (5 ~[PC-1]@0x2):
         addr        contents
         0x00000004  0x00000000
@@ -177,55 +208,51 @@ INFO: running
 INFO: teardown
 ```
 
+## Factorial 8
+Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output. Lets run and see if we get R1 = 40320 or `0x9D80`.
+
+
+```bash
+$ make
+$ ./bin/main -b test/factorial8/factorialof8.bin
+INFO: setup
+INFO: running
+40320    CLK 33
+    "STORE 0(R5), R1"
+    GPRS: R0 : 0x00000000 | R1 : 0x00009d80 | R2 : 0x00000008 | R3 : 0x00000008 | R4 : 0x000089d0 | R5 : 0x0000ff01 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000400 |
+    SPRS: PC : 0x00000009 | IR : 0x41510000 | SP : 0x00000400 | LR : 0x00000000 |
+    FLAG:      0x01       |   Z: 1          |   C: 0          |   O: 0          |
+    MEM (5 ~[PC-1]@0x8):
+        addr        contents
+        0x0000000a  0x00000000
+        0x00000009  0x01000000
+        0x00000008  0x41510000
+        0x00000007  0x4350ff01
+        0x00000006  0xf2230003
+INFO: teardown
+```
+
+BINGO.
+
 ## Fibonacci
 
 - recursive
 
 # Project
 
-## Authors
-
-## Statement of Work
-
-## AI Disclosure
-
-- statement of work, contribution of work
-
-## Existing Features
-
-- existing features
-
-## Missing Features
-
-- missing features
-
-# Project Features
-
-## CPU Architecture
-
-## Simulator
-
-# TODO
-
-- `[ ]` segmented programs
-- `[ ]` assembler and disassembler
-- `[ ]` logic based emulation
-- `[ ]` l2 cache (RAM)
-- `[ ]` forwarding
-- `[ ]` functional units, superscaling
-
 # Authors
 
 | Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
 | ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
 | Chris Carl          | <chris.carl@sjsu.edu>          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions      |
-| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            |                               | Example Programs, Instructions                                             |
-| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               |                               | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
+| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV`                              | CLI UI, Example Programs, Instructions                                             |
+| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`                              | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
 | Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
-| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | Example Programs, Instructions, Instructions                               |
-| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | ISA validation, ISA disassembly, Instructions                              |
+| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                               |
+| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | Assembler, Disassembler, ISA validation, Instructions                              |
 
-## AI Disclaimer
+## AI Disclosure
 
 The following files are declared to have been partially developed with the use of generative AI:
 
@@ -238,4 +265,24 @@ The following files are declared to have been partially developed with the use o
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
 - Mark Haiko
-- `test/isa/test_programs.c`
+  - `test/isa/test_programs.c`
+
+## Existing Features
+- 34 Instructions
+- 142 Test Programs
+- 6 Team Members
+- `~50` commits
+- CPU Core and most instructions were developed *without the use of generative AI*
+
+## Missing Features
+See [TODO.md](./TODO.md)
+
+- `[ ]` explicit memory regions dump
+- `[ ]` segmented programs
+- `[ ]` logic gate-based emulation
+- `[ ]` forwarding
+- `[ ]` functional units, superscaling
+- `[ ]` multi-level caching (RAM)
+- `[ ]` virtual memory
+- `[ ]` TLB
+- `[ ]` C compiler

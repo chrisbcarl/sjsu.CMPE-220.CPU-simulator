@@ -1,21 +1,42 @@
+# TOC
+
+- project overview
+- architecture
+  - diagram
+  - instruction encoding
+- setup
+- programs
+  - simple
+  - factorial8
+  - recursive
+- project
+  - authors
+  - statement of work, contribution of work
+  - existing features
+  - missing features
+
+
+
 # Bugs
 
 - `[ ]` ISA_TABLE not filled (confirm ALL INSTRUCTIONS IMPLEMENTED after merging everyone)
 
-- `[x]` unhalt (once halted, can't unhalt)
 
 # Optional
 
 - `[ ]` Move definitions and implementation to own files?
 
-# Phases
+# Features
 
+- `[ ]` explicit memory regions dump
 - `[ ]` segmented programs
-- `[ ]` assembler and disassembler
-- `[ ]` logic based emulation
-- `[ ]` l2 cache (RAM)
+- `[ ]` logic gate-based emulation
 - `[ ]` forwarding
 - `[ ]` functional units, superscaling
+- `[ ]` multi-level caching (RAM)
+- `[ ]` virtual memory
+- `[ ]` TLB
+- `[ ]` C compiler
 
 Contributors
 

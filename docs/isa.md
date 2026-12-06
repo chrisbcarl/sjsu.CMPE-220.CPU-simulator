@@ -23,10 +23,10 @@
 Well written programs will adhere to the following conventions:
 
 1. `HALT` - terminate a program with this instruction, opcode `0x01`
-   - invoke `core_run` with a specified number of cycles if included in a C program.
+  - invoke `core_run` with a specified number of cycles if included in a C program.
 2. `RAMSIZE` - programs should be under this size
-   - `JUMP` outside of this range is guarded against.
-   - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
+  - `JUMP` outside of this range is guarded against by the CPU core
+  - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
 
 # New Instruction?
 
@@ -86,8 +86,8 @@ bit:   7     6  5     4     3  2  1  0
 | X           | `NOP`   | `NOP`                | —    | 0   | 0   | 0   | 0   | `0x00` | do nothing                     | —     |
 | X           | `HALT`  | `HALT`               | —    | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1     | —     |
 | X           | `RET`   | `RET`                | —    | 1   | 0   | 0   | 0   | `0x80` | PC ← LR                        | —     |
-|             | `PUSH`  | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP ← SP − 1; mem[SP] ← rd      | —     |
-|             | `POP`   | `POP rd`             | R    | 0   | 1   | 0   | 1   | `0x21` | rd ← mem[SP]; SP ← SP + 1      | —     |
+| X           | `PUSH`  | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP ← SP − 1; mem[SP] ← rd      | —     |
+| X           | `POP`   | `POP rd`             | R    | 0   | 1   | 0   | 1   | `0x21` | rd ← mem[SP]; SP ← SP + 1      | —     |
 | X           | `JUMP`  | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC ← address                   | —     |
 | X           | `JR`    | `JR rd`              | R    | 1   | 1   | 0   | 1   | `0xA1` | PC ← rd                        | —     |
 | X           | `CALL`  | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR ← PC; PC ← address          | —     |
@@ -122,30 +122,42 @@ bit:   7     6  5     4     3  2  1  0
 
 ### Via `print_isa_table` in `test_isa.c`
 
-| Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |
-| ----- | ------------------ | ---- | --- | --- | --- | --- | ------ | ----- |
-| NOP   | NOP                | N    | 0   | 0   | 0   | 0   | 0x00   | -     |
-| HALT  | HALT               | N    | 0   | 0   | 0   | 1   | 0x01   | -     |
-| POP   | POP R%u            | R    | 0   | 1   | 0   | 1   | 0x21   | -     |
-| LOAD  | LOAD R%u, %u(R%u)  | I    | 0   | 2   | 0   | 0   | 0x40   | -     |
-| STORE | STORE %u(R%u), R%u | I    | 0   | 2   | 0   | 1   | 0x41   | -     |
-| MOV   | MOV R%u, R%u       | R    | 0   | 2   | 0   | 2   | 0x42   | -     |
-| LI    | LI R%u, %u         | I    | 0   | 2   | 0   | 3   | 0x43   | -     |
-| LUI   | LUI R%u, %u        | I    | 0   | 2   | 0   | 4   | 0x44   | -     |
-| NOT   | NOT R%u, R%u       | R    | 0   | 2   | 1   | 0   | 0x50   | Z     |
-| NEG   | NEG R%u, R%u       | R    | 0   | 2   | 1   | 1   | 0x51   | Z C O |
-| CMP   | CMP R%u, R%u, R%u  | R    | 0   | 3   | 1   | 0   | 0x70   | Z     |
-| ADD   | ADD R%u, R%u, R%u  | R    | 0   | 3   | 1   | 1   | 0x71   | Z C O |
-| SUB   | SUB R%u, R%u, R%u  | R    | 0   | 3   | 1   | 2   | 0x72   | Z C O |
-| MUL   | MUL R%u, R%u, R%u  | R    | 0   | 3   | 1   | 3   | 0x73   | Z     |
-| DIV   | DIV R%u, R%u, R%u  | R    | 0   | 3   | 1   | 4   | 0x74   | Z     |
-| ADDI  | ADDI R%u, R%u, %d  | I    | 0   | 3   | 1   | 5   | 0x75   | Z C O |
-| BEQ   | BEQ R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 0   | 0xF0   | Z     |
-| BNQ   | BNQ R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 1   | 0xF1   | Z     |
-| BLT   | BLT R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 2   | 0xF2   | Z     |
-| BGT   | BGT R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 3   | 0xF3   | Z     |
-| BLE   | BLE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 4   | 0xF4   | Z     |
-| BGE   | BGE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 5   | 0xF5   | Z     |
+|Instr |Syntax                |Type|jmp|ops|alu|ins|Opcode|Flags|
+|------|----------------------|----|---|---|---|---|------|-----|
+|NOP   |NOP                   |N   |0  |0  |0  |0  |0x00  |-    |
+|HALT  |HALT                  |N   |0  |0  |0  |1  |0x01  |-    |
+|PUSH  |PUSH R%u              |R   |0  |1  |0  |0  |0x20  |-    |
+|POP   |POP R%u               |R   |0  |1  |0  |1  |0x21  |-    |
+|LOAD  |LOAD R%u, %u(R%u)     |I   |0  |2  |0  |0  |0x40  |-    |
+|STORE |STORE %u(R%u), R%u    |I   |0  |2  |0  |1  |0x41  |-    |
+|MOV   |MOV R%u, R%u          |R   |0  |2  |0  |2  |0x42  |-    |
+|LI    |LI R%u, %u            |I   |0  |2  |0  |3  |0x43  |-    |
+|LUI   |LUI R%u, %u           |I   |0  |2  |0  |4  |0x44  |-    |
+|NOT   |NOT R%u, R%u          |R   |0  |2  |1  |0  |0x50  |Z    |
+|NEG   |NEG R%u, R%u          |R   |0  |2  |1  |1  |0x51  |Z C O|
+|CMP   |CMP R%u, R%u, R%u     |R   |0  |3  |1  |0  |0x70  |Z    |
+|ADD   |ADD R%u, R%u, R%u     |R   |0  |3  |1  |1  |0x71  |Z C O|
+|SUB   |SUB R%u, R%u, R%u     |R   |0  |3  |1  |2  |0x72  |Z C O|
+|MUL   |MUL R%u, R%u, R%u     |R   |0  |3  |1  |3  |0x73  |Z    |
+|DIV   |DIV R%u, R%u, R%u     |R   |0  |3  |1  |4  |0x74  |Z    |
+|ADDI  |ADDI R%u, R%u, %d     |I   |0  |3  |1  |5  |0x75  |Z C O|
+|AND   |AND R%u, R%u, R%u     |R   |0  |3  |1  |9  |0x79  |Z    |
+|OR    |OR R%u, R%u, R%u      |R   |0  |3  |1  |10 |0x7A  |Z    |
+|XOR   |XOR R%u, R%u, R%u     |R   |0  |3  |1  |11 |0x7B  |Z    |
+|SL    |SL R%u, R%u, R%u      |R   |0  |3  |1  |12 |0x7C  |Z    |
+|SR    |SR R%u, R%u, R%u      |R   |0  |3  |1  |13 |0x7D  |Z    |
+|SLA   |SLA R%u, R%u, R%u     |R   |0  |3  |1  |14 |0x7E  |Z    |
+|SRA   |SRA R%u, R%u, R%u     |R   |0  |3  |1  |15 |0x7F  |Z    |
+|RET   |RET                   |N   |1  |0  |0  |0  |0x80  |-    |
+|JUMP  |JUMP %x               |J   |1  |1  |0  |0  |0xA0  |-    |
+|JR    |JR  R%u               |R   |1  |1  |0  |1  |0xA1  |-    |
+|CALL  |CALL %x               |J   |1  |1  |0  |2  |0xA2  |-    |
+|BEQ   |BEQ R%u, R%u, 0x%x    |I   |1  |3  |1  |0  |0xF0  |Z    |
+|BNQ   |BNQ R%u, R%u, 0x%x    |I   |1  |3  |1  |1  |0xF1  |Z    |
+|BLT   |BLT R%u, R%u, 0x%x    |I   |1  |3  |1  |2  |0xF2  |Z    |
+|BGT   |BGT R%u, R%u, 0x%x    |I   |1  |3  |1  |3  |0xF3  |Z    |
+|BLE   |BLE R%u, R%u, 0x%x    |I   |1  |3  |1  |4  |0xF4  |Z    |
+|BGE   |BGE R%u, R%u, 0x%x    |I   |1  |3  |1  |5  |0xF5  |Z    |
 
 ### Original, Sorted by Opcode Ascending
 

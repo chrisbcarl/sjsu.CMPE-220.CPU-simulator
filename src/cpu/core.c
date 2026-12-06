@@ -759,7 +759,7 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
         printf("R%-2zu: 0x%08x | ", i, id_s.registers[i]);
     }
     printf("\n    SPRS: PC : 0x%08x | IR : 0x%08x | SP : 0x%08x | LR : 0x%08x |", if_s.pc, FDbus.ir, id_s.registers[ISA_REG_SP], id_s.registers[ISA_REG_LR]);
-    printf("\n    FLAG:      0x%08x |   Z: %01d          |   C: %01d          |   O: %01d          |", id_s.flags, FLAG_Z_OF(id_s.flags), FLAG_C_OF(id_s.flags), FLAG_O_OF(id_s.flags));
+    printf("\n    FLAG:      0x%02x       |   Z: %01d          |   C: %01d          |   O: %01d          |", id_s.flags, FLAG_Z_OF(id_s.flags), FLAG_C_OF(id_s.flags), FLAG_O_OF(id_s.flags));
 
     // memory dump (sliding window of total_addresses around PC)
     uint32_t pc = if_s.pc - 1;  // by now, the clock has already advanced the PC += 1 already, so
@@ -824,7 +824,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         int res = core_cycle();
         if (dump_every_clock) core_dump(clk, addresses_around_pc);
         if (res == -1) {
-            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc - 1, clk);
+            fprintf(stderr, "WARN: HALT encountered at addr '%u', clock %u!\n", if_s.pc - 1, clk);
             core_dump(clk, addresses_around_pc);
             return res;
         } else if (res != 0) {
@@ -840,18 +840,18 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         // checks if instruction that just ran was NOP, because PC is already incremented
         if (RAM[if_s.pc - 1] == 0) {
 #if RUNAWAY_DEBUG
-            fprintf(stderr, "RUNAWAY: start: %u\n", RAM[if_s.pc]);
+            fprintf(stderr, "WARN: RUNAWAY starting at %u\n", RAM[if_s.pc]);
 #endif
             int real_instructions = 0;
             for (int i = -1; i < 20; ++i) {
                 if (RAM[if_s.pc + i] != 0)
                     real_instructions++;
 #if RUNAWAY_DEBUG
-                fprintf(stderr, "RUNAWAY: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
+                fprintf(stderr, "WARN: RUNAWAY %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
 #endif
             }
             if (real_instructions == 0) {
-                fprintf(stderr, "RUNAWAY: run-on detected, program stopped\n");
+                fprintf(stderr, "WARN: RUNAWAY detected, program stopped\n");
                 return -2;
             }
         }

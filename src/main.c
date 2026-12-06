@@ -280,7 +280,7 @@ static int load_bin_file(const char* path) {
         line_number++;
 
         if (strchr(line, '\n') == NULL && !feof(file)) {
-            fprintf(stderr, "%s:%zu: line is too long\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: line is too long\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
@@ -290,13 +290,13 @@ static int load_bin_file(const char* path) {
         if (result == 0) continue;
 
         if (result < 0) {
-            fprintf(stderr, "%s:%zu: expected a 32-bit instruction\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: expected a 32-bit instruction\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
 
         if (word_count == RAMSIZE) {
-            fprintf(stderr, "%s:%zu: program exceeds RAM capacity\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: program exceeds RAM capacity\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
@@ -308,7 +308,7 @@ static int load_bin_file(const char* path) {
         perror(path);
         status = EXIT_FAILURE;
     } else if (status == EXIT_SUCCESS && word_count == 0) {
-        fprintf(stderr, "%s: no instructions found\n", path);
+        fprintf(stderr, "ERROR: %s: no instructions found\n", path);
         status = EXIT_FAILURE;
     }
 

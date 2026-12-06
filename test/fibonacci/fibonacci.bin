@@ -1,7 +1,7 @@
                                         ; 2026-12-01 - Chris Carl - fibonacci.bin - HALT to explicitly terminate program
                                         ; 2026-12-01 - Chris Carl - fibonacci.bin - first blush at it, not EXACTLY sure if it runs correctly...
                                         ;
-0x00000000                              ; main:  (0x0000)
+; 0x00000000                            ; main:  (0x0000)
 01000011 0000 0000 0000 0000 0000 0100  ;     li      r0, 4       ; N
 01000011 0001 0000 0000 0000 0000 0000  ;     li      r1, 0       ; result
 00100000 0000 0000 0000 0000 0000 0000  ;     push    r0          ; for restoring original N later
@@ -13,7 +13,7 @@
                                         ; ; r0 has N
                                         ; ; r1 is solution/accumulator
                                         ; ; r2 is temp
-7:                                      ; fib:  (0x0100)
+; 7:                                    ; fib:  (0x0100)
 00100001 0000 0000 0000 0000 0000 0000  ;     pop     r0
                                         ;
 01000011 0010 0000 0000 0000 0000 0000  ;     li      r2, 0
@@ -32,15 +32,15 @@
 10100010 0000 0000 0000 0000 0000 0111  ;     call    fib             ; fib(N-1)  ; LR prev pushed to instr stack, LR = line 31
 10000000 0000 0000 0000 0000 0000 0000  ;     ret                     ; jump to current LR, LR popped from instr stack, could be ommitted since it'll fall through to fib_0 anyway
                                         ;
-19:                                     ; fib_0:  (0x0200)
+; 19:                                   ; fib_0:  (0x0200)
 01000011 0010 0000 0000 0000 0000 0000  ;     li      r2, 0           ; ommittable, fib(0) adds nothing, but fits the pattern
 01110001 0001 0001 0010 0000 0000 0000  ;     add     r1, r1, r2
 10000000 0000 0000 0000 0000 0000 0000  ;     ret                     ; jump to current LR, LR popped from instr stack
                                         ;
-22:                                     ; fib_1:  (0x0300)
+; 22:                                   ; fib_1:  (0x0300)
 01000011 0010 0000 0000 0000 0000 0001  ;     li      r2, 1           ; omittable, r2 is already 1 by now
 01110001 0001 0001 0010 0000 0000 0000  ;     add     r1, r1, r2
 10000000 0000 0000 0000 0000 0000 0000  ;     ret                     ; jump to current LR, LR popped from instr stack
                                         ;
-25:                                     ; end:  (0x0400)
+; 25:                                   ; end:  (0x0400)
 00000001 0000 0000 0000 0000 0000 0000  ;     halt
