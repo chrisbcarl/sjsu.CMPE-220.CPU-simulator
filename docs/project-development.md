@@ -28,7 +28,7 @@ choco install mingw -y
 
 # restart the terminal (non-admin)
 # build n run
-.\build.ps1
+.\Makefile.ps1
 
 wsl make  # alternative
 ```
@@ -44,4 +44,7 @@ sudo apt install build-essential -y
 
 # build n run
 make -f ./Makefile
+make all
+make test
+make apps
 ```

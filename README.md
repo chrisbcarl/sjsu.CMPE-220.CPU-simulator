@@ -38,7 +38,7 @@ These are the fundamental documents to help familiarize yourself with this proje
 - [Assembler / Disassembler](./docs/assembler-disassembler.md)
 - [Instruction Set Architecture](./docs/isa.md)
 - [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
-- [Project Development Guide](./docs/development.md)
+- [Project Development Guide](./docs/project-development.md)
 
 # Project Overview
 
@@ -82,20 +82,20 @@ The `fetch` stage is our entrypoint and should be yours for the diagram as well.
 
 ISA is a mapping of assembly-like instructions to their opcode. These opcodes are decoded by our simulator and the corresponding behavior or "instruction" is performed. Below are select excerpts of our ISA to illustrate the breadth of implementation while the full can be investigated at [ISA](./docs/isa.md).
 
-| Implemented | Instr  | Syntax               | Type | jmp | ops | alu | ins | Opcode | Operation                       | Flags |
-| ----------- | ------ | -------------------- | ---- | --- | --- | --- | --- | ------ | ------------------------------- | ----- |
-| X           | `NOP`  | `NOP`                |      | 0   | 0   | 0   | 0   | `0x00` | do nothing                      |       |
-| X           | `HALT` | `HALT`               |      | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1      |       |
-| X           | `PUSH` | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP <- SP - 1; mem[SP] <- rd     |       |
-| X           | `LOAD` | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd <- mem[rs1 + imm]            |       |
-| X           | `LI`   | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd <- imm (zero-extended)       |       |
-| X           | `NOT`  | `NOT rd, rs1`        | R    | 0   | 2   | 1   | 0   | `0x50` | rd <- ~rs1                      | Z     |
-| X           | `CMP`  | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd <- (rs1 - rs2 != 0) ? 1 : 0  | Z     |
-| X           | `ADD`  | `ADD rd, rs1, rs2`   | R    | 0   | 3   | 1   | 1   | `0x71` | rd <- rs1 + rs2                 | Z C O |
-| X           | `ADDI` | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd <- rs1 + imm (sign-extended) | Z C O |
-| X           | `JUMP` | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC <- address                   |       |
-| X           | `CALL` | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR <- PC; PC <- address         |       |
-| X           | `BEQ`  | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC <- imm          | Z     |
+| Instr  | Syntax               | Type | jmp | ops | alu | ins | Opcode | Operation                       | Flags |
+| ------ | -------------------- | ---- | --- | --- | --- | --- | ------ | ------------------------------- | ----- |
+| `NOP`  | `NOP`                |      | 0   | 0   | 0   | 0   | `0x00` | do nothing                      |       |
+| `HALT` | `HALT`               |      | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1      |       |
+| `PUSH` | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP <- SP - 1; mem[SP] <- rd     |       |
+| `LOAD` | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd <- mem[rs1 + imm]            |       |
+| `LI`   | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd <- imm (zero-extended)       |       |
+| `NOT`  | `NOT rd, rs1`        | R    | 0   | 2   | 1   | 0   | `0x50` | rd <- ~rs1                      | Z     |
+| `CMP`  | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd <- (rs1 - rs2 != 0) ? 1 : 0  | Z     |
+| `ADD`  | `ADD rd, rs1, rs2`   | R    | 0   | 3   | 1   | 1   | `0x71` | rd <- rs1 + rs2                 | Z C O |
+| `ADDI` | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd <- rs1 + imm (sign-extended) | Z C O |
+| `JUMP` | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC <- address                   |       |
+| `CALL` | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR <- PC; PC <- address         |       |
+| `BEQ`  | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC <- imm          | Z     |
 
 # Setup
 
@@ -248,22 +248,11 @@ The assembled binary looks like [simple.bin](./test/simple/simple.bin), _note th
 00000001000000000000000000000000                ; terminate
 ```
 
-Running the simulator with the `-b` flag for binary will net the following core dump. By convention, the core is dumped to `STDOUT` on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). Pay attention to the following output:
-
-- line 1: `clk` - the 0-indexed clock number, indicating the state on the falling edge of the `CLK`-th clock.
-- line 2: `disassembly` - the executed binary instruction disassembled back into its original assembly instruction string
-- line 3/4: `GPRS` - general purpose registers
-  - GPR 14 is the link register, GPR 15 is the stack pointer, here printed in reverse because `SP` is typically more analyzed
-- line 5: `SPRS` - special purpose registers
-  - PC and IR are internal to the CPU core, `SP` and `LR` are GPRS 15, 14 respectively
-- line 6: `FLAGS` - post-instruction behavior indicators. 8-bit
-- line 7+: `MEM`: the text `(5 ~[PC-1]@0x2)` means "5 addreses around PC - 1, which is memory address 0x2 right now"
-
-_NOTE_: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the _last_ instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
+Running the simulator with the `-b` flag for binary and `-d` to print a core dump every clock will net the following output.
 
 ```bash
 $ make
-$ ./bin/main -b test/simple/simple.bin
+$ ./bin/main -d -b test/simple/simple.bin
 INFO: setup
 INFO: running
     CLK 3
@@ -286,6 +275,19 @@ INFO: running
         0x000003fb  0x00000000
 INFO: teardown
 ```
+
+- line 1: `clk` - the 0-indexed clock number, indicating the state on the falling edge of the `CLK`-th clock.
+- line 2: `disassembly` - the executed binary instruction disassembled back into its original assembly instruction string
+- line 3/4: `GPRS` - general purpose registers
+  - GPR 14 is the link register, GPR 15 is the stack pointer, here printed in reverse because `SP` is typically more analyzed
+- line 5: `SPRS` - special purpose registers
+  - PC and IR are internal to the CPU core, `SP` and `LR` are GPRS 15, 14 respectively
+- line 6: `FLAGS` - post-instruction behavior indicators. 8-bit
+- line 7+: `MEM`: the text `(5 ~[PC-1]@0x2)` means "5 addreses around PC - 1, which is memory address 0x2 right now"
+
+_NOTE_: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the _last_ instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
+
+**NOTE:** By convention, the core is dumped to `STDOUT` *only* on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). The `-d` flag enables dumping every clock while the rest of the sample program analysis does not use `-d` since there would be too much output.
 
 ### Factorial 8
 

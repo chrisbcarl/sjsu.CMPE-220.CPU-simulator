@@ -18,49 +18,6 @@
 
 32-bit instructions, 16 registers (`R0`-`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
-## Binary Program Expectations
-
-Well written programs will adhere to the following conventions:
-
-1. `HALT` - terminate a program with this instruction, opcode `0x01`
-
-- invoke `core_run` with a specified number of cycles if included in a C program.
-
-2. `RAMSIZE` - programs should be under this size
-
-- `JUMP` outside of this range is guarded against by the CPU core
-- **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
-
-# New Instruction?
-
-Implement in these areas:
-
-- [`src/cpu/isa.c`](../src/cpu/isa.c)
-  - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
-  - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
-    - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
-- [`test/unit-tests/test_isa.c`](../test/unit-tests/test_isa.c)
-  - `valid_instructions` add examples of instructions and what their word should be.
-    - _NOTE:_ just as much a test case for the simulator as it is for the developer
-- [`docs/isa.md`](../docs/isa.md)
-  - `## Instructions` mark as implemented
-  - `## Instructions by Opcode` copy output from test case and verify that its the same
-- [`src/cpu/core.c`](../src/cpu/core.c)
-  - `decode`: will definitely need to be logically altered to accomodate your new instruction.
-    - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
-    - if it does alter memory, make sure you set the control signals here
-  - `execute`: if your instruction is arithmetic or logical, you'll _definitely_ need to modify at least the ALU switch statement.
-  - `memory`: if your instruction alters memory
-    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
-  - `writeback`: if your instruction alters registers
-    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
-- [`test/unit-tests/test_programs.c`](../test/unit-tests/test_programs.c)
-  - main under `tps[]`
-    - create a new test program that runs through some examples of your instructions.
-    - make sure to create different test programs for checking the range of flags and input options
-- [`src/main.c`](../src/main.c)
-  - got a really spicy program? make that the default it loads with!
-
 ## Instruction formats
 
 |Type |31-24 |23-20 |19-16 |15-12 |11-0 |variant|
@@ -121,9 +78,70 @@ bit:   7     6  5     4     3  2  1  0
 | X           | `BLE`   | `BLE rd, rs1, label` | I    | 1   | 3   | 1   | 4   | `0xF4` | if rd <= rs1: PC <- imm         | Z     |
 | X           | `BGE`   | `BGE rd, rs1, label` | I    | 1   | 3   | 1   | 5   | `0xF5` | if rd >= rs1: PC <- imm         | Z     |
 
-## Instructions by Opcode
 
-### Via `print_isa_table` in `test_isa.c`
+
+## New Instruction?
+
+Implement in these areas:
+
+- [`src/cpu/isa.c`](../src/cpu/isa.c)
+  - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
+  - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
+    - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
+- [`test/unit-tests/test_isa.c`](../test/unit-tests/test_isa.c)
+  - `valid_instructions` add examples of instructions and what their word should be.
+    - _NOTE:_ just as much a test case for the simulator as it is for the developer
+- [`docs/isa.md`](../docs/isa.md)
+  - `## Instructions` mark as implemented
+  - `## Instructions by Opcode` copy output from test case and verify that its the same
+- [`src/cpu/core.c`](../src/cpu/core.c)
+  - `decode`: will definitely need to be logically altered to accomodate your new instruction.
+    - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
+    - if it does alter memory, make sure you set the control signals here
+  - `execute`: if your instruction is arithmetic or logical, you'll _definitely_ need to modify at least the ALU switch statement.
+  - `memory`: if your instruction alters memory
+    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
+  - `writeback`: if your instruction alters registers
+    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
+- [`test/unit-tests/test_programs.c`](../test/unit-tests/test_programs.c)
+  - main under `tps[]`
+    - create a new test program that runs through some examples of your instructions.
+    - make sure to create different test programs for checking the range of flags and input options
+- [`src/main.c`](../src/main.c)
+  - got a really spicy program? make that the default it loads with!
+
+## Validation and disassembly
+
+The legacy `isa_disassemble` supports `HALT`, `NOP`, `ADD`, `POP` and `LOAD`.
+Other opcodes use its unsupported fallback. `LOAD` displays the raw 16-bit offset in decimal.
+The newer `isa_disassemble_2` also formats `SUB`, `MUL`, `DIV` and `ADDI`;
+`ADDI` prints a signed decimal immediate.
+
+## Arithmetic behavior (#40)
+
+- `SUB` sets C when it needs a borrow (`rs1 < rs2`); O reports signed overflow.
+- `MUL` keeps the low 32 bits. `DIV` divides unsigned values and discards the remainder.
+  Both update Z and preserve the other flags. Division by zero fails in execute (stage 3).
+- `ADDI` sign-extends its 16-bit immediate and updates Z, C and O like ADD.
+
+## Memory behavior (#46)
+
+- `LOAD`, `STORE` and `MOV` preserve flags. The existing operand formatting also handles them in `isa_disassemble_2`.
+- LOAD/STORE offsets are unsigned 16-bit word offsets. Address overflow fails in decode (stage 2); out-of-range RAM access fails in memory (stage 4), before write-back.
+- STORE to `0xFF00` prints the low byte as a character; `0xFF01` prints a signed 32-bit integer. LOAD cannot read these output addresses.
+
+Run the focused checks:
+
+```sh
+mkdir -p bin
+cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c test/unit-tests/test_isa.c -o bin/test_isa
+./bin/test_isa
+cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
+./bin/test_programs
+```
+
+# Instructions Extra Info
+## Instructions by Opcode - via `print_isa_table` in `test_isa.c`
 
 | Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |
 | ----- | ------------------ | ---- | --- | --- | --- | --- | ------ | ----- |
@@ -162,7 +180,7 @@ bit:   7     6  5     4     3  2  1  0
 | BLE   | BLE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 4   | 0xF4   | Z     |
 | BGE   | BGE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 5   | 0xF5   | Z     |
 
-### Original, Sorted by Opcode Ascending
+## Original, Sorted by Opcode Ascending
 
 | Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |
 | ----- | ------------------ | ---- | --- | --- | --- | --- | ------ | ----- |
@@ -200,33 +218,3 @@ bit:   7     6  5     4     3  2  1  0
 | BGT   | BGT rd, rs1, label | I    | 1   | 3   | 1   | 3   | 0xF3   | Z     |
 | BLE   | BLE rd, rs1, label | I    | 1   | 3   | 1   | 4   | 0xF4   | Z     |
 | BGE   | BGE rd, rs1, label | I    | 1   | 3   | 1   | 5   | 0xF5   | Z     |
-
-## Validation and disassembly
-
-The legacy `isa_disassemble` supports `HALT`, `NOP`, `ADD`, `POP` and `LOAD`.
-Other opcodes use its unsupported fallback. `LOAD` displays the raw 16-bit offset in decimal.
-The newer `isa_disassemble_2` also formats `SUB`, `MUL`, `DIV` and `ADDI`;
-`ADDI` prints a signed decimal immediate.
-
-## Arithmetic behavior (#40)
-
-- `SUB` sets C when it needs a borrow (`rs1 < rs2`); O reports signed overflow.
-- `MUL` keeps the low 32 bits. `DIV` divides unsigned values and discards the remainder.
-  Both update Z and preserve the other flags. Division by zero fails in execute (stage 3).
-- `ADDI` sign-extends its 16-bit immediate and updates Z, C and O like ADD.
-
-## Memory behavior (#46)
-
-- `LOAD`, `STORE` and `MOV` preserve flags. The existing operand formatting also handles them in `isa_disassemble_2`.
-- LOAD/STORE offsets are unsigned 16-bit word offsets. Address overflow fails in decode (stage 2); out-of-range RAM access fails in memory (stage 4), before write-back.
-- STORE to `0xFF00` prints the low byte as a character; `0xFF01` prints a signed 32-bit integer. LOAD cannot read these output addresses.
-
-Run the focused checks:
-
-```sh
-mkdir -p bin
-cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c test/unit-tests/test_isa.c -o bin/test_isa
-./bin/test_isa
-cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/cpu/isa.c src/cpu/core.c test/unit-tests/test_programs.c -o bin/test_programs
-./bin/test_programs
-```

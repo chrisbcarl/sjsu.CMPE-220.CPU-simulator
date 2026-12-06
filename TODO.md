@@ -1,23 +1,4 @@
-# TOC
-
-- project overview
-- architecture
-  - diagram
-  - instruction encoding
-- setup
-- programs
-  - simple
-  - factorial8
-  - recursive
-- project
-  - authors
-  - statement of work, contribution of work
-  - existing features
-  - missing features
-
 # Bugs
-
-- `[ ]` ISA_TABLE not filled (confirm ALL INSTRUCTIONS IMPLEMENTED after merging everyone)
 
 # Optional
 
@@ -45,11 +26,10 @@ Contributors
 - Bageldorf
 - sriharsha8000
 
-```bash
-make && ./bin/main -c -b test/simple/simple.bin
-```
 
-# CPU Design
+# Grading Rubrics
+
+## CPU Design
 
 This is a team assignment. Only one submission per team, please!
 
@@ -69,7 +49,13 @@ Add a page describing (tersely, in two to three sentences each) each team member
 
 All programming must be in C. Create a zip file of your code and submit it. Create a ReadMe file explaining how to compile and run your program and include it in the zip file.
 
-# Program Layout & Execution
+| Criteria | Ratings | Pts |
+| --- | --- | --- |
+| This criterion is linked to a Learning Outcome  It works  \_2676 Code submitted in a zip file is easy to compile and run. It clearly shows how memory changed through program execution at every step. Code and example are easy to understand. ReadMe file shows how to compile and run the program.  threshold:  pts  Range  [Edit criterion description](#) | 50 to >25.0 pts Excellent It runs smoothly and shows memory content in binary and ASCII. blank  25 to >0.0 pts Average Not great! Code had to be tweaked to get it to running. Instructions to run it were not clear. \_9558  0 to >0 pts Poor/Late It simply didn't run. It was submitted late. Poor work! blank\_2  This area will be used by the assessor to leave comments related to this criterion. | pts  / 50 pts  --  [Additional Comments](# "Additional Comments") |
+| This criterion is linked to a Learning Outcome  Organization & Presentation  \_3750 Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated.  threshold:  pts  Range  [Edit criterion description](#) | 50 to >25.0 pts Excellent Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated \_3617  25 to >0.0 pts Average File, code and document organization is a bit difficult ot figure out. Team member contributions are vaguely stated (for ex: "organized code," "wrote design,") and not specific \_1061  0 to >0 pts Poor/Late Organization and presentations are poor. Sloppy work. Poor/Late \_4129  This area will be used by the assessor to leave comments related to this criterion. | pts  / 50 pts  --  [Additional Comments](# "Additional Comments") |
+| This criterion is linked to a Learning Outcome  Description of criterion     threshold: 5 pts  Range  [Edit criterion description](#) [Delete criterion row](#) | 5 to >0 pts Full Marks  blank  0 to >0 pts No Marks  blank\_2  This area will be used by the assessor to leave comments related to this criterion. | pts  / 5 pts  --  [Additional Comments](# "Additional Comments") |
+
+## Program Layout & Execution
 
 This is a team assignment. Only one submission per team, please!
 
@@ -88,3 +74,9 @@ Submission should be in the form of a neatly formatted pdf. A title page should 
 Add a separate page describing (tersely in two to three sentences each) each team member's contribution to the project. Team members may be randomly selected to explain how all or parts of the code work.
 
 All programming must be in C. Put together all of your code in a zip file and submit it. Include a ReadMe file explaining how to compile and run the program.
+
+| Criteria | Ratings | Pts |
+| --- | --- | --- |
+| This criterion is linked to a Learning Outcome  It works  \_2676 Code works as submitted. ReadMe file explains clearly how to compile and run the program. Output is easy to read and understand.  threshold:  pts  Range  [Edit criterion description](#) | 50 to >25.0 pts Excellent Code runs the very first time it is compiled and executed. Output is easy to read and understand. \_9558  25 to >0.0 pts Average Code needs to be tweaked before it runs. Output not easy to understand. 1795640797973  0 to >0 pts Poor/Late Codes doesn't run. Late submission. Poor work. 1795640832076  This area will be used by the assessor to leave comments related to this criterion. | pts  / 50 pts  --  [Additional Comments](# "Additional Comments") |
+| This criterion is linked to a Learning Outcome  Organization & Presentation  \_3750 Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated.  threshold:  pts  Range  [Edit criterion description](#) | 50 to >25.0 pts Excellent Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated \_1061  25 to >0.0 pts Average File, code and document organization is a bit difficult ot figure out. Team member contributions are vaguely stated (for ex: "organized code," "wrote design,") and not specific \_3617  0 to >0 pts Poor/Late Organization and presentations are poor. Sloppy work. Poor/Late \_4129  This area will be used by the assessor to leave comments related to this criterion. | pts  / 50 pts  --  [Additional Comments](# "Additional Comments") |
+| This criterion is linked to a Learning Outcome  Description of criterion     threshold: 5 pts  Range  [Edit criterion description](#) [Delete criterion row](#) | 5 to >0 pts Full Marks  blank  0 to >0 pts No Marks  blank\_2  This area will be used by the assessor to leave comments related to this criterion. | pts  / 5 pts  --  [Additional Comments](# "Additional Comments") |
