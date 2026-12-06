@@ -2,7 +2,30 @@
 
 CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar. It simulates a simple, custom processor that executes binary code assembled from MIPS-like assembly programs.
 
-# TOC
+<!-- # TOC
+- [Title](#sjsucmpe-220cpu-simulator)
+- [TOC](#toc)
+- [Documents](#documents)
+- [Project Overview](#project-overview)
+- [Architecture](#architecture)
+  - [Architectural Features](#architectural-features)
+  - [CPU Core Diagram](#cpu-core-diagram)
+  - [Instruction Set Architecture](#instruction-set-architecture)
+- [Setup](#setup)
+  - [Quickstart - Linux](#quickstart---linux)
+  - [Quickstart - Windows](#quickstart---windows)
+- [Programs](#programs)
+  - [Program Expectations](#program-expectations)
+  - [Program and Simulator Limitations](#program-and-simulator-limitations)
+  - [Program Examples](#program-examples)
+    - [Simple](#simple)
+    - [Factorial 8](#factorial-8)
+    - [Fibonacci](#fibonacci)
+- [Project](#project)
+  - [Authors](#authors)
+  - [AI Disclosure](#ai-disclosure)
+  - [Existing Features](#existing-features)
+  - [Missing Features](#missing-features) -->
 
 # Documents
 
@@ -149,7 +172,7 @@ Software developers will keep the following stipulations in mind:
 
 ## Program Examples
 
-### Simple Programs
+### Simple
 
 Let's demonstrate a simple program and our simulator behavior running it using [simple.bin](./test/simple/simple.bin)
 
@@ -221,7 +244,7 @@ INFO: running
 INFO: teardown
 ```
 
-## Factorial 8
+### Factorial 8
 
 Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output. Lets run and see if we get R1 = 40320 or `0x9D80`.
 
@@ -248,13 +271,13 @@ INFO: teardown
 
 BINGO.
 
-## Fibonacci
+### Fibonacci
 
 - recursive
 
 # Project
 
-# Authors
+## Authors
 
 | Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
 | ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
