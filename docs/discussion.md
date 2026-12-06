@@ -1,15 +1,15 @@
 # SR Latch
 
 - Cannonically its the first latch
-  - 2 NOR (NAND implementable but then you do !S !R)
-    - !(S|Q)=!Q
-    - !(R|!Q)=Q
-  - sequential, depends on previous value of q
-    - HAS A RACE CONDITION (S, R = 1)
-    - READING FROM WHO SET 1 FIRST...
-      - if S is set first, then read the top operation first
-      - if R is set first, then read the 2nd operation first...
-  - assume Q initialized to 0
+    - 2 NOR (NAND implementable but then you do !S !R)
+        - !(S|Q)=!Q
+        - !(R|!Q)=Q
+    - sequential, depends on previous value of q
+        - HAS A RACE CONDITION (S, R = 1)
+        - READING FROM WHO SET 1 FIRST...
+            - if S is set first, then read the top operation first
+            - if R is set first, then read the 2nd operation first...
+    - assume Q initialized to 0
 
 | Q   | !Q  | S   | R   | first            | calc        | second           | calc        | Q2  | !Q2 | Action                 |
 | --- | --- | --- | --- | ---------------- | ----------- | ---------------- | ----------- | --- | --- | ---------------------- |

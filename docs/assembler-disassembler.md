@@ -17,7 +17,7 @@ make -f ./Makefile apps  # just build the apps
 ## Behavior
 
 - never overwrites output file on error
-  - existing output files are never overwritten.
-    - Malformed input reports the file and line number
+    - existing output files are never overwritten.
+        - Malformed input reports the file and line number
 - Labels are resolved to word addresses, and comments are kept. Disassembly uses numeric branch/jump targets.
 - Instructions need a valid entry in `ISA_TABLE`; instructions still missing from that table are reported as unsupported.

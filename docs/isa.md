@@ -85,30 +85,30 @@ bit:   7     6  5     4     3  2  1  0
 Implement in these areas:
 
 - [`src/cpu/isa.c`](../src/cpu/isa.c)
-  - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
-  - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
-    - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
+    - `ISA_TABLE`: explain what string it should return for the mnemonic, its format, and whether its flags are altered
+    - `isa_operands` / `isa_disassemble_2`: just double check that the format for your specific mnemonic is handled in the switch.
+        - if you need to add something, do so in `isa_operands` first which affects `isa_disassemble_2`
 - [`test/unit-tests/test_isa.c`](../test/unit-tests/test_isa.c)
-  - `valid_instructions` add examples of instructions and what their word should be.
-    - _NOTE:_ just as much a test case for the simulator as it is for the developer
+    - `valid_instructions` add examples of instructions and what their word should be.
+        - _NOTE:_ just as much a test case for the simulator as it is for the developer
 - [`docs/isa.md`](../docs/isa.md)
-  - `## Instructions` mark as implemented
-  - `## Instructions by Opcode` copy output from test case and verify that its the same
+    - `## Instructions` mark as implemented
+    - `## Instructions by Opcode` copy output from test case and verify that its the same
 - [`src/cpu/core.c`](../src/cpu/core.c)
-  - `decode`: will definitely need to be logically altered to accomodate your new instruction.
-    - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
-    - if it does alter memory, make sure you set the control signals here
-  - `execute`: if your instruction is arithmetic or logical, you'll _definitely_ need to modify at least the ALU switch statement.
-  - `memory`: if your instruction alters memory
-    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
-  - `writeback`: if your instruction alters registers
-    - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
+    - `decode`: will definitely need to be logically altered to accomodate your new instruction.
+        - just modify what you need to and run the test cases. that ensures whatever logic change you create doesnt break anyone else's work.
+        - if it does alter memory, make sure you set the control signals here
+    - `execute`: if your instruction is arithmetic or logical, you'll _definitely_ need to modify at least the ALU switch statement.
+    - `memory`: if your instruction alters memory
+        - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
+    - `writeback`: if your instruction alters registers
+        - _NOTE:_ you shouldn't _have_ to modify it. Odds are the only modifications you need are in `decode`
 - [`test/unit-tests/test_programs.c`](../test/unit-tests/test_programs.c)
-  - main under `tps[]`
-    - create a new test program that runs through some examples of your instructions.
-    - make sure to create different test programs for checking the range of flags and input options
+    - main under `tps[]`
+        - create a new test program that runs through some examples of your instructions.
+        - make sure to create different test programs for checking the range of flags and input options
 - [`src/main.c`](../src/main.c)
-  - got a really spicy program? make that the default it loads with!
+    - got a really spicy program? make that the default it loads with!
 
 ## Validation and disassembly
 

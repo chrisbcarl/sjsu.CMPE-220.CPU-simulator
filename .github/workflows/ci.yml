@@ -36,7 +36,6 @@ jobs:
 
           # run
           find ./src ./test -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
-          find ./src ./src -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
 
           # commit
           git config --local user.name "${GITHUB_ACTOR}"
@@ -56,7 +55,7 @@ jobs:
           if ! command -v npx >/dev/null 2>&1; then sudo apt-get update -y && sudo apt-get install -y nodejs npm; fi
 
           # run
-          npx --yes prettier --tabWidth 4 --write "**/*.md"
+          npx --yes prettier --tab-width 4 --write "**/*.md"
 
           # commit
           git config --local user.name "${GITHUB_ACTOR}"

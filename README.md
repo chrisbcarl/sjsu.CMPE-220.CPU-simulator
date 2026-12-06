@@ -53,24 +53,24 @@ We chose a 32-bit sized fixed word instruction size, same width registers, same 
 ## Architectural Features
 
 - CPU Core
-  - 32-bit RISC Architecture
-  - 32-bit word size
-  - R-type, I-type, J-type instructions
-  - Single Cycle, data-path is unified and shared among all instructions
-  - 16 General Purpose Registers (GPR)
-    - Link Register (GP R14), with instruction stack
-    - Stack Register (GP R15), with data stack
-  - L1 RAM
+    - 32-bit RISC Architecture
+    - 32-bit word size
+    - R-type, I-type, J-type instructions
+    - Single Cycle, data-path is unified and shared among all instructions
+    - 16 General Purpose Registers (GPR)
+        - Link Register (GP R14), with instruction stack
+        - Stack Register (GP R15), with data stack
+    - L1 RAM
 - Simulation
-  - input: .bin files with 32-bit words
-  - output: core dump with the memory, register, and telemetry information
+    - input: .bin files with 32-bit words
+    - output: core dump with the memory, register, and telemetry information
 - Project
-  - CI/CD with GitHub Actions
-    - automated unit tests via [test_isa.c](./test/unit-tests/test_isa.c), [test_isa.c](./test/unit-tests/test_programs.c) to ensure coverage
-    - C style enforcement via `clang-format`
-    - Markdown style enforcement via `prettier`
-  - 6 Team Members using GitHub and GitHub Issue Tracking
-    - automated issue creation via `.csv`
+    - CI/CD with GitHub Actions
+        - automated unit tests via [test_isa.c](./test/unit-tests/test_isa.c), [test_isa.c](./test/unit-tests/test_programs.c) to ensure coverage
+        - C style enforcement via `clang-format`
+        - Markdown style enforcement via `prettier`
+    - 6 Team Members using GitHub and GitHub Issue Tracking
+        - automated issue creation via `.csv`
 
 ## CPU Core Diagram
 
@@ -194,19 +194,19 @@ Software developers will keep the following stipulations in mind:
 
 - **NO CODE SEGMENTATION**: at this time there are **no** restrictions on code placement. We have not implemented segmentation in any meaningful way, so the user is free to write text, data, stack, or heap logic in any location of RAM.
 - **1024 Word RAM Size**: at this time we do not implement virtual memory or multi-level caching and have implemented RAM to be a constant 1024 word size.
-  - **Counterexample:** The simulator increments the PC every cycle as it should, so if a program's 1024th word is not `HALT`, the PC will increment past the RAM size and the simulator will terminate with errors like [oops-1024.bin](./test/simple/oops-1024.bin):
-    ```log
-    ERROR: pc incremented above RAMSIZE! pc = 0x400
-    ERROR: failed at stage 'fetch', clock 1023!
-    ```
-  - **Counterexample:** programs like [oops-too-big.bin](./test/simple/oops-too-big.bin) will not run because the size exceeds RAM size.
-    ```log
-    ERROR: test/simple/oops-too-big.bin:1025: program exceeds RAM capacity
-    ```
+    - **Counterexample:** The simulator increments the PC every cycle as it should, so if a program's 1024th word is not `HALT`, the PC will increment past the RAM size and the simulator will terminate with errors like [oops-1024.bin](./test/simple/oops-1024.bin):
+        ```log
+        ERROR: pc incremented above RAMSIZE! pc = 0x400
+        ERROR: failed at stage 'fetch', clock 1023!
+        ```
+    - **Counterexample:** programs like [oops-too-big.bin](./test/simple/oops-too-big.bin) will not run because the size exceeds RAM size.
+        ```log
+        ERROR: test/simple/oops-too-big.bin:1025: program exceeds RAM capacity
+        ```
 - **RUNAWAY**: if a program explicitly executes 20 or more `NOP` instructions (opcode `0x01`) in a row, the simulator terminates with RUNAWAY messages like in [oops-runaway.bin](./test/simple/oops-runaway.bin)
-  ```log
-  WARN: RUNAWAY detected, program stopped
-  ```
+    ```log
+    WARN: RUNAWAY detected, program stopped
+    ```
 
 ## Program Examples
 
@@ -279,9 +279,9 @@ INFO: teardown
 - line 1: `clk` - the 0-indexed clock number, indicating the state on the falling edge of the `CLK`-th clock.
 - line 2: `disassembly` - the executed binary instruction disassembled back into its original assembly instruction string
 - line 3/4: `GPRS` - general purpose registers
-  - GPR 14 is the link register, GPR 15 is the stack pointer, here printed in reverse because `SP` is typically more analyzed
+    - GPR 14 is the link register, GPR 15 is the stack pointer, here printed in reverse because `SP` is typically more analyzed
 - line 5: `SPRS` - special purpose registers
-  - PC and IR are internal to the CPU core, `SP` and `LR` are GPRS 15, 14 respectively
+    - PC and IR are internal to the CPU core, `SP` and `LR` are GPRS 15, 14 respectively
 - line 6: `FLAGS` - post-instruction behavior indicators. 8-bit
 - line 7+: `MEM`: the text `(5 ~[PC-1]@0x2)` means "5 addreses around PC - 1, which is memory address 0x2 right now"
 
@@ -397,30 +397,39 @@ BINGO. `R0` = 7, storing the original N, and `R1` = `0xd` = 13.
 
 ## Authors
 
-| Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
-| ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
-| Chris Carl          | <chris.carl@sjsu.edu>          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions      |
-| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV/PUSH/POP`     | CLI UI, Example Programs, Instructions                                     |
-| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`    | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
-| Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
-| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                                     |
-| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | Assembler, Disassembler, ISA validation, Instructions                      |
+| Name / Email             | Github Username            | Instructions                  | Other Contributions                                                     |
+| ------------------------ | -------------------------- | ----------------------------- | ----------------------------------------------------------------------- |
+| [Chris Carl][1]          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Stage exploration, core_dump, Example Programs Instructions |
+| [Harsha Krishnaswamy][2] | harshakrishna15            | `LOAD/STORE/MOV/PUSH/POP`     | CLI UI, Example Programs, Instructions                                  |
+| [Donovan Burk][3]        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`    | Core Diagram, Core Structs, Core Stages, Instructions                   |
+| [Jehu Zepeda-Silva][4]   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                            |
+| [Mark Haiko][5]          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                                  |
+| [Sriharsha Edukulla][6]  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | Assembler, Disassembler, ISA validation, Instructions                   |
+
+[1]: mailto:chris.carl@sjsu.edu
+[2]: mailto:harsha.krishnaswamy@sjsu.edu
+[3]: mailto:donovan.burk@sjsu.edu
+[4]: mailto:jehu.zepeda-silva@sjsu.edu
+[5]: mailto:mark.haiko@sjsu.edu
+[6]: mailto:sriharsha.edukulla@sjsu.edu
 
 ## AI Disclosure
 
 The following files are declared to have been partially developed with the use of generative AI:
 
+- Donovan Burk
+    - **NONE!**
 - Chris Carl
-  - `Makefile`, `./.github/workflows/ci.yml`
+    - `Makefile`, `./.github/workflows/ci.yml`
 - Jehu Zepeda-Silva
-  - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
+    - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
-  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`, `Makefile`
+    - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`, `Makefile`
 - Sriharsha Edukulla
-  - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
-  - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
+    - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+    - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
 - Mark Haiko
-  - `test/isa/test_programs.c`
+    - `test/isa/test_programs.c`
 
 ## Existing Features
 
