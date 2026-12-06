@@ -1,7 +1,8 @@
 /*
  *  Author: Donovan Burk
- *  2026-12-05 - Donovan Burk - Logical operations added
- *  2026-12-04 - Sriharsha Edukulla - LOAD, STORE and MOV (#46)
+ *  2026-12-05 - Chris Carl - core.c - added stack printing to core_dump
+ *  2026-12-05 - Donovan Burk - core.c - Logical operations added
+ *  2026-12-04 - Sriharsha Edukulla - core.c - LOAD, STORE and MOV (#46)
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
@@ -796,6 +797,7 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     printf("\n    MEM (%u ~[PC-1]@0x%x):", total_addresses, pc);
     mem_dump(pc, total_addresses);
 
+    total_addresses += total_addresses / 2;  // add some more for memory
     uint32_t sp = id_s.registers[ISA_REG_SP];
     printf("\n    MEM (%u ~[SP]@0x%x):", total_addresses, sp);
     mem_dump(sp, total_addresses);

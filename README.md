@@ -14,12 +14,14 @@ CPU simulator for SJSU 2026F CMPE 220 System Software instructed by Ishie Eswar.
 - [Setup](#setup)
   - [Quickstart - Linux](#quickstart---linux)
   - [Quickstart - Windows](#quickstart---windows)
+- [Simulator Help](#simulator-help)
 - [Programs](#programs)
   - [Program Expectations](#program-expectations)
   - [Program and Simulator Limitations](#program-and-simulator-limitations)
   - [Program Examples](#program-examples)
     - [Simple](#simple)
     - [Factorial 8](#factorial-8)
+    - [Recursion](#recursion)
     - [Fibonacci](#fibonacci)
 - [Project](#project)
   - [Authors](#authors)
@@ -111,7 +113,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 make -f ./Makefile
 
 # run simulator
-./bin/main -i tests/factorial8/factorialof8.bin
+./bin/main -b tests/simple/simple.bin
 ```
 
 ## Quickstart - Windows
@@ -130,7 +132,38 @@ cd ./sjsu.CMPE-220.CPU-simulator
 & ./Makefile.ps1
 
 # run simulator
-& ./bin/main -i tests/factorial8/factorialof8.bin
+& ./bin/main -b tests/simple/simple.bin
+```
+
+# Simulator Help
+```bash
+usage: main [-h] -i ISA_PATH -b BIN_PATH [-c CLOCKS] [-a ADDRESSES] [-d] [-s]
+
+    How to use main
+
+Examples:
+    $ main                                                # sample program
+    $ main -i ./test/recursive/recursive.isa              # custom ISA program
+    $ main -b ./test/exponentiation/exponential-5.bin     # custom binary program
+    $ main -d -b test/fibonacci/fibonacci.bin             # core dump every clock
+    $ main -d -a 1 -c 10 -i test/fibonacci/fibonacci.isa  # 10 clocks, 1 address around PC, SP dumped every clock
+
+options:
+  -h, --help            show this help message and exit
+
+required:
+  -i ISA_PATH, --isa-path ISA_PATH
+                        .isa file to simulate (default: None)
+  -b BIN_PATH, --bin-path BIN_PATH
+                        .bin file to simulate (default: None)
+
+optional:
+  -c CLOCKS, --clocks CLOCKS
+                        how many clocks do you want to run? (default: 1024)
+  -a ADDRESSES, --addresses ADDRESSES
+                        how many addresses ~PC and 3/2*addresses ~SP? (default: 5)
+  -d, --dump-core       print core dump every clock (default: False)
+  -s, --silent          suppress all core dumps, useful for CLI automation (default: False)
 ```
 
 # Programs
@@ -141,11 +174,15 @@ Our simulator runs programs that are compiled into binary using our ISA. You may
 
 Well written programs will adhere to the following conventions:
 
-1. `HALT` - terminate a program with this instruction, opcode `0x01`
+1. `.bin` format
+
+- `.bin` means text containing one 32-bit binary word per instruction, with optional spaces and `;` comments.
+
+2. `HALT` - terminate a program with this instruction, opcode `0x01`
 
 - invoke `core_run` with a specified number of cycles if included in a C program.
 
-2. `RAMSIZE` - programs should be under this size
+3. `RAMSIZE` - programs should be under this size
 
 - `JUMP` outside of this range is guarded against by the CPU core
 - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
@@ -234,38 +271,84 @@ INFO: running
           R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000400 |
     SPRS: PC : 0x00000003 | IR : 0x71123000 | SP : 0x00000400 | LR : 0x00000000 |
     FLAG:      0x00       |   Z: 0          |   C: 0          |   O: 0          |
-    MEM (5 ~[PC-1]@0x2):
-        addr        contents
+    MEM (5 ~[PC-1]@0x2):        addr        contents
         0x00000004  0x00000000
         0x00000003  0x01000000
         0x00000002  0x71123000
         0x00000001  0x4430dead
         0x00000000  0x4320beef
+    MEM (5 ~[SP]@0x400):        addr        contents
+        0x000003ff  0x00000000
+        0x000003fe  0x00000000
+        0x000003fd  0x00000000
+        0x000003fc  0x00000000
+        0x000003fb  0x00000000
 INFO: teardown
 ```
 
 ### Factorial 8
 
-Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output. Lets run and see if we get R1 = 40320 or `0x9D80`.
+Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output as well as memory address `0x03FF`. Lets run and see if we get R1 = `0x9D80` and memory address@`0x03FF` = `0x9D80`.
 
 ```bash
 $ make
 $ ./bin/main -b test/factorial8/factorialof8.bin
 INFO: setup
 INFO: running
-40320    CLK 33
+    CLK 33
     "STORE 0(R5), R1"
-    GPRS: R0 : 0x00000000 | R1 : 0x00009d80 | R2 : 0x00000008 | R3 : 0x00000008 | R4 : 0x000089d0 | R5 : 0x0000ff01 | R6 : 0x00000000 | R7 : 0x00000000 |
+    GPRS: R0 : 0x00000000 | R1 : 0x00009d80 | R2 : 0x00000008 | R3 : 0x00000008 | R4 : 0x000089d0 | R5 : 0x000003ff | R6 : 0x00000000 | R7 : 0x00000000 |
           R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000000 | R15: 0x00000400 |
     SPRS: PC : 0x00000009 | IR : 0x41510000 | SP : 0x00000400 | LR : 0x00000000 |
     FLAG:      0x01       |   Z: 1          |   C: 0          |   O: 0          |
-    MEM (5 ~[PC-1]@0x8):
-        addr        contents
+    MEM (5 ~[PC-1]@0x8):        addr        contents
         0x0000000a  0x00000000
         0x00000009  0x01000000
         0x00000008  0x41510000
-        0x00000007  0x4350ff01
+        0x00000007  0x435003ff
         0x00000006  0xf2230003
+    MEM (7 ~[SP]@0x400):        addr        contents
+        0x000003ff  0x00009d80
+        0x000003fe  0x00000000
+        0x000003fd  0x00000000
+        0x000003fc  0x00000000
+        0x000003fb  0x00000000
+        0x000003fa  0x00000000
+        0x000003f9  0x00000000
+INFO: teardown
+```
+
+BINGO.
+
+### Recursion
+
+Lets analyze another program, [recursion.bin](./test/recursion/recursion.bin). The expected behavior is counting down from 3 using recursion. `R0` is the output, so we should see `R0 = 0x0` and we should also the see the stack populated with multiple of `0x3`, the location of the `count:` label.
+
+```bash
+$ make
+$ ./bin/main -b test/recursion/recursion.bin
+INFO: setup
+INFO: running
+    CLK 30
+    "JUMP 0xc"
+    GPRS: R0 : 0x00000000 | R1 : 0x00000000 | R2 : 0x00000000 | R3 : 0x00000000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000002 | R15: 0x00000400 |
+    SPRS: PC : 0x0000000c | IR : 0xa000000c | SP : 0x00000400 | LR : 0x00000002 |
+    FLAG:      0x01       |   Z: 1          |   C: 0          |   O: 0          |
+    MEM (5 ~[PC-1]@0xb):        addr        contents
+        0x0000000d  0x00000000
+        0x0000000c  0x01000000
+        0x0000000b  0x80000000
+        0x0000000a  0x80000000
+        0x00000009  0x21e00000
+    MEM (7 ~[SP]@0x400):        addr        contents
+        0x000003ff  0x00000002
+        0x000003fe  0x00000009
+        0x000003fd  0x00000009
+        0x000003fc  0x00000000
+        0x000003fb  0x00000000
+        0x000003fa  0x00000000
+        0x000003f9  0x00000000
 INFO: teardown
 ```
 
@@ -273,7 +356,39 @@ BINGO.
 
 ### Fibonacci
 
-- recursive
+Finally, let's analyze the big one, [fibonacci.bin](./test/fibonacci/fibonacci.bin). The program runs `fib(7)` and is expected to store the output in `R1` with N = 7 in `R0`. `13` is the 7th fibonacci number, so lets see what we've got.
+
+```bash
+$ make
+$ ./bin/main -b test/fibonacci/fibonacci.bin
+INFO: setup
+INFO: running
+    CLK 439
+    "JUMP 0x1b"
+    GPRS: R0 : 0x00000007 | R1 : 0x0000000d | R2 : 0x00000001 | R3 : 0x00000000 | R4 : 0x00000000 | R5 : 0x00000000 | R6 : 0x00000000 | R7 : 0x00000000 |
+          R8 : 0x00000000 | R9 : 0x00000000 | R10: 0x00000000 | R11: 0x00000000 | R12: 0x00000000 | R13: 0x00000000 | R14: 0x00000005 | R15: 0x00000400 |
+    SPRS: PC : 0x0000001b | IR : 0xa000001b | SP : 0x00000400 | LR : 0x00000005 |
+    FLAG:      0x00       |   Z: 0          |   C: 0          |   O: 0          |
+    MEM (5 ~[PC-1]@0x1a):        addr        contents
+        0x0000001c  0x00000000
+        0x0000001b  0x01000000
+        0x0000001a  0x80000000
+        0x00000019  0x71112000
+        0x00000018  0x43200001
+    MEM (7 ~[SP]@0x400):        addr        contents
+        0x000003ff  0x00000007
+        0x000003fe  0x00000005
+        0x000003fd  0x00000013
+        0x000003fc  0x00000013
+        0x000003fb  0x00000013
+        0x000003fa  0x00000013
+        0x000003f9  0x00000013
+INFO: teardown
+```
+
+BINGO. `R0` = 7, storing the original N, and `R1` = `0xd` = 13.
+
+**NOTE**: It took 430 clocks for such a "simple" program, but it accomplished it! The lesson here is that memoization would be helpful, but the demonstration of raw recursion is academically useful.
 
 # Project
 
@@ -316,6 +431,7 @@ The following files are declared to have been partially developed with the use o
 
 See [TODO.md](./TODO.md)
 
+- `[ ]` call it cpu-sim instead of main
 - `[ ]` explicit memory regions dump
 - `[ ]` segmented programs
 - `[ ]` logic gate-based emulation

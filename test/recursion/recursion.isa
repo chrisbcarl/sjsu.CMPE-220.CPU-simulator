@@ -1,13 +1,13 @@
 main:
-    LI      R1, 3
+    LI      R0, 3
     CALL    count
     JUMP    end
 
 count:
-    LI      R2, 0
-    beq     R1, R2, count_end   ; if R1 has counted down to 0, end the recursion
-    LI      R2, 1
-    SUB     R1, R1, R2
+    LI      R1, 0
+    beq     R0, R1, count_end   ; if R0 has counted down to 0, end the recursion
+    LI      R1, 1
+    SUB     R0, R0, R1
     PUSH    R14                 ; otherwise, save the link register, call again
     CALL    count
     POP     R14                 ; restore link register

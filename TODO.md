@@ -25,6 +25,7 @@
 
 # Features
 
+- `[ ]` call it cpu-sim instead of main
 - `[ ]` explicit memory regions dump
 - `[ ]` segmented programs
 - `[ ]` logic gate-based emulation
