@@ -86,7 +86,8 @@ void core_reset() {
         id_s.registers[i] = 0;
     }
 
-    id_s.registers[ISA_REG_SP] = RAMSIZE;
+    id_s.registers[ISA_REG_LR] = 0;  // explicitly, make main entry point the current link register
+    id_s.registers[ISA_REG_SP] = RAMSIZE;  // SP always incremented, THEN populated, so start just outside of it
 
     ex_s.temp = 0;
     mem_s.temp = 0;
@@ -732,6 +733,34 @@ int mem_access() {
     return 0;
 }
 
+void mem_dump(uint32_t begin_address, uint32_t total_addresses) {
+    uint32_t start = 0, end = 0;
+    if (!(begin_address < total_addresses) && !(begin_address > (RAMSIZE - (total_addresses - 1)))) {  // most common
+        // say total is 5, PC = 10 | dumping 0x7 - 0xB
+        start = begin_address - total_addresses / 2;
+        end = begin_address + total_addresses / 2;
+        // printf("if:      start %u, end %u\n", start, end);
+    } else if (begin_address < total_addresses) {  // early game
+        // say total is 5, PC = -3 | dumping 0xFFFF FFFA - 0xFFFF FFFF
+        start = begin_address - total_addresses / 2;
+        if (start > total_addresses) start = 0;  // overflow
+        end = start + (total_addresses - 1);
+        // printf("else if: start %u, end %u\n", start, end);
+    } else {  // endgame (begin_address > (RAMSIZE - (total_addresses - 1)))
+        // say total is 5, PC = 3 | dumping 0x0 - 0x5
+        start = RAMSIZE - total_addresses;
+        end = RAMSIZE - 1;
+        // printf("else:    start %u, end %u\n", start, end);
+    }
+    printf("        addr        contents  \n");
+    while (end != start) {
+        // descending address order
+        printf("        0x%08x  0x%08x\n", end, RAM[end]);
+        end -= 1;
+    }
+    printf("        0x%08x  0x%08x\n", start, RAM[start]);
+}
+
 void core_dump(uint32_t clock, uint32_t total_addresses) {
     /**
      * @authors Chris Carl
@@ -765,32 +794,14 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     // memory dump (sliding window of total_addresses around PC)
     uint32_t pc = if_s.pc - 1;  // by now, the clock has already advanced the PC += 1 already, so
                                 // backup once to get the original memory location
-    printf("\n    MEM (%u ~[PC-1]@0x%x):\n", total_addresses, pc);
-    uint32_t start = 0, end = 0;
-    if (!(pc < total_addresses) && !(pc > (RAMSIZE - (total_addresses - 1)))) {  // most common
-        // say total is 5, PC = 10 | dumping 0x7 - 0xB
-        start = pc - total_addresses / 2;
-        end = pc + total_addresses / 2;
-        // printf("if:      start %u, end %u\n", start, end);
-    } else if (pc < total_addresses) {  // early game
-        // say total is 5, PC = -3 | dumping 0xFFFF FFFA - 0xFFFF FFFF
-        start = pc - total_addresses / 2;
-        if (start > total_addresses) start = 0;  // overflow
-        end = start + (total_addresses - 1);
-        // printf("else if: start %u, end %u\n", start, end);
-    } else {  // endgame (pc > (RAMSIZE - (total_addresses - 1)))
-        // say total is 5, PC = 3 | dumping 0x0 - 0x5
-        start = RAMSIZE - total_addresses;
-        end = RAMSIZE - 1;
-        // printf("else:    start %u, end %u\n", start, end);
-    }
-    printf("        addr        contents  \n");
-    while (end != start) {
-        // descending address order
-        printf("        0x%08x  0x%08x\n", end, RAM[end]);
-        end -= 1;
-    }
-    printf("        0x%08x  0x%08x\n", start, RAM[start]);
+    printf("\n    MEM (%u ~[PC-1]@0x%x):", total_addresses, pc);
+    mem_dump(pc, total_addresses);
+
+    uint32_t sp = id_s.registers[ISA_REG_SP];
+    printf("\n    MEM (%u ~[SP]@0x%x):", total_addresses, sp);
+    mem_dump(sp, total_addresses);
+
+    printf("\n");
 }
 
 const char* STAGES[] = {
