@@ -306,11 +306,11 @@ The following files are declared to have been partially developed with the use o
 
 ## Existing Features
 
-- 34 Instructions
-- 142 Test Programs
-- 6 Team Members
+- 34 Instructions: nearly everything you'd expect to be there is!
+- 142 Test Programs: recursion works!
+- 6 Team Members: and it didn't fall apart!
 - `~50` commits
-- CPU Core and most instructions were developed _without the use of generative AI_
+- Academic integrity: CPU Core, ISA implementation, and most instructions were developed *BY HAND*!!!
 
 ## Missing Features
 

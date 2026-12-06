@@ -22,6 +22,7 @@ fib:
     beq     r0, r2, fib_1   ; N = 1
 
                             ; N > 1
+    push    r14             ; save current LR
     sub     r0, r0, r2      ; r0 = N - 1 (reusing r2 as 1)
     push    r0
 
@@ -30,6 +31,7 @@ fib:
 
     call    fib             ; fib(N-2)  ; LR prev pushed to instr stack, LR = line 30
     call    fib             ; fib(N-1)  ; LR prev pushed to instr stack, LR = line 31
+    pop     r14             ; restore current LR
     ret                     ; jump to current LR, LR popped from instr stack, could be ommitted since it'll fall through to fib_0 anyway
 
 fib_0:
