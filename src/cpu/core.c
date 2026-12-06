@@ -1,5 +1,6 @@
 /*
  *  Author: Donovan Burk
+ *  2026-12-05 - Donovan Burk - Logical operations added
  *  2026-12-04 - Sriharsha Edukulla - LOAD, STORE and MOV (#46)
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
@@ -439,6 +440,9 @@ int execute() {
 
     // ONLY ALU operations in this switch!!!
     if (EMbus.ex_ctrl.ops == 3) {
+        if (EMbus.ex_ctrl.ins >= INS_SL && EMbus.ex_ctrl.ins <= INS_SRA) {
+            if (EMbus.dataB >= 32) return 1;  // Fault on large shift values, undefined behavior
+        }
         switch (EMbus.ex_ctrl.ins) {
             /* ----- arithmetic: 3 operands ----- */
             case (INS_ADD):
@@ -454,6 +458,26 @@ int execute() {
             case (INS_DIV):
                 if (EMbus.dataB == 0) return 1;
                 EMbus.dataC = EMbus.dataA / EMbus.dataB;
+                break;
+            /* ----- logic: 3 operands ----- */
+            case (INS_AND):
+                EMbus.dataC = EMbus.dataA & EMbus.dataB;
+                break;
+            case (INS_OR):
+                EMbus.dataC = EMbus.dataA | EMbus.dataB;
+                break;
+            case (INS_XOR):
+                EMbus.dataC = EMbus.dataA ^ EMbus.dataB;
+                break;
+            case (INS_SL):
+            case (INS_SLA):
+                EMbus.dataC = EMbus.dataA << EMbus.dataB;
+                break;
+            case (INS_SR):
+                EMbus.dataC = EMbus.dataA >> EMbus.dataB;
+                break;
+            case (INS_SRA):
+                EMbus.dataC = (uint32_t)((int32_t)EMbus.dataA >> (int32_t)EMbus.dataB);
                 break;
             default:
                 return 1;
@@ -484,8 +508,12 @@ int execute() {
     // MOV/LI/LUI borrow the ADD path but keep alu = 0, so their flags stay unchanged.
     if (!EMbus.ex_ctrl.alu) return 0;
 
-    if (EMbus.ex_ctrl.ins == INS_MUL || EMbus.ex_ctrl.ins == INS_DIV) {
-        // MUL and DIV only update Z.
+    if (EMbus.ex_ctrl.ins == INS_MUL ||
+        EMbus.ex_ctrl.ins == INS_DIV ||
+        (EMbus.ex_ctrl.ops == 3 &&
+         EMbus.ex_ctrl.ins >= INS_AND &&
+         EMbus.ex_ctrl.ins <= INS_SRA)) {
+        // MUL, DIV and logic instructions update only Z.
         EMbus.flags &= ~FLAG_Z;
         if (EMbus.dataC == 0) EMbus.flags |= FLAG_Z;
     } else if (EMbus.ex_ctrl.ins == INS_SUB) {
