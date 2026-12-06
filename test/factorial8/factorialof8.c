@@ -7,7 +7,7 @@ int main() {
     for (int i = 1; i < 8; i++) {
         num += num * i;
     }
-    printf("%d\n", num);
+    printf("%d\n", num);  // expected 8! = 40320
 
     return 0;  // 0 for success, non-zero for failure, was num
 }

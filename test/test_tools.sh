@@ -26,11 +26,22 @@ for name in exponentiation/exponential-5 factorial8/factorialof8 fibonacci/fibon
     words "$repo/test/$name.bin" > "$scratch/expected"
     words "$scratch/$base.original.bin" > "$scratch/actual"
     cmp "$scratch/expected" "$scratch/actual"
-    if [ "$base" != fibonacci ]; then
-        words "$scratch/$base.bin" > "$scratch/actual"
-        cmp "$scratch/expected" "$scratch/actual"
-    fi
+
+    words "$scratch/$base.bin" > "$scratch/actual"
+    cmp "$scratch/expected" "$scratch/actual"
 done
+
+cat > "$scratch/legacy.bin" <<'EOF'
+0x00000000 ; start
+00000000 0000 0000 0000 0000 0000 0000
+1: ; end
+00000001 0000 0000 0000 0000 0000 0000
+EOF
+"$disassembler" "$scratch/legacy.bin" "$scratch/legacy.isa"
+"$assembler" "$scratch/legacy.isa" "$scratch/legacy.round.bin"
+words "$scratch/legacy.bin" > "$scratch/expected"
+words "$scratch/legacy.round.bin" > "$scratch/actual"
+cmp "$scratch/expected" "$scratch/actual"
 
 cat > "$scratch/limits.isa" <<'EOF'
 ; keep this comment

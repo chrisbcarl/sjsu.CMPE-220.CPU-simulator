@@ -1,6 +1,7 @@
 /*
 make -f CMPE-220/assignments/project/Makefile
 
+2026-12-05 - Chris Carl - main.c - CLI: added --addresses, --clocks, silent
 2026-12-04 - Mark Haiko - main.c - CLI: ./bin/main -f example.isa assembles, runs and core dumps a program
 2026-12-04 - Harsha Krishnaswamy - .bin loading
 2026-11-22 - Chris Carl - main.c - main runs mainloop of cpu cycle, incrementing every time
@@ -34,11 +35,44 @@ gcc -g \
 #define LINE_LEN 256
 #define MAX_LABELS 256
 
+bool SILENT = false;
 bool DUMP_FINAL_CLOCK = true;
 bool DUMP_EVERY_CLOCK = false;
 bool BREAK_ON_HALT = true;
 uint32_t CLOCKS = RAMSIZE;
 uint32_t ADDRESSES_IN_DUMP = 5;
+
+const char* PROG = "main";
+const char* USAGE =
+    "\
+usage: main [-h] -i ISA_PATH -b BIN_PATH [-c CLOCKS] [-a ADDRESSES] [-d] [-s]\n\
+\n\
+    How to use main\n\
+\n\
+Examples:\n\
+    $ main                                                # sample program\n\
+    $ main -i ./test/recursive/recursive.isa              # custom ISA program\n\
+    $ main -b ./test/exponentiation/exponential-5.bin     # custom binary program\n\
+    $ main -d -b test/fibonacci/fibonacci.bin             # core dump every clock\n\
+    $ main -d -a 1 -c 10 -i test/fibonacci/fibonacci.isa  # 10 clocks, 1 address around PC, SP dumped every clock\n\
+\n\
+options:\n\
+  -h, --help            show this help message and exit\n\
+\n\
+required:\n\
+  -i ISA_PATH, --isa-path ISA_PATH\n\
+                        .isa file to simulate (default: None)\n\
+  -b BIN_PATH, --bin-path BIN_PATH\n\
+                        .bin file to simulate (default: None)\n\
+\n\
+optional:\n\
+  -c CLOCKS, --clocks CLOCKS\n\
+                        how many clocks do you want to run? (default: 1024)\n\
+  -a ADDRESSES, --addresses ADDRESSES\n\
+                        how many addresses ~PC and 3/2*addresses ~SP? (default: 5)\n\
+  -d, --dump-core       print core dump every clock (default: False)\n\
+  -s, --silent          suppress all core dumps, useful for CLI automation (default: False)\n\
+";
 
 typedef struct label {
     char name[LINE_LEN];  // for loop
@@ -280,7 +314,7 @@ static int load_bin_file(const char* path) {
         line_number++;
 
         if (strchr(line, '\n') == NULL && !feof(file)) {
-            fprintf(stderr, "%s:%zu: line is too long\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: line is too long\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
@@ -290,13 +324,13 @@ static int load_bin_file(const char* path) {
         if (result == 0) continue;
 
         if (result < 0) {
-            fprintf(stderr, "%s:%zu: expected a 32-bit instruction\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: expected a 32-bit instruction\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
 
         if (word_count == RAMSIZE) {
-            fprintf(stderr, "%s:%zu: program exceeds RAM capacity\n", path, line_number);
+            fprintf(stderr, "ERROR: %s:%zu: program exceeds RAM capacity\n", path, line_number);
             status = EXIT_FAILURE;
             break;
         }
@@ -308,7 +342,7 @@ static int load_bin_file(const char* path) {
         perror(path);
         status = EXIT_FAILURE;
     } else if (status == EXIT_SUCCESS && word_count == 0) {
-        fprintf(stderr, "%s: no instructions found\n", path);
+        fprintf(stderr, "ERROR: %s: no instructions found\n", path);
         status = EXIT_FAILURE;
     }
 
@@ -331,33 +365,45 @@ int main(int argc, char** argv) {
      */
 
     static const struct option long_options[] = {
+        {"isa-path", required_argument, NULL, 'i'},
         {"bin-path", required_argument, NULL, 'b'},
-        {"core-dump", no_argument, NULL, 'c'},
+        {"clocks", required_argument, NULL, 'c'},
+        {"addresses", required_argument, NULL, 'a'},
+        {"core-dump", no_argument, NULL, 'd'},
+        {"silent", no_argument, NULL, 's'},
         {"help", no_argument, NULL, 'h'},
         {NULL, 0, NULL, 0},
     };
     const char* isa_file = NULL;
     const char* bin_path = NULL;
     int option;
-    while ((option = getopt_long(argc, argv, "f:b:ch", long_options, NULL)) != -1) {
-        if (option == 'f') {
+    while ((option = getopt_long(argc, argv, "i:b:c:a:dsh", long_options, NULL)) != -1) {
+        if (option == 'i') {
             isa_file = optarg;
         } else if (option == 'b') {
             bin_path = optarg;
         } else if (option == 'c') {
+            CLOCKS = (uint32_t)strtol(optarg, NULL, 10);
+        } else if (option == 'a') {
+            ADDRESSES_IN_DUMP = (uint32_t)strtol(optarg, NULL, 10);
+        } else if (option == 'd') {
             DUMP_EVERY_CLOCK = true;
+        } else if (option == 's') {
+            SILENT = true;
+            DUMP_EVERY_CLOCK = false;
+            DUMP_FINAL_CLOCK = false;
         } else {
-            fprintf(stderr, "usage: %s [-f file.isa | -b file.bin] [-c] [-h]\n", argv[0]);
+            fprintf(stderr, "%s", USAGE);
             return EXIT_FAILURE;
         }
     }
 
     if (isa_file != NULL && bin_path != NULL) {
-        fprintf(stderr, "ERROR: specify either -f or -b\n");
+        fprintf(stderr, "ERROR: specify either -i OR -b OR neither, not both!\n");
         return EXIT_FAILURE;
     }
 
-    printf("INFO: setup\n");
+    if (!SILENT) printf("INFO: setup\n");
     if (core_setup() != 0) return EXIT_FAILURE;
 
     int load_status = EXIT_SUCCESS;
@@ -366,6 +412,7 @@ int main(int argc, char** argv) {
     } else if (bin_path != NULL) {
         load_status = load_bin_file(bin_path);
     } else {
+        fprintf(stdout, "INFO: running a sample program since neither -i nor -b were provided\n");
         RAM[0] = 0x4320BEEF;  // LI R2, "0x0000 BEEF"
         RAM[1] = 0x4430DEAD;  // LUI R3, "0xDEAD 0000"
         RAM[2] = 0x71123000;  // ADD R1, R2, R3 - "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
@@ -378,10 +425,10 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
 
-    printf("INFO: running\n");
+    if (!SILENT) printf("INFO: running\n");
     int res = core_run(CLOCKS, DUMP_FINAL_CLOCK, DUMP_EVERY_CLOCK, BREAK_ON_HALT, ADDRESSES_IN_DUMP);
 
-    printf("INFO: teardown\n");
+    if (!SILENT) printf("INFO: teardown\n");
     core_teardown();
     if (bin_path != NULL) return (res == 0 || res == -1) ? EXIT_SUCCESS : EXIT_FAILURE;
     return res > 0 ? EXIT_FAILURE : EXIT_SUCCESS;

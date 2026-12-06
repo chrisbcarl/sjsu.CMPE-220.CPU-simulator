@@ -118,46 +118,46 @@ typedef enum {
     /* ----- control: 0 operands ----- */
     OP_NOP = ISA_OP(0, 0, 0, 0),   // 0x00 [added just in case] do nothing
     OP_HALT = ISA_OP(0, 0, 0, 1),  // 0x01 [doc needed] stop the execution, return control to sim
-    OP_RET = ISA_OP(1, 0, 0, 0),   // 0x80 [added, not sure if we are using?] PC ← LR
+    OP_RET = ISA_OP(1, 0, 0, 0),   // 0x80 [added, not sure if we are using?] PC <- LR
 
     /* ----- stack: 1 operand ----- */
-    OP_PUSH = ISA_OP(0, 1, 0, 0),  // 0x20 [added in case] R: SP ← SP - 1, mem[SP] ← rd
-    OP_POP = ISA_OP(0, 1, 0, 1),   // 0x21 [added in case] R: rd ← mem[SP], SP ← SP + 1
+    OP_PUSH = ISA_OP(0, 1, 0, 0),  // 0x20 [added in case] R: SP <- SP - 1, mem[SP] <- rd
+    OP_POP = ISA_OP(0, 1, 0, 1),   // 0x21 [added in case] R: rd <- mem[SP], SP <- SP + 1
 
     /* ----- jumps: 1 operand ----- */
-    OP_JUMP = ISA_OP(1, 1, 0, 0),  // 0xA0 [from google doc]   J: PC ← address           (jump label)
-    OP_JR = ISA_OP(1, 1, 0, 1),    // 0xA1 [from google doc]   R: PC ← rd                (doc's "jump r1")
-    OP_CALL = ISA_OP(1, 1, 0, 2),  // 0xA2 [from google doc]   J: LR ← PC, PC ← address  (stretch: JAL)
+    OP_JUMP = ISA_OP(1, 1, 0, 0),  // 0xA0 [from google doc]   J: PC <- address           (jump label)
+    OP_JR = ISA_OP(1, 1, 0, 1),    // 0xA1 [from google doc]   R: PC <- rd                (doc's "jump r1")
+    OP_CALL = ISA_OP(1, 1, 0, 2),  // 0xA2 [from google doc]   J: LR <- PC, PC <- address  (stretch: JAL)
 
     /* ----- memory / move: 2 operands, no ALU ----- */
-    OP_LOAD = ISA_OP(0, 2, 0, 0),   // 0x40 [doc]   I: rd ← mem[rs1 + imm]
-    OP_STORE = ISA_OP(0, 2, 0, 1),  // 0x41 [doc]   I: mem[rd + imm] ← rs1   (rd holds the address)
-    OP_MOV = ISA_OP(0, 2, 0, 2),    // 0x42 [doc]   R: rd ← rs1
-    OP_LI = ISA_OP(0, 2, 0, 3),     // 0x43 [added] I: rd ← imm               (zero-extended)
-    OP_LUI = ISA_OP(0, 2, 0, 4),    // 0x44 [added] I: rd ← imm << 16         (pair with OR for 32-bit constants)
+    OP_LOAD = ISA_OP(0, 2, 0, 0),   // 0x40 [doc]   I: rd <- mem[rs1 + imm]
+    OP_STORE = ISA_OP(0, 2, 0, 1),  // 0x41 [doc]   I: mem[rd + imm] <- rs1   (rd holds the address)
+    OP_MOV = ISA_OP(0, 2, 0, 2),    // 0x42 [doc]   R: rd <- rs1
+    OP_LI = ISA_OP(0, 2, 0, 3),     // 0x43 [added] I: rd <- imm               (zero-extended)
+    OP_LUI = ISA_OP(0, 2, 0, 4),    // 0x44 [added] I: rd <- imm << 16         (pair with OR for 32-bit constants)
 
     /* ----- unary ALU: 2 operands ----- */
-    OP_NOT = ISA_OP(0, 2, 1, 0),  // 0x50 [doc]   R: rd ← ~rs1              (bitwise)
-    OP_NEG = ISA_OP(0, 2, 1, 1),  // 0x51 [doc]   R: rd ← -rs1              (two's complement)
+    OP_NOT = ISA_OP(0, 2, 1, 0),  // 0x50 [doc]   R: rd <- ~rs1              (bitwise)
+    OP_NEG = ISA_OP(0, 2, 1, 1),  // 0x51 [doc]   R: rd <- -rs1              (two's complement)
 
     /* ----- arithmetic: 3 operands ----- */
-    OP_CMP = ISA_OP(0, 3, 1, 0),   // 0x70 [doc]   R: rd ← (rs1 - rs2 != 0) ? 1 : 0
-    OP_ADD = ISA_OP(0, 3, 1, 1),   // 0x71 [doc]   R: rd ← rs1 + rs2
-    OP_SUB = ISA_OP(0, 3, 1, 2),   // 0x72 [doc]   R: rd ← rs1 - rs2
-    OP_MUL = ISA_OP(0, 3, 1, 3),   // 0x73 [doc]   R: rd ← low 32 bits of rs1 * rs2   (stretch)
-    OP_DIV = ISA_OP(0, 3, 1, 4),   // 0x74 [doc]   R: rd ← rs1 / rs2   (stretch) TODO: divide by zero
-    OP_ADDI = ISA_OP(0, 3, 1, 5),  // 0x75 [added] I: rd ← rs1 + imm         (imm sign-extended)
+    OP_CMP = ISA_OP(0, 3, 1, 0),   // 0x70 [doc]   R: rd <- (rs1 - rs2 != 0) ? 1 : 0
+    OP_ADD = ISA_OP(0, 3, 1, 1),   // 0x71 [doc]   R: rd <- rs1 + rs2
+    OP_SUB = ISA_OP(0, 3, 1, 2),   // 0x72 [doc]   R: rd <- rs1 - rs2
+    OP_MUL = ISA_OP(0, 3, 1, 3),   // 0x73 [doc]   R: rd <- low 32 bits of rs1 * rs2   (stretch)
+    OP_DIV = ISA_OP(0, 3, 1, 4),   // 0x74 [doc]   R: rd <- rs1 / rs2   (stretch) TODO: divide by zero
+    OP_ADDI = ISA_OP(0, 3, 1, 5),  // 0x75 [added] I: rd <- rs1 + imm         (imm sign-extended)
 
     /* ----- logic: 3 operands, ins >= 9 ----- */
-    OP_AND = ISA_OP(0, 3, 1, 9),   // 0x79 [doc]   R: rd ← rs1 & rs2
-    OP_OR = ISA_OP(0, 3, 1, 10),   // 0x7A [doc]   R: rd ← rs1 | rs2
-    OP_XOR = ISA_OP(0, 3, 1, 11),  // 0x7B [doc]   R: rd ← rs1 ^ rs2
-    OP_SL = ISA_OP(0, 3, 1, 12),   // 0x7C [doc]   R: rd ← rs1 << rs2        (zero-fill)
-    OP_SR = ISA_OP(0, 3, 1, 13),   // 0x7D [doc]   R: rd ← rs1 >> rs2        (logical, zero-fill)
-    OP_SLA = ISA_OP(0, 3, 1, 14),  // 0x7E [doc]   R: rd ← rs1 << rs2        (same result as SL)
-    OP_SRA = ISA_OP(0, 3, 1, 15),  // 0x7F [doc]   R: rd ← rs1 >> rs2        (arithmetic, copies sign bit)
+    OP_AND = ISA_OP(0, 3, 1, 9),   // 0x79 [doc]   R: rd <- rs1 & rs2
+    OP_OR = ISA_OP(0, 3, 1, 10),   // 0x7A [doc]   R: rd <- rs1 | rs2
+    OP_XOR = ISA_OP(0, 3, 1, 11),  // 0x7B [doc]   R: rd <- rs1 ^ rs2
+    OP_SL = ISA_OP(0, 3, 1, 12),   // 0x7C [doc]   R: rd <- rs1 << rs2        (zero-fill)
+    OP_SR = ISA_OP(0, 3, 1, 13),   // 0x7D [doc]   R: rd <- rs1 >> rs2        (logical, zero-fill)
+    OP_SLA = ISA_OP(0, 3, 1, 14),  // 0x7E [doc]   R: rd <- rs1 << rs2        (same result as SL)
+    OP_SRA = ISA_OP(0, 3, 1, 15),  // 0x7F [doc]   R: rd <- rs1 >> rs2        (arithmetic, copies sign bit)
 
-    /* ----- branches: compare rd with rs1, then PC ← imm (absolute, 0..65535) ----- */
+    /* ----- branches: compare rd with rs1, then PC <- imm (absolute, 0..65535) ----- */
     OP_BEQ = ISA_OP(1, 3, 1, 0),  // 0xF0 [doc]   I: if rd == rs1
     OP_BNQ = ISA_OP(1, 3, 1, 1),  // 0xF1 [doc]   I: if rd != rs1
     OP_BLT = ISA_OP(1, 3, 1, 2),  // 0xF2 [doc]   I: if rd <  rs1  (signed)
@@ -209,7 +209,7 @@ typedef enum {
     INS_SLA = 14,
     INS_SRA = 15,
 
-    /* ----- branches: compare rd with rs1, then PC ← imm (absolute, 0..65535) ----- */
+    /* ----- branches: compare rd with rs1, then PC <- imm (absolute, 0..65535) ----- */
     INS_BEQ = 0,
     INS_BNQ = 1,
     INS_BLT = 2,
@@ -275,8 +275,8 @@ extern const isa_opcode_info ISA_TABLE[OPCODES];
 /* ---------- API ---------- */
 bool isa_is_valid(uint8_t opcode);
 isa_instruction* isa_instruction_constructor();
-isa_instruction* isa_decode(uint32_t word);                            // word → fields
-uint32_t isa_encode(isa_instruction* inst);                            // fields → word
+isa_instruction* isa_decode(uint32_t word);                            // word -> fields
+uint32_t isa_encode(isa_instruction* inst);                            // fields -> word
 const char* isa_mnemonic(uint8_t opcode);                              // "ADD" or NULL
 const char* isa_operands(uint8_t opcode, uint8_t instruction_format);  // switch on the format, FMT_I, FMT_J, etc.
 void isa_disassemble(uint32_t word, char* buf, size_t buflen);

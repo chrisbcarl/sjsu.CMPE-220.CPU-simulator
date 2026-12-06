@@ -38,40 +38,45 @@
 const isa_opcode_info ISA_TABLE[OPCODES] = {
     [0x00] = {"NOP", FMT_NONE, FLAG_NONE, false, true},
     [0x01] = {"HALT", FMT_NONE, FLAG_NONE, false, true},
-    [0x020] = {"PUSH", FMT_R, FLAG_NONE, false, true},
+    // mem
+    [0x20] = {"PUSH", FMT_R, FLAG_NONE, false, true},
     [0x21] = {"POP", FMT_R, FLAG_NONE, false, true},
     [0x40] = {"LOAD", FMT_I, FLAG_NONE, false, true},
     [0x41] = {"STORE", FMT_I, FLAG_NONE, false, true},
     [0x42] = {"MOV", FMT_R, FLAG_NONE, false, true},
+    // convenience
     [0x43] = {"LI", FMT_I, FLAG_NONE, false, true},
     [0x44] = {"LUI", FMT_I, FLAG_NONE, false, true},
+    // unary
     [0x50] = {"NOT", FMT_R, (FLAG_Z), false, true},
     [0x51] = {"NEG", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    // arithmetic
     [0x70] = {"CMP", FMT_R, FLAG_Z, false, true},  // rd <- (rs1 != rs2) ? 1 : 0, Z = equal
     [0x71] = {"ADD", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x72] = {"SUB", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
+    [0x73] = {"MUL", FMT_R, FLAG_Z, false, true},
+    [0x74] = {"DIV", FMT_R, FLAG_Z, false, true},
+    [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
+    // logic
+    [0x79] = {"AND", FMT_R, FLAG_Z, false, true},
+    [0x7A] = {"OR", FMT_R, FLAG_Z, false, true},
+    [0x7B] = {"XOR", FMT_R, FLAG_Z, false, true},
+    [0x7C] = {"SL", FMT_R, FLAG_Z, false, true},
+    [0x7D] = {"SR", FMT_R, FLAG_Z, false, true},
+    [0x7E] = {"SLA", FMT_R, FLAG_Z, false, true},
+    [0x7F] = {"SRA", FMT_R, FLAG_Z, false, true},
+    // jump n function
+    [0x80] = {"RET", FMT_NONE, FLAG_NONE, false, true},
+    [0xA0] = {"JUMP", FMT_J, FLAG_NONE, false, true},
+    [0xA1] = {"JR", FMT_R, FLAG_NONE, false, true},
+    [0xA2] = {"CALL", FMT_J, FLAG_NONE, false, true},
     // branches: I-type, compare rd with rs1, imm = absolute target (zero-extended), Z = operands
-    // equal
     [0xF0] = {"BEQ", FMT_I, FLAG_Z, false, true},
     [0xF1] = {"BNQ", FMT_I, FLAG_Z, false, true},
     [0xF2] = {"BLT", FMT_I, FLAG_Z, false, true},
     [0xF3] = {"BGT", FMT_I, FLAG_Z, false, true},
     [0xF4] = {"BLE", FMT_I, FLAG_Z, false, true},
     [0xF5] = {"BGE", FMT_I, FLAG_Z, false, true},
-    [0x72] = {"SUB", FMT_R, (FLAG_Z | FLAG_O | FLAG_C), false, true},
-    [0x73] = {"MUL", FMT_R, FLAG_Z, false, true},
-    [0x74] = {"DIV", FMT_R, FLAG_Z, false, true},
-    [0x75] = {"ADDI", FMT_I, (FLAG_Z | FLAG_O | FLAG_C), true, true},
-    [0x79] = {"AND", FMT_R, FLAG_Z, false, true},
-    [0x7A] = {"OR", FMT_R, FLAG_Z, false, true},
-    [0x7B] = {"XOR", FMT_R, FLAG_Z, false, true},
-    [0x7C] = {"SL", FMT_R, FLAG_Z, false, true},
-    [0x7E] = {"SLA", FMT_R, FLAG_Z, false, true},
-    [0x7D] = {"SR", FMT_R, FLAG_Z, false, true},
-    [0x7F] = {"SRA", FMT_R, FLAG_Z, false, true},
-    [OP_RET] = {"RET", FMT_NONE, FLAG_NONE, false, true},
-    [OP_JUMP] = {"JUMP", FMT_J, FLAG_NONE, false, true},
-    [OP_JR] = {"JR", FMT_R, FLAG_NONE, false, true},
-    [OP_CALL] = {"CALL", FMT_J, FLAG_NONE, false, true},
 };
 
 bool isa_is_valid(uint8_t opcode) {
@@ -166,7 +171,7 @@ isa_instruction* isa_decode(uint32_t word) {
 
     isa_opcode_info ici = ISA_TABLE[opcode];
     if (!ici.valid)
-        fprintf(stderr, "WARNING: ISA_TABLE[0x%x] not valid!\n", opcode);
+        fprintf(stderr, "WARN: ISA_TABLE[0x%x] not valid!\n", opcode);
 
     unsigned int rd = (word >> ISA_RD_SHIFT) & ISA_REG_MASK;
     unsigned int rs1 = (word >> ISA_RS1_SHIFT) & ISA_REG_MASK;

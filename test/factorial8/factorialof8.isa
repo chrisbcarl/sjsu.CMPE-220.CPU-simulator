@@ -10,6 +10,6 @@ mul r4, r1, r2
 add r1, r1, r4
 addi r2, r2, 1
 blt r2, r3, loop
-li r5, 0xFF01
+li r5, 0x03ff
 store 0(r5), r1
 halt

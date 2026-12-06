@@ -1,7 +1,8 @@
 /*
  *  Author: Donovan Burk
- *  2026-12-05 - Donovan Burk - Logical operations added
- *  2026-12-04 - Sriharsha Edukulla - LOAD, STORE and MOV (#46)
+ *  2026-12-05 - Chris Carl - core.c - added stack printing to core_dump
+ *  2026-12-05 - Donovan Burk - core.c - Logical operations added
+ *  2026-12-04 - Sriharsha Edukulla - core.c - LOAD, STORE and MOV (#46)
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - CMP via compare_execute(); branch_execute() calls it for the shared compare
  *  2026-12-04 - Jehu Zepeda-Silva - core.c - LI/LUI no longer change flags (ISA: flags '-'); decode always carries current flags
  *  2026-12-02 - Jehu Zepeda-Silva - core.c - BEQ/BNQ/BLT/BGT/BLE/BGE (decode, branch_execute, writeBack PC write)
@@ -758,7 +759,7 @@ void mem_dump(uint32_t begin_address, uint32_t total_addresses) {
         printf("        0x%08x  0x%08x\n", end, RAM[end]);
         end -= 1;
     }
-    printf("        0x%08x  0x%08x\n", start, RAM[start]);
+    printf("        0x%08x  0x%08x", start, RAM[start]);
 }
 
 void core_dump(uint32_t clock, uint32_t total_addresses) {
@@ -787,9 +788,8 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     for (size_t i = ISA_NUM_GPRS / 2; i < ISA_NUM_GPRS; i++) {
         printf("R%-2zu: 0x%08x | ", i, id_s.registers[i]);
     }
-    printf("\n    SPRS: PC: 0x%08x | IR: 0x%08x | FLAGS: 0x%08x - Z: %01d | C: %01d | O: %01d",
-           if_s.pc, FDbus.ir, id_s.flags, FLAG_Z_OF(id_s.flags), FLAG_C_OF(id_s.flags),
-           FLAG_O_OF(id_s.flags));
+    printf("\n    SPRS: PC : 0x%08x | IR : 0x%08x | SP : 0x%08x | LR : 0x%08x |", if_s.pc, FDbus.ir, id_s.registers[ISA_REG_SP], id_s.registers[ISA_REG_LR]);
+    printf("\n    FLAG:      0x%02x       |   Z: %01d          |   C: %01d          |   O: %01d          |", id_s.flags, FLAG_Z_OF(id_s.flags), FLAG_C_OF(id_s.flags), FLAG_O_OF(id_s.flags));
 
     // memory dump (sliding window of total_addresses around PC)
     uint32_t pc = if_s.pc - 1;  // by now, the clock has already advanced the PC += 1 already, so
@@ -797,6 +797,7 @@ void core_dump(uint32_t clock, uint32_t total_addresses) {
     printf("\n    MEM (%u ~[PC-1]@0x%x):", total_addresses, pc);
     mem_dump(pc, total_addresses);
 
+    total_addresses += total_addresses / 2;  // add some more for memory
     uint32_t sp = id_s.registers[ISA_REG_SP];
     printf("\n    MEM (%u ~[SP]@0x%x):", total_addresses, sp);
     mem_dump(sp, total_addresses);
@@ -836,7 +837,7 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         int res = core_cycle();
         if (dump_every_clock) core_dump(clk, addresses_around_pc);
         if (res == -1) {
-            fprintf(stderr, "HALT: stopped at addr '%u', clock %u!\n", if_s.pc - 1, clk);
+            fprintf(stderr, "WARN: HALT encountered at addr '%u', clock %u!\n", if_s.pc - 1, clk);
             core_dump(clk, addresses_around_pc);
             return res;
         } else if (res != 0) {
@@ -852,18 +853,18 @@ int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool
         // checks if instruction that just ran was NOP, because PC is already incremented
         if (RAM[if_s.pc - 1] == 0) {
 #if RUNAWAY_DEBUG
-            fprintf(stderr, "RUNAWAY: start: %u\n", RAM[if_s.pc]);
+            fprintf(stderr, "WARN: RUNAWAY starting at %u\n", RAM[if_s.pc]);
 #endif
             int real_instructions = 0;
             for (int i = -1; i < 20; ++i) {
                 if (RAM[if_s.pc + i] != 0)
                     real_instructions++;
 #if RUNAWAY_DEBUG
-                fprintf(stderr, "RUNAWAY: %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
+                fprintf(stderr, "WARN: RUNAWAY %u, %u\n", if_s.pc + i, RAM[if_s.pc + i]);
 #endif
             }
             if (real_instructions == 0) {
-                fprintf(stderr, "RUNAWAY: run-on detected, program stopped\n");
+                fprintf(stderr, "WARN: RUNAWAY detected, program stopped\n");
                 return -2;
             }
         }
