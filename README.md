@@ -80,19 +80,19 @@ The `fetch` stage is our entrypoint and should be yours for the diagram as well.
 
 ISA is a mapping of assembly-like instructions to their opcode. These opcodes are decoded by our simulator and the corresponding behavior or "instruction" is performed. Below are select excerpts of our ISA to illustrate the breadth of implementation while the full can be investigated at [ISA](./docs/isa.md).
 
-| Implemented | Instr  | Syntax               | Type | jmp | ops | alu | ins | Opcode | Operation                      | Flags |
-| ----------- | ------ | -------------------- | ---- | --- | --- | --- | --- | ------ | ------------------------------ | ----- |
-| X           | `NOP`  | `NOP`                |     | 0   | 0   | 0   | 0   | `0x00` | do nothing                     |      |
-| X           | `HALT` | `HALT`               |     | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1     |      |
-| X           | `PUSH` | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP <- SP - 1; mem[SP] <- rd      |      |
-| X           | `LOAD` | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd <- mem[rs1 + imm]            |      |
-| X           | `LI`   | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd <- imm (zero-extended)       |      |
+| Implemented | Instr  | Syntax               | Type | jmp | ops | alu | ins | Opcode | Operation                       | Flags |
+| ----------- | ------ | -------------------- | ---- | --- | --- | --- | --- | ------ | ------------------------------- | ----- |
+| X           | `NOP`  | `NOP`                |      | 0   | 0   | 0   | 0   | `0x00` | do nothing                      |       |
+| X           | `HALT` | `HALT`               |      | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1      |       |
+| X           | `PUSH` | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP <- SP - 1; mem[SP] <- rd     |       |
+| X           | `LOAD` | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd <- mem[rs1 + imm]            |       |
+| X           | `LI`   | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd <- imm (zero-extended)       |       |
 | X           | `NOT`  | `NOT rd, rs1`        | R    | 0   | 2   | 1   | 0   | `0x50` | rd <- ~rs1                      | Z     |
-| X           | `CMP`  | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd <- (rs1 - rs2 != 0) ? 1 : 0   | Z     |
+| X           | `CMP`  | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd <- (rs1 - rs2 != 0) ? 1 : 0  | Z     |
 | X           | `ADD`  | `ADD rd, rs1, rs2`   | R    | 0   | 3   | 1   | 1   | `0x71` | rd <- rs1 + rs2                 | Z C O |
 | X           | `ADDI` | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd <- rs1 + imm (sign-extended) | Z C O |
-| X           | `JUMP` | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC <- address                   |      |
-| X           | `CALL` | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR <- PC; PC <- address          |      |
+| X           | `JUMP` | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC <- address                   |       |
+| X           | `CALL` | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR <- PC; PC <- address         |       |
 | X           | `BEQ`  | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC <- imm          | Z     |
 
 # Setup
