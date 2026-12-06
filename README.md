@@ -126,7 +126,7 @@ The following files are declared to have been partially developed with the use o
 - Jehu Zepeda-Silva
   - `isa.md`, `isa.h`, `isa.c`, `core.c`, `test_program.c`
 - Harsha Krishnaswamy
-  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`
+  - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`, `Makefile`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
   - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
