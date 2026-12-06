@@ -16,7 +16,7 @@
 | 2026-12-01 | Chris Carl         | NEG/NOT marked as implemented                                   |
 | 2026-12-01 | Chris Carl         | Explained the variants of the instruction types                 |
 
-32-bit instructions, 16 registers (`R0`–`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
+32-bit instructions, 16 registers (`R0`-`R15`), destination leftmost. Source of truth: [`src/cpu/isa.h`](../src/cpu/isa.h).
 
 ## Binary Program Expectations
 
@@ -63,7 +63,7 @@ Implement in these areas:
 
 ## Instruction formats
 
-|Type |31–24 |23–20 |19–16 |15–12 |11–0 |variant|
+|Type |31-24 |23-20 |19-16 |15-12 |11-0 |variant|
 |--- |--- |--- |--- |--- |--- | |
 |**R**|opcode|rd |rs1 |rs2 |unused | |
 |**R**|opcode|rd |rs1 |unused |unused |NEG/NOT|
@@ -86,40 +86,40 @@ bit:   7     6  5     4     3  2  1  0
 
 | Implemented | Instr   | Syntax               | Type | jmp | ops | alu | ins | Opcode | Operation                      | Flags |
 | ----------- | ------- | -------------------- | ---- | --- | --- | --- | --- | ------ | ------------------------------ | ----- |
-| X           | `NOP`   | `NOP`                | —    | 0   | 0   | 0   | 0   | `0x00` | do nothing                     | —     |
-| X           | `HALT`  | `HALT`               | —    | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1     | —     |
-| X           | `RET`   | `RET`                | —    | 1   | 0   | 0   | 0   | `0x80` | PC ← LR                        | —     |
-| X           | `PUSH`  | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP ← SP − 1; mem[SP] ← rd      | —     |
-| X           | `POP`   | `POP rd`             | R    | 0   | 1   | 0   | 1   | `0x21` | rd ← mem[SP]; SP ← SP + 1      | —     |
-| X           | `JUMP`  | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC ← address                   | —     |
-| X           | `JR`    | `JR rd`              | R    | 1   | 1   | 0   | 1   | `0xA1` | PC ← rd                        | —     |
-| X           | `CALL`  | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR ← PC; PC ← address          | —     |
-| X           | `LOAD`  | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd ← mem[rs1 + imm]            | —     |
-| X           | `STORE` | `STORE imm(rd), rs1` | I    | 0   | 2   | 0   | 1   | `0x41` | mem[rd + imm] ← rs1            | —     |
-| X           | `MOV`   | `MOV rd, rs1`        | R    | 0   | 2   | 0   | 2   | `0x42` | rd ← rs1                       | —     |
-| X           | `LI`    | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd ← imm (zero-extended)       | —     |
-| X           | `LUI`   | `LUI rd, imm`        | I    | 0   | 2   | 0   | 4   | `0x44` | rd ← imm << 16                 | —     |
-| X           | `NOT`   | `NOT rd, rs1`        | R    | 0   | 2   | 1   | 0   | `0x50` | rd ← ~rs1                      | Z     |
-| X           | `NEG`   | `NEG rd, rs1`        | R    | 0   | 2   | 1   | 1   | `0x51` | rd ← −rs1                      | Z C O |
-| X           | `CMP`   | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd ← (rs1 − rs2 ≠ 0) ? 1 : 0   | Z     |
-| X           | `ADD`   | `ADD rd, rs1, rs2`   | R    | 0   | 3   | 1   | 1   | `0x71` | rd ← rs1 + rs2                 | Z C O |
-| X           | `SUB`   | `SUB rd, rs1, rs2`   | R    | 0   | 3   | 1   | 2   | `0x72` | rd ← rs1 − rs2                 | Z C O |
-| X           | `MUL`   | `MUL rd, rs1, rs2`   | R    | 0   | 3   | 1   | 3   | `0x73` | rd ← low 32 bits of rs1 × rs2  | Z     |
-| X           | `DIV`   | `DIV rd, rs1, rs2`   | R    | 0   | 3   | 1   | 4   | `0x74` | rd ← rs1 ÷ rs2                 | Z     |
-| X           | `ADDI`  | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd ← rs1 + imm (sign-extended) | Z C O |
-| X           | `AND`   | `AND rd, rs1, rs2`   | R    | 0   | 3   | 1   | 9   | `0x79` | rd ← rs1 & rs2                 | Z     |
-| X           | `OR`    | `OR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 10  | `0x7A` | rd ← rs1 OR rs2                | Z     |
-| X           | `XOR`   | `XOR rd, rs1, rs2`   | R    | 0   | 3   | 1   | 11  | `0x7B` | rd ← rs1 ^ rs2                 | Z     |
-| X           | `SL`    | `SL rd, rs1, rs2`    | R    | 0   | 3   | 1   | 12  | `0x7C` | rd ← rs1 << rs2 (zero-fill)    | Z     |
-| X           | `SR`    | `SR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 13  | `0x7D` | rd ← rs1 >> rs2 (zero-fill)    | Z     |
-| X           | `SLA`   | `SLA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 14  | `0x7E` | rd ← rs1 << rs2 (same as SL)   | Z     |
-| X           | `SRA`   | `SRA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 15  | `0x7F` | rd ← rs1 >> rs2 (sign-fill)    | Z     |
-| X           | `BEQ`   | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC ← imm          | Z     |
-| X           | `BNQ`   | `BNQ rd, rs1, label` | I    | 1   | 3   | 1   | 1   | `0xF1` | if rd ≠ rs1: PC ← imm          | Z     |
-| X           | `BLT`   | `BLT rd, rs1, label` | I    | 1   | 3   | 1   | 2   | `0xF2` | if rd < rs1: PC ← imm          | Z     |
-| X           | `BGT`   | `BGT rd, rs1, label` | I    | 1   | 3   | 1   | 3   | `0xF3` | if rd > rs1: PC ← imm          | Z     |
-| X           | `BLE`   | `BLE rd, rs1, label` | I    | 1   | 3   | 1   | 4   | `0xF4` | if rd ≤ rs1: PC ← imm          | Z     |
-| X           | `BGE`   | `BGE rd, rs1, label` | I    | 1   | 3   | 1   | 5   | `0xF5` | if rd ≥ rs1: PC ← imm          | Z     |
+| X           | `NOP`   | `NOP`                |     | 0   | 0   | 0   | 0   | `0x00` | do nothing                     |      |
+| X           | `HALT`  | `HALT`               |     | 0   | 0   | 0   | 1   | `0x01` | terminate simulation w/ -1     |      |
+| X           | `RET`   | `RET`                |     | 1   | 0   | 0   | 0   | `0x80` | PC <- LR                        |      |
+| X           | `PUSH`  | `PUSH rd`            | R    | 0   | 1   | 0   | 0   | `0x20` | SP <- SP - 1; mem[SP] <- rd      |      |
+| X           | `POP`   | `POP rd`             | R    | 0   | 1   | 0   | 1   | `0x21` | rd <- mem[SP]; SP <- SP + 1      |      |
+| X           | `JUMP`  | `JUMP label`         | J    | 1   | 1   | 0   | 0   | `0xA0` | PC <- address                   |      |
+| X           | `JR`    | `JR rd`              | R    | 1   | 1   | 0   | 1   | `0xA1` | PC <- rd                        |      |
+| X           | `CALL`  | `CALL label`         | J    | 1   | 1   | 0   | 2   | `0xA2` | LR <- PC; PC <- address          |      |
+| X           | `LOAD`  | `LOAD rd, imm(rs1)`  | I    | 0   | 2   | 0   | 0   | `0x40` | rd <- mem[rs1 + imm]            |      |
+| X           | `STORE` | `STORE imm(rd), rs1` | I    | 0   | 2   | 0   | 1   | `0x41` | mem[rd + imm] <- rs1            |      |
+| X           | `MOV`   | `MOV rd, rs1`        | R    | 0   | 2   | 0   | 2   | `0x42` | rd <- rs1                       |      |
+| X           | `LI`    | `LI rd, imm`         | I    | 0   | 2   | 0   | 3   | `0x43` | rd <- imm (zero-extended)       |      |
+| X           | `LUI`   | `LUI rd, imm`        | I    | 0   | 2   | 0   | 4   | `0x44` | rd <- imm << 16                 |      |
+| X           | `NOT`   | `NOT rd, rs1`        | R    | 0   | 2   | 1   | 0   | `0x50` | rd <- ~rs1                      | Z     |
+| X           | `NEG`   | `NEG rd, rs1`        | R    | 0   | 2   | 1   | 1   | `0x51` | rd <- -rs1                      | Z C O |
+| X           | `CMP`   | `CMP rd, rs1, rs2`   | R    | 0   | 3   | 1   | 0   | `0x70` | rd <- (rs1 - rs2 != 0) ? 1 : 0   | Z     |
+| X           | `ADD`   | `ADD rd, rs1, rs2`   | R    | 0   | 3   | 1   | 1   | `0x71` | rd <- rs1 + rs2                 | Z C O |
+| X           | `SUB`   | `SUB rd, rs1, rs2`   | R    | 0   | 3   | 1   | 2   | `0x72` | rd <- rs1 - rs2                 | Z C O |
+| X           | `MUL`   | `MUL rd, rs1, rs2`   | R    | 0   | 3   | 1   | 3   | `0x73` | rd <- low 32 bits of rs1 X rs2  | Z     |
+| X           | `DIV`   | `DIV rd, rs1, rs2`   | R    | 0   | 3   | 1   | 4   | `0x74` | rd <- rs1 / rs2                 | Z     |
+| X           | `ADDI`  | `ADDI rd, rs1, imm`  | I    | 0   | 3   | 1   | 5   | `0x75` | rd <- rs1 + imm (sign-extended) | Z C O |
+| X           | `AND`   | `AND rd, rs1, rs2`   | R    | 0   | 3   | 1   | 9   | `0x79` | rd <- rs1 & rs2                 | Z     |
+| X           | `OR`    | `OR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 10  | `0x7A` | rd <- rs1 OR rs2                | Z     |
+| X           | `XOR`   | `XOR rd, rs1, rs2`   | R    | 0   | 3   | 1   | 11  | `0x7B` | rd <- rs1 ^ rs2                 | Z     |
+| X           | `SL`    | `SL rd, rs1, rs2`    | R    | 0   | 3   | 1   | 12  | `0x7C` | rd <- rs1 << rs2 (zero-fill)    | Z     |
+| X           | `SR`    | `SR rd, rs1, rs2`    | R    | 0   | 3   | 1   | 13  | `0x7D` | rd <- rs1 >> rs2 (zero-fill)    | Z     |
+| X           | `SLA`   | `SLA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 14  | `0x7E` | rd <- rs1 << rs2 (same as SL)   | Z     |
+| X           | `SRA`   | `SRA rd, rs1, rs2`   | R    | 0   | 3   | 1   | 15  | `0x7F` | rd <- rs1 >> rs2 (sign-fill)    | Z     |
+| X           | `BEQ`   | `BEQ rd, rs1, label` | I    | 1   | 3   | 1   | 0   | `0xF0` | if rd = rs1: PC <- imm          | Z     |
+| X           | `BNQ`   | `BNQ rd, rs1, label` | I    | 1   | 3   | 1   | 1   | `0xF1` | if rd != rs1: PC <- imm          | Z     |
+| X           | `BLT`   | `BLT rd, rs1, label` | I    | 1   | 3   | 1   | 2   | `0xF2` | if rd < rs1: PC <- imm          | Z     |
+| X           | `BGT`   | `BGT rd, rs1, label` | I    | 1   | 3   | 1   | 3   | `0xF3` | if rd > rs1: PC <- imm          | Z     |
+| X           | `BLE`   | `BLE rd, rs1, label` | I    | 1   | 3   | 1   | 4   | `0xF4` | if rd <= rs1: PC <- imm          | Z     |
+| X           | `BGE`   | `BGE rd, rs1, label` | I    | 1   | 3   | 1   | 5   | `0xF5` | if rd >= rs1: PC <- imm          | Z     |
 
 ## Instructions by Opcode
 

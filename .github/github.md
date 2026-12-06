@@ -22,10 +22,10 @@ gh ssh-key add --title $env:COMPUTERNAME ~/.ssh/id_rsa.pub  # tab complete on wi
 
 ! One-time code (4309-5881) copied to clipboard
 Press Enter to open https://github.com/login/device in your browser...
-✓ Authentication complete.
+Authentication complete.
 - gh config set -h github.com git_protocol ssh
-✓ Configured git protocol
-✓ Logged in as chrisbcarl
+Configured git protocol
+Logged in as chrisbcarl
 PS C:\Users\chris\src\sjsu.CMPE-220.CPU-simulator>
 ```
 
