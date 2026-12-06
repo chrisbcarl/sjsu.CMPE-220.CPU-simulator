@@ -1,10 +1,12 @@
-# Bugs
+# TODO
 
-# Optional
+## Bugs
+
+## Optional
 
 - `[ ]` Move definitions and implementation to own files?
 
-# Features
+## Features
 
 - `[ ]` call it cpu-sim instead of main
 - `[ ]` explicit memory regions dump
@@ -26,9 +28,9 @@ Contributors
 - Bageldorf
 - sriharsha8000
 
-# Grading Rubrics
+## Grading Rubrics
 
-## CPU Design
+### CPU Design
 
 This is a team assignment. Only one submission per team, please!
 
@@ -54,7 +56,7 @@ All programming must be in C. Create a zip file of your code and submit it. Crea
 | This criterion is linked to a Learning Outcome Organization & Presentation \_3750 Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated. threshold: pts Range [Edit criterion description](#)                                                                                     | 50 to >25.0 pts Excellent Files, code, comments, documents are neatly formatted, organized and presented. Team member contributions are clearly stated \_3617 25 to >0.0 pts Average File, code and document organization is a bit difficult ot figure out. Team member contributions are vaguely stated (for ex: "organized code," "wrote design,") and not specific \_1061 0 to >0 pts Poor/Late Organization and presentations are poor. Sloppy work. Poor/Late \_4129 This area will be used by the assessor to leave comments related to this criterion. | pts / 50 pts -- [Additional Comments](# "Additional Comments") |
 | This criterion is linked to a Learning Outcome Description of criterion threshold: 5 pts Range [Edit criterion description](#) [Delete criterion row](#)                                                                                                                                                                                                 | 5 to >0 pts Full Marks blank 0 to >0 pts No Marks blank\_2 This area will be used by the assessor to leave comments related to this criterion.                                                                                                                                                                                                                                                                                                                                                                                                                | pts / 5 pts -- [Additional Comments](# "Additional Comments")  |
 
-## Program Layout & Execution
+### Program Layout & Execution
 
 This is a team assignment. Only one submission per team, please!
 

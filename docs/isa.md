@@ -1,4 +1,6 @@
-# ISA Table
+# ISA
+
+## Changelog
 
 | Date       | Author             | Change                                                          |
 | ---------- | ------------------ | --------------------------------------------------------------- |
@@ -138,9 +140,9 @@ cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/c
 ./bin/test_programs
 ```
 
-# Instructions Extra Info
+## Instructions Extra Info
 
-## Instructions by Opcode - via `print_isa_table` in `test_isa.c`
+### Instructions by Opcode - via `print_isa_table` in `test_isa.c`
 
 | Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |
 | ----- | ------------------ | ---- | --- | --- | --- | --- | ------ | ----- |
@@ -179,7 +181,7 @@ cc -std=c11 -Wall -Wextra -Isrc/utilities -Isrc/cpu src/utilities/common.c src/c
 | BLE   | BLE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 4   | 0xF4   | Z     |
 | BGE   | BGE R%u, R%u, 0x%x | I    | 1   | 3   | 1   | 5   | 0xF5   | Z     |
 
-## Original, Sorted by Opcode Ascending
+### Original, Sorted by Opcode Ascending
 
 | Instr | Syntax             | Type | jmp | ops | alu | ins | Opcode | Flags |
 | ----- | ------------------ | ---- | --- | --- | --- | --- | ------ | ----- |

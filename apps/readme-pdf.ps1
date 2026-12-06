@@ -19,9 +19,9 @@ $output_filepath = "./REPORT.pdf"
 
 Write-Host -ForegroundColor Cyan @"
 pandoc `
-    -s --toc --toc-depth=2 `
-    --variable=geometry:margin=1in `
+    -s --toc --toc-depth=4 `
     --resource-path "./docs" `
+    --variable=geometry:margin=0.5in `
     $items `
     -o $output_filepath
 "@

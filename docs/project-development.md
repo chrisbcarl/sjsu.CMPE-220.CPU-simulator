@@ -1,4 +1,6 @@
-# Development Setup
+# Project Development
+
+## Bootstrap
 
 ```bash
 git clone https://github.com/chrisbcarl/sjsu.CMPE-220.CPU-simulator
@@ -14,7 +16,7 @@ poetry config virtualenvs.in-project true --local
 poetry install
 ```
 
-# Run
+## Build
 
 - Windows
 
@@ -27,7 +29,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManage
 choco install mingw -y
 
 # restart the terminal (non-admin)
-# build n run
+# build
 .\Makefile.ps1
 
 wsl make  # alternative
@@ -42,9 +44,19 @@ sudo apt update -y
 sudo apt upgrade -y && sudo shutdown -r now
 sudo apt install build-essential -y
 
-# build n run
+# build
 make -f ./Makefile
 make all
 make test
 make apps
+```
+
+
+## Run
+```bash
+./bin/main
+./bin/main -i ./test/simple/simple.isa
+./bin/main -b ./test/simple/simple.bin
+./bin/main -b ./test/simple/simple.bin
+./bin/main -a 10 -d -b ./test/simple/simple.bin
 ```
