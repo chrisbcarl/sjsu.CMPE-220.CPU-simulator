@@ -1,14 +1,15 @@
+                                        ; 2026-12-05 - Chris Carl - fibonacci.isa - problem was that the .bin was hand generated, validated w/ assembler, fib(7) correctly sets R1 = 13 = 0xd
                                         ; 2026-12-01 - Chris Carl - fibonacci.bin - HALT to explicitly terminate program
                                         ; 2026-12-01 - Chris Carl - fibonacci.bin - first blush at it, not EXACTLY sure if it runs correctly...
                                         ;
 ; 0x00000000                            ; main:  (0x0000)
-01000011 0000 0000 0000 0000 0000 0100  ;     li      r0, 4             ; N
+01000011 0000 0000 0000 0000 0000 0111  ;     li      r0, 4             ; N = 7
 01000011 0001 0000 0000 0000 0000 0000  ;     li      r1, 0             ; result
 00100000 0000 0000 0000 0000 0000 0000  ;     push    r0                ; for restoring original N later
 00100000 0000 0000 0000 0000 0000 0000  ;     push    r0                ; for fib to consume
 10100010 0000 0000 0000 0000 0000 0111  ;     call    fib               ; LR = line 8
 00100001 0000 0000 0000 0000 0000 0000  ;     pop     r0                ; restore original N
-10100000 0000 0000 0000 0100 0001 1001  ;     jump    end
+10100000 0000 0000 0000 0000 0001 1011  ;     jump    end               ; instruction 27
                                         ;
                                         ; ; r0 has N
                                         ; ; r1 is solution/accumulator
@@ -17,9 +18,9 @@
 00100001 0000 0000 0000 0000 0000 0000  ;     pop     r0
                                         ;
 01000011 0010 0000 0000 0000 0000 0000  ;     li      r2, 0
-11110000 0000 0010 0000 0000 0001 0011  ;     beq     r0, r2, fib_0     ; N = 0
-01000011 0010 0000 0000 0000 0000 0000  ;     li      r2, 1
-11110000 0000 0010 0000 0011 0001 0110  ;     beq     r0, r2, fib_1     ; N = 1
+11110000 0000 0010 0000 0000 0001 0101  ;     beq     r0, r2, fib_0     ; N = 0, branch to instruction 21
+01000011 0010 0000 0000 0000 0000 0001  ;     li      r2, 1
+11110000 0000 0010 0000 0000 0001 1000  ;     beq     r0, r2, fib_1     ; N = 1, branch to instruction 24
                                         ;
                                         ;                               ; N > 1
 00100000 1110 0000 0000 0000 0000 0000  ;     push    r14               ; save current LR

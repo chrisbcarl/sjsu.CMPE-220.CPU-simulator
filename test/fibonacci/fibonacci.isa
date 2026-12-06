@@ -1,8 +1,9 @@
+; 2026-12-05 - Chris Carl - fibonacci.isa - problem was that the .bin was hand generated, validated w/ assembler, fib(7) correctly sets R1 = 13 = 0xd
 ; 2026-12-04 - Chris Carl - fibonacci.isa - HALT to explicitly terminate program
 ; 2026-12-01 - Chris Carl - fibonacci.isa - first blush at it, not EXACTLY sure if it runs correctly...
 
 main:
-    li      r0, 4       ; N
+    li      r0, 7       ; N
     li      r1, 0       ; result
     push    r0          ; for restoring original N later
     push    r0          ; for fib to consume

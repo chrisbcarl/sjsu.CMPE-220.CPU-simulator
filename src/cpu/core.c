@@ -758,7 +758,7 @@ void mem_dump(uint32_t begin_address, uint32_t total_addresses) {
         printf("        0x%08x  0x%08x\n", end, RAM[end]);
         end -= 1;
     }
-    printf("        0x%08x  0x%08x\n", start, RAM[start]);
+    printf("        0x%08x  0x%08x", start, RAM[start]);
 }
 
 void core_dump(uint32_t clock, uint32_t total_addresses) {
