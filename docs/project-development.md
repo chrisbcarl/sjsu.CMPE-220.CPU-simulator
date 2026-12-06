@@ -51,8 +51,8 @@ make test
 make apps
 ```
 
-
 ## Run
+
 ```bash
 ./bin/main
 ./bin/main -i ./test/simple/simple.isa
