@@ -146,5 +146,6 @@ uint8_t get_flags();
 void set_register_value(uint8_t reg_target, uint32_t value);
 void set_flags(uint8_t value);
 
+void mem_dump(uint32_t begin_address, uint32_t total_addresses);
 void core_dump(uint32_t clock, uint32_t total_addresses);
 int core_run(uint32_t clocks, bool dump_final_clock, bool dump_every_clock, bool break_on_halt, uint32_t addresses_around_pc);
