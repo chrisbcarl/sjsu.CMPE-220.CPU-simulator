@@ -1,4 +1,5 @@
 /*
+ * 2026-12-05 - Sriharsha Edukulla - jump encode/disassembly cases for file tools (#62)
  * 2026-12-05 - Donovan Burk - Logical operations added
  * 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV word and disassembly examples (#46)
  * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and disassembly (#26)
@@ -39,6 +40,11 @@ typedef struct
 static const disassembly_case valid_instructions[] = {
     {0x00000000, "NOP", true},
     {0x01000000, "HALT", true},
+    {0x80000000, "RET", false},
+    {0xA0000019, "JUMP 0x19", false},
+    {0xA0FFFFFF, "JUMP 0xffffff", false},
+    {0xA1F00000, "JR R15", false},
+    {0xA200001A, "CALL 0x1a", false},
     {0x20300000, "PUSH R3", false},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
@@ -329,6 +335,15 @@ int test_isa_operands(void) {
 
 int test_isa_disassemble(void) {
     fprintf(stdout, "    INFO: test_isa_disassemble()\n");
+    char short_buffer[5];
+    isa_disassemble_2(0xA0000019, short_buffer, sizeof(short_buffer));
+    assert(strcmp(short_buffer, "JUMP") == 0, "Short disassembly needs a NUL terminator!\n");
+    isa_disassemble_2(0x01000000, short_buffer, 0);
+    assert(strcmp(short_buffer, "JUMP") == 0, "Zero-length disassembly changed the buffer!\n");
+    isa_disassemble_2(0x01000000, NULL, 5);
+    char unsupported[64];
+    isa_disassemble_2(0xFFFFFFFF, unsupported, sizeof(unsupported));
+    assert(strcmp(unsupported, "UNSUPPORTED 0xFFFFFFFF") == 0, "Unknown opcode was not reported!\n");
     for (size_t i = 0; i < valid_instruction_count; i++) {
         uint32_t word = valid_instructions[i].word;
         const char* text = valid_instructions[i].text;
