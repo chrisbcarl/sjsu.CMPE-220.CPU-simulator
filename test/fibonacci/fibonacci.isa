@@ -1,3 +1,4 @@
+; 2026-12-05 - Sriharsha Edukulla - save the return address across recursive calls
 ; 2026-12-04 - Chris Carl - fibonacci.isa - HALT to explicitly terminate program
 ; 2026-12-01 - Chris Carl - fibonacci.isa - first blush at it, not EXACTLY sure if it runs correctly...
 
@@ -6,7 +7,7 @@ main:
     li      r1, 0       ; result
     push    r0          ; for restoring original N later
     push    r0          ; for fib to consume
-    call    fib         ; LR = line 8
+    call    fib
     pop     r0          ; restore original N
     jump    end
 
@@ -21,26 +22,27 @@ fib:
     li      r2, 1
     beq     r0, r2, fib_1   ; N = 1
 
-                            ; N > 1
+    push    r14             ; Save our return address below the two arguments.
     sub     r0, r0, r2      ; r0 = N - 1 (reusing r2 as 1)
     push    r0
 
     sub     r0, r0, r2      ; r0 = N - 1 - 1 (reusing r2 as 1)
     push    r0
 
-    call    fib             ; fib(N-2)  ; LR prev pushed to instr stack, LR = line 30
-    call    fib             ; fib(N-1)  ; LR prev pushed to instr stack, LR = line 31
-    ret                     ; jump to current LR, LR popped from instr stack, could be ommitted since it'll fall through to fib_0 anyway
+    call    fib             ; fib(N-2)
+    call    fib             ; fib(N-1)
+    pop     r14             ; Both calls used their arguments. Restore our return address.
+    ret
 
 fib_0:
     li      r2, 0           ; ommittable, fib(0) adds nothing, but fits the pattern
     add     r1, r1, r2
-    ret                     ; jump to current LR, LR popped from instr stack
+    ret
 
 fib_1:
     li      r2, 1           ; omittable, r2 is already 1 by now
     add     r1, r1, r2
-    ret                     ; jump to current LR, LR popped from instr stack
+    ret
 
 end:
     halt

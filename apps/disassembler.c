@@ -18,7 +18,7 @@ static int convert(FILE* input, FILE* output, const char* path) {
         char* code = trim(line);
         size_t length = strlen(code);
         if (length && (code[length - 1] == ':' || strncmp(code, "0x", 2) == 0)) {
-            /* fibonacci.bin has decimal labels like 7: and a hex starting address. */
+            /* Older .bin files use markers like 7: and 0x00000000. */
             char* end;
             errno = 0;
             unsigned long marker = strtoul(code, &end, strncmp(code, "0x", 2) == 0 ? 16 : 10);

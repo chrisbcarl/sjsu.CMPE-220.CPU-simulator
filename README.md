@@ -100,7 +100,7 @@ make MAKEFILE_DIR=. apps
 Both tools take an input path and a new output path; existing output files are never overwritten.
 `.bin` means text containing one 32-bit binary word per instruction, with optional spaces and `;` comments.
 Labels are resolved to word addresses, and comments are kept. Disassembly uses numeric branch/jump targets.
-The disassembler also accepts the address markers in `fibonacci.bin`; it decodes the actual bits, even when a handwritten comment disagrees.
+The disassembler accepts address markers in older `.bin` files and decodes the instruction bits independently of the comments.
 Malformed input reports the file and line number without creating an output file.
 Instructions need a valid entry in `ISA_TABLE`; instructions still missing from that table are reported as unsupported.
 
