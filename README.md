@@ -136,6 +136,7 @@ cd ./sjsu.CMPE-220.CPU-simulator
 ```
 
 # Simulator Help
+
 ```bash
 usage: main [-h] -i ISA_PATH -b BIN_PATH [-c CLOCKS] [-a ADDRESSES] [-d] [-s]
 
