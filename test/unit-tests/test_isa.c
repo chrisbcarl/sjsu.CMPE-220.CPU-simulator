@@ -1,4 +1,5 @@
 /*
+ * 2026-12-05 - Donovan Burk - Logical operations added
  * 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV word and disassembly examples (#46)
  * 2026-11-17 - Sriharsha Edukulla - test_isa.c - checks for initial HALT/NOP validation and disassembly (#26)
  * 2026-11-20 - Sriharsha Edukulla - test_isa.c - ADD, POP and LOAD examples from PR review
@@ -10,10 +11,12 @@
  * 2026-12-02 - Jehu Zepeda-Silva - test_isa.c - BEQ/BNQ/BLT/BGT/BLE/BGE examples
  * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - CMP examples
  * 2026-12-04 - Jehu Zepeda-Silva - test_isa.c - encode/disassemble output lines up
+ * 2026-12-04 - Harsha Krishnaswamy - PUSH encoding test
  *
  * Build and run from the repository root:
  * mkdir -p bin
- * cc -std=c11 -Wall -Wextra -Isrc/utilities src/utilities/common.c -Isrc/cpu src/cpu/isa.c test/unit-tests/test_isa.c -o bin/test_isa
+ * cc -std=c11 -Wall -Wextra -Isrc/utilities src/utilities/common.c -Isrc/cpu src/cpu/isa.c
+ * test/unit-tests/test_isa.c -o bin/test_isa
  * ./bin/test_isa
  */
 #include <inttypes.h>
@@ -25,7 +28,8 @@
 #include "common.h"  // COMMON_BUFFER_0, assert
 #include "isa.h"
 
-typedef struct {
+typedef struct
+{
     uint32_t word;
     const char* text;
     bool legacy_supported;
@@ -35,6 +39,7 @@ typedef struct {
 static const disassembly_case valid_instructions[] = {
     {0x00000000, "NOP", true},
     {0x01000000, "HALT", true},
+    {0x20300000, "PUSH R3", false},
     {0x21C00000, "POP R12", true},
     {0x40FD0045, "LOAD R15, 69(R13)", true},
     {0x400F0000, "LOAD R0, 0(R15)", true},
@@ -65,6 +70,13 @@ static const disassembly_case valid_instructions[] = {
     {0xF3780100, "BGT R7, R8, 0x100", false},
     {0xF49A0000, "BLE R9, R10, 0x0", false},
     {0xF5FEFFFF, "BGE R15, R14, 0xffff", false},  // highest target, highest registers
+    {0x79248000, "AND R2, R4, R8", false},
+    {0x7A248000, "OR R2, R4, R8", false},
+    {0x7B248000, "XOR R2, R4, R8", false},
+    {0x7C248000, "SL R2, R4, R8", false},
+    {0x7E248000, "SLA R2, R4, R8", false},
+    {0x7D248000, "SR R2, R4, R8", false},
+    {0x7F248000, "SRA R2, R4, R8", false},
 };
 size_t valid_instruction_count = sizeof(valid_instructions) / sizeof(valid_instructions[0]);
 static const uint32_t invalid_instructions[] = {
@@ -108,7 +120,8 @@ static void check_disassembly(uint32_t word, const char* expected) {
             ok = ok && strncmp(out, expected, prefix) == 0 && out[prefix] == '\0';
         }
         if (!ok) {
-            fprintf(stderr, "0x%08" PRIX32 ": bad output or overwrite with buffer size %zu\n", word, size);
+            fprintf(stderr, "0x%08" PRIX32 ": bad output or overwrite with buffer size %zu\n", word,
+                    size);
             failures++;
         }
     }
@@ -201,11 +214,12 @@ int test_isa_is_valid(void) {
         expected[defined_opcodes[i]] = true;
     }
 
-    fprintf(stdout, "    INFO: test_isa_is_valid() - all %u opcode values\n", (unsigned int)OPCODES);
+    fprintf(stdout, "    INFO: test_isa_is_valid() - all %u opcode values\n",
+            (unsigned int)OPCODES);
     for (unsigned int opcode = 0; opcode < OPCODES; opcode++) {
         if (isa_is_valid((uint8_t)opcode) != expected[opcode]) {
-            fprintf(stderr, "Wrong validity for opcode 0x%02X (expected %s)\n",
-                    opcode, expected[opcode] ? "valid" : "invalid");
+            fprintf(stderr, "Wrong validity for opcode 0x%02X (expected %s)\n", opcode,
+                    expected[opcode] ? "valid" : "invalid");
             failures++;
         }
     }
@@ -226,13 +240,18 @@ int test_isa_decode(void) {
         uint32_t word = valid_instructions[i].word;
         const char* text = valid_instructions[i].text;
         isa_instruction* instr = isa_decode(word);
-        assert(instr != NULL, "ERROR: valid_instructions[%lu] = '%s' could not create an isa instruction struct!\n", i, text);
+        assert(
+            instr != NULL,
+            "ERROR: valid_instructions[%lu] = '%s' could not create an isa instruction struct!\n",
+            i, text);
         free(instr);
     }
     for (size_t i = 0; i < invalid_instruction_count; i++) {
         uint32_t word = invalid_instructions[i];
         isa_instruction* instr = isa_decode(word);
-        assert(instr == NULL, "ERROR: isa_decode - invalid_instructions[%lu] = 0x%x is supposed to be invalid!\n", i, word);
+        assert(instr == NULL,
+               "ERROR: isa_decode - invalid_instructions[%lu] = 0x%x is supposed to be invalid!\n",
+               i, word);
         free(instr);
     }
 
@@ -245,12 +264,15 @@ int test_isa_encode(void) {
         uint32_t word = valid_instructions[i].word;
         const char* text = valid_instructions[i].text;
         isa_instruction* instr = isa_decode(word);
-        printf("        [%2zu] %-22s op: 0x%02X | rd: %2u | rs1: %2u | rs2: %2u | imm: 0x%08X | addr: 0x%06X\n",
-               i, text, (unsigned)instr->op, (unsigned)instr->rd, (unsigned)instr->rs1, (unsigned)instr->rs2,
-               (uint32_t)instr->imm, instr->addr);
+        printf(
+            "        [%2zu] %-22s op: 0x%02X | rd: %2u | rs1: %2u | rs2: %2u | imm: 0x%08X | "
+            "addr: 0x%06X\n",
+            i, text, (unsigned)instr->op, (unsigned)instr->rd, (unsigned)instr->rs1,
+            (unsigned)instr->rs2, (uint32_t)instr->imm, instr->addr);
 
         uint32_t word2 = isa_encode(instr);
-        assert(word == word2, "ERROR: isa_encode - decoded word[%lu] 0x%x != encoded 0x%x!\n", i, word, word2);
+        assert(word == word2, "ERROR: isa_encode - decoded word[%lu] 0x%x != encoded 0x%x!\n", i,
+               word, word2);
         free(instr);
     }
 
@@ -267,7 +289,8 @@ int test_isa_mnemonic(void) {
 
         // copy text's mnemonic to buffer, compare to mnemonic
         size_t n = strlen(text);
-        COMMON_BUFFER_0[n] = '\0';  // NOTE: give COMMON_BUFFER_0 a null termination otherwise compiler freaks out
+        COMMON_BUFFER_0[n] =
+            '\0';  // NOTE: give COMMON_BUFFER_0 a null termination otherwise compiler freaks out
         strncpy(COMMON_BUFFER_0, text, n);
         int idx_space = indexof((char*)text, ' ');
 
@@ -295,7 +318,10 @@ int test_isa_operands(void) {
         size_t n = strcnt((char*)text, ' ');
         size_t m = strlen(operands) == 0 ? 0 : strcnt((char*)operands, ' ') + 1;
         // compare if number of spaces is the same (trite, i know)
-        assert(n == m, "ERROR: isa_operands - valid[%lu] operand count not the same! Spaces count '%s' != '%s'! %lu != %lu!\n", i, text, operands, n, m);
+        assert(n == m,
+               "ERROR: isa_operands - valid[%lu] operand count not the same! Spaces count '%s' != "
+               "'%s'! %lu != %lu!\n",
+               i, text, operands, n, m);
     }
 
     return EXIT_SUCCESS;
@@ -309,7 +335,8 @@ int test_isa_disassemble(void) {
 
         isa_disassemble_2(word, COMMON_BUFFER_0, COMMON_BUFFER_LEN);
         printf("        0x%08X -> %s\n", word, COMMON_BUFFER_0);
-        assert(strcmp(COMMON_BUFFER_0, text) == 0, "ERROR: isa_disassemble_2 - valid[%lu] '%s' != '%s'!\n", i, text, COMMON_BUFFER_0);
+        assert(strcmp(COMMON_BUFFER_0, text) == 0,
+               "ERROR: isa_disassemble_2 - valid[%lu] '%s' != '%s'!\n", i, text, COMMON_BUFFER_0);
     }
 
     return EXIT_SUCCESS;
@@ -330,6 +357,7 @@ int main(void) {
         fprintf(stderr, "FAILED! %u failures!\n", failures);
         return EXIT_FAILURE;
     }
-    printf("PASSED on %lu valid instructions, %lu invalid instructions!\n", valid_instruction_count, invalid_instruction_count);
+    printf("PASSED on %lu valid instructions, %lu invalid instructions!\n", valid_instruction_count,
+           invalid_instruction_count);
     return EXIT_SUCCESS;
 }
