@@ -1,5 +1,6 @@
 /**
  * isa.c: ISA lookup table and encode/decode helpers (see isa.h).
+ * 2026-12-05 - Sriharsha Edukulla - jump metadata and safe disassembly for file tools (#62)
  * 2026-12-04 - Sriharsha Edukulla - memory instruction metadata (#46)
  * 2026-12-01 - Sriharsha Edukulla - arithmetic metadata and formatting (#40)
  *
@@ -231,13 +232,13 @@ uint32_t isa_encode(isa_instruction* inst) {
 
     uint32_t binary = 0;
     if (info.fmt == FMT_R) {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT;  // 0-11 unused
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | inst->rs2 << ISA_RS2_SHIFT;  // 0-11 unused
     } else if (info.fmt == FMT_I) {
         binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->rd << ISA_RD_SHIFT | inst->rs1 << ISA_RS1_SHIFT | ((uint32_t)inst->imm & ISA_IMM_MASK);
     } else if (info.fmt == FMT_J) {
-        binary = inst->op << ISA_OPCODE_SHIFT | inst->addr;
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT | inst->addr;
     } else {
-        binary = inst->op << ISA_OPCODE_SHIFT;
+        binary = (uint32_t)inst->op << ISA_OPCODE_SHIFT;
     }
 
     return binary;
@@ -270,7 +271,7 @@ const char* isa_mnemonic(uint8_t opcode) {
         case (OP_JUMP):
             return "JUMP";
         case (OP_JR):
-            return "JR ";
+            return "JR";
         case (OP_CALL):
             return "CALL";
         case (OP_LOAD):
@@ -363,7 +364,7 @@ const char* isa_operands(uint8_t opcode, uint8_t instruction_format) {
             return "R%u, R%u, 0x%x";  // the branchers
         }
         case (FMT_J):
-            return "%x";
+            return "0x%x";
         default:
             return "?";
     }
@@ -418,7 +419,13 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
      * @param buffer_size - size_t - how big is the char array you sent? bust be larger than ASM
      * instruction
      */
+    if (buffer == NULL || buffer_size == 0) return;
     isa_instruction* isa_i = isa_decode(word);
+    if (isa_i == NULL || !ISA_TABLE[isa_i->op].valid) {
+        snprintf(buffer, buffer_size, "UNSUPPORTED 0x%08" PRIX32, word);
+        free(isa_i);
+        return;
+    }
     isa_opcode_info info = ISA_TABLE[isa_i->op];
     const char* mnemonic = isa_mnemonic(isa_i->op);
     const char* operands = isa_operands(isa_i->op, info.fmt);
@@ -469,7 +476,8 @@ void isa_disassemble_2(uint32_t word, char* buffer, size_t buffer_size) {
         }
     }
     // finally copy the formatted string COMMON_BUFFER_1 into the container the user needs
-    strncpy(buffer, COMMON_BUFFER_1, buffer_size - 1);
+    snprintf(buffer, buffer_size, "%s", COMMON_BUFFER_1);
+    free(isa_i);
 }
 
 void print_isa_table() {

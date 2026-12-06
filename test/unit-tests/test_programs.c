@@ -1,4 +1,5 @@
 /*
+2026-12-05 - Sriharsha Edukulla - remove obsolete NEG/BLT error checks (#81)
 2026-12-05 - Donovan Burk - Logical operations added
 2026-12-04 - Sriharsha Edukulla - LOAD/STORE/MOV programs, memory bounds and output checks (#46)
 2026-11-23 - Chris Carl - test_programs.c - added LI, LUI, ADD and test scaffolding
@@ -246,20 +247,7 @@ static void test_instruction_errors(void) {
                get_flags() == ZCO,
            "Failed POP changed SP, R3, or flags!\n");
 
-    // A shared instruction number must not turn NEG/BLT into an ALU .
-    // TODO: @sriharsha8000 check if this still makes sense to hold onto for branching
-    // 0x51310000 (NEG was in this group, but it usese the ALU path just fine)
-    // 0xF2310000 (BLT was in this group, "BLT is not SUB" is covered by the BRANCH_TEST programs
-    // above.) const uint32_t other_groups[] = {}; for (size_t i = 0; i < sizeof(other_groups) /
-    // sizeof(other_groups[0]); i++) {
-    //     core_reset();
-    //     RAM[0] = other_groups[i];
-    //     set_register_value(3, 99);
-    //     set_flags(ZCO);
-    //     assert(core_cycle() == 2, "An unsupported opcode group reached the arithmetic path!\n");
-    //     assert(get_register_value(3) == 99 && get_flags() == ZCO, "Unsupported instruction
-    //     changed state!\n");
-    // }
+    // NEG and BLT are valid instructions; their behavior is covered by the program tests below.
 }
 
 int main(void) {

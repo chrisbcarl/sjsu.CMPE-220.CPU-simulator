@@ -10,6 +10,7 @@ These are the fundamental documents to help familiarize yourself with this proje
 
 - [README](./README.md)
 - [TODO.md](./TODO.md)
+- [Assembler / Disassembler](./docs/assembler-disassembler.md)
 - [Instruction Set Architecture](./docs/isa.md)
 - [Doxygen API Documentation](https://chrisbcarl.github.io/sjsu.CMPE-220.CPU-simulator)
 - [Project Development Guide](./docs/development.md)
@@ -264,6 +265,7 @@ The following files are declared to have been partially developed with the use o
   - `exponential-82.c`, `exponential-5.isa`, `exponential-5.bin`, `src/cpu/core.c`, `src/cpu/isa.c`
 - Sriharsha Edukulla
   - `src/cpu/isa.c`, `src/cpu/isa.h`, `docs/isa.md`, `test/isa/test_isa.c`
+  - `apps/assembler.c`, `apps/disassembler.c`, `apps/text_io.h`, `test/test_tools.sh`
 - Mark Haiko
   - `test/isa/test_programs.c`
 
