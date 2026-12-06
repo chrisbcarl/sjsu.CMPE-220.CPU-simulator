@@ -43,7 +43,8 @@ uint32_t CLOCKS = RAMSIZE;
 uint32_t ADDRESSES_IN_DUMP = 5;
 
 const char* PROG = "main";
-const char* USAGE = "\
+const char* USAGE =
+    "\
 usage: main [-h] -i ISA_PATH -b BIN_PATH [-c CLOCKS] [-a ADDRESSES] [-d] [-s]\n\
 \n\
     How to use main\n\
