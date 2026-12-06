@@ -1,3 +1,4 @@
+# 2026-12-05 - Harsha Krishnaswamy - Makefile - fixed builds in paths with spaces by running from the checkout root and using relative paths
 # 2026-12-05 - Donovan Burk - Makefile - added a different default on Macs because Apple-clang throws different warning errors vs GNU gcc
 # 2026-11-23 - Chris Carl - Makefile - added test_instructions.c, might need a for loop type thing somehow, augmented to run ALL tests in the ./test directory
 # 2026-11-22 - Chris Carl - Makefile - added -g flag for PDB debugging
@@ -5,9 +6,11 @@
 # 2026-11-16 22:02 - Chris Carl - Makefile - added ignores for test and docs dir
 # 2026-10-13 15:34 - Chris Carl - Makefile - initial commit
 
+
 # Usage
-# make -f /path/to/project/Makefile
-# make -f /path/to/project/Makefile clean
+# make run
+# make -f "/path/to/project/Makefile"
+# make -f "/path/to/project/Makefile" clean
 # make -f CMPE-220/assignments/project/Makefile
 
 # Learnings
@@ -20,7 +23,29 @@
 # gemini3.8fm: makefile file that recursively includes all .c and .h files without enumerating them literally, contains a clean, and can be run from any directory and outputs relative to the makefile file. output only the makefile file and 2 example command line invocations without explanation.
 #	- https://gemini.google.com/app/a1e0f8d0380c1341
 
-MAKEFILE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+# A single makefile filename can contain spaces, so use the full path before
+# falling back to the last entry when Make has read multiple files.
+shell_quote = '$(subst ','"'"',$(1))'
+PROJECT_DIR := $(shell \
+	makefile=$(call shell_quote,$(MAKEFILE_LIST)); \
+	if [ ! -f "$$makefile" ]; then \
+		makefile=$(call shell_quote,$(lastword $(MAKEFILE_LIST))); \
+	fi; \
+	dirname -- "$$makefile")
+
+# Build from the checkout so its absolute path stays out of Make's file lists.
+ifneq ($(PROJECT_DIR),.)
+.DEFAULT_GOAL := all
+.PHONY: all $(MAKECMDGOALS) build-in-project
+$(sort all $(MAKECMDGOALS)): build-in-project
+
+build-in-project:
+	$(MAKE) -C $(call shell_quote,$(PROJECT_DIR)) -f Makefile -- \
+		$(foreach goal,$(MAKECMDGOALS),$(call shell_quote,$(goal)))
+
+else
+
+MAKEFILE_DIR := .
 
 ifeq ($(origin CC), default)
     ifeq ($(shell uname -s), Darwin)
@@ -90,7 +115,7 @@ $(TARGET): $(OBJS)
 	@mkdir -p $(dir $@)
 	$(CC) $(OBJS) $(LDFLAGS) -o $@
 
-$(BUILD_DIR)/%.o: $(MAKEFILE_DIR)/%.c
+$(BUILD_DIR)/%.o: $(MAKEFILE_DIR)/%.c Makefile
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
@@ -98,3 +123,5 @@ run: $(TARGET)
 	$(TARGET)
 
 -include $(DEPS)
+
+endif
