@@ -15,12 +15,9 @@
   - existing features
   - missing features
 
-
-
 # Bugs
 
 - `[ ]` ISA_TABLE not filled (confirm ALL INSTRUCTIONS IMPLEMENTED after merging everyone)
-
 
 # Optional
 

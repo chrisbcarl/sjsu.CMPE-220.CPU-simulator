@@ -111,19 +111,26 @@ cd ./sjsu.CMPE-220.CPU-simulator
 ```
 
 # Programs
+
 Our simulator runs programs that are compiled into binary using our ISA. You may use our assembler to accomplish this automatically from an assembly file.
 
 ## Program Expectations
+
 Well written programs will adhere to the following conventions:
 
 1. `HALT` - terminate a program with this instruction, opcode `0x01`
-  - invoke `core_run` with a specified number of cycles if included in a C program.
+
+- invoke `core_run` with a specified number of cycles if included in a C program.
+
 2. `RAMSIZE` - programs should be under this size
-  - `JUMP` outside of this range is guarded against by the CPU core
-  - **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
+
+- `JUMP` outside of this range is guarded against by the CPU core
+- **WARNING**: if the `RAMSIZE`-th instruction is not `HALT`, the simulation will segfault.
 
 ## Program and Simulator Limitations
+
 Software developers will keep the following stipulations in mind:
+
 - **NO CODE SEGMENTATION**: at this time there are **no** restrictions on code placement. We have not implemented segmentation in any meaningful way, so the user is free to write text, data, stack, or heap logic in any location of RAM.
 - **1024 Word RAM Size**: at this time we do not implement virtual memory or multi-level caching and have implemented RAM to be a constant 1024 word size.
   - **Counterexample:** The simulator increments the PC every cycle as it should, so if a program's 1024th word is not `HALT`, the PC will increment past the RAM size and the simulator will terminate with errors like [oops-1024.bin](./test/simple/oops-1024.bin):
@@ -143,9 +150,11 @@ Software developers will keep the following stipulations in mind:
 ## Program Examples
 
 ### Simple Programs
+
 Let's demonstrate a simple program and our simulator behavior running it using [simple.bin](./test/simple/simple.bin)
 
 The C program looks like [simple.c](./test/simple/simple.c):
+
 ```c
 // gcc test/simple/simple.c -o bin/simple && bin/simple
 #include <stdint.h>
@@ -160,7 +169,8 @@ int main() {
 }
 ```
 
-The Assembly-like ISA looks like [simple.isa](./test/simple/simple.isa), *note the `HALT` instruction at the end*:
+The Assembly-like ISA looks like [simple.isa](./test/simple/simple.isa), _note the `HALT` instruction at the end_:
+
 ```asm
 LI R2, 48879        ; "0x0000 BEEF"
 LUI R3, 57005       ; "0xDEAD 0000"
@@ -168,7 +178,8 @@ ADD R1, R2, R3      ; "0x0000 BEEF" + "0xDEAD 0000" = "0xDEAD BEEF"
 HALT                ; terminate
 ```
 
-The assembled binary looks like [simple.bin](./test/simple/simple.bin), *note the `HALT` instruction at the end*:
+The assembled binary looks like [simple.bin](./test/simple/simple.bin), _note the `HALT` instruction at the end_:
+
 ```log
 01000011001000001011111011101111                ; LI R2, "0x0000 BEEF"
 01000100001100001101111010101101                ; LUI R3, "0xDEAD 0000"
@@ -177,6 +188,7 @@ The assembled binary looks like [simple.bin](./test/simple/simple.bin), *note th
 ```
 
 Running the simulator with the `-b` flag for binary will net the following core dump. By convention, the core is dumped to `STDOUT` on the last cycle after program termination by `HALT` or by error (either division by zero, no `HALT` at 1024, etc). Pay attention to the following output:
+
 - line 1: `clk` - the 0-indexed clock number, indicating the state on the falling edge of the `CLK`-th clock.
 - line 2: `disassembly` - the executed binary instruction disassembled back into its original assembly instruction string
 - line 3/4: `GPRS` - general purpose registers
@@ -186,7 +198,7 @@ Running the simulator with the `-b` flag for binary will net the following core 
 - line 6: `FLAGS` - post-instruction behavior indicators. 8-bit
 - line 7+: `MEM`: the text `(5 ~[PC-1]@0x2)` means "5 addreses around PC - 1, which is memory address 0x2 right now"
 
-*NOTE*: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the *last* instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
+_NOTE_: PC is currently at `0x3`, meaning it's currently executing `0x01000000` whose disassembly is `HALT`. The core dump is of the CPU core's current register values and for convenience, the _last_ instruction. The "last ran instruction" is at `0x2`, PC - 1, and is word `0x71123000` whose disassembly is `ADD R1, R2, R3`. In truth, the currently running instruction is at `0x3` which is `HALT`. The CPU core stopped decoding and returned back to the simulator, so the core dump is dumping register contents and using the prior instruction information.
 
 ```bash
 $ make
@@ -210,8 +222,8 @@ INFO: teardown
 ```
 
 ## Factorial 8
-Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output. Lets run and see if we get R1 = 40320 or `0x9D80`.
 
+Lets analyze another program, [factorialof8.bin](./test/factorial8/factorialof8.bin). $8! = 40320$, and according to [factorialof8.isa](./test/factorial8/factorialof8.isa), R1 is used as the output. Lets run and see if we get R1 = 40320 or `0x9D80`.
 
 ```bash
 $ make
@@ -247,11 +259,11 @@ BINGO.
 | Name                | Email                          | Github Username            | Instructions                  | Other Contributions                                                        |
 | ------------------- | ------------------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
 | Chris Carl          | <chris.carl@sjsu.edu>          | chrisbcarl, chriscarl-sjsu | `ADD/LI/LUI/NOT/NEG`          | PM, DevOps, Fetch/Decode/Execute exploration, core_dump, Instructions      |
-| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV`                              | CLI UI, Example Programs, Instructions                                             |
-| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`                              | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
+| Harsha Krishnaswamy | <harsha.krishnaswamy@sjsu.edu> | harshakrishna15            | `LOAD/STORE/MOV`              | CLI UI, Example Programs, Instructions                                     |
+| Donovan Burk        | <donovan.burk@sjsu.edu>        | ReverseBack2               | `AND/OR/XOR/SL/SLA/SR/SRA`    | Core Diagram, Core Structs, Core Fetch/Decode/Execute/Mem/WB, Instructions |
 | Jehu Zepeda-Silva   | <jehu.zepeda-silva@sjsu.edu>   | jehuzepeda-silva-rgb       | `BEQ/BNQ/BLT/BGT/BLE/BGE/CMP` | ISA Definition, Instructions                                               |
-| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                               |
-| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | Assembler, Disassembler, ISA validation, Instructions                              |
+| Mark Haiko          | <mark.haiko@sjsu.edu>          | Bageldorf                  | `JMP/JR/CALL/RET`             | CLI UI, Example Programs, Instructions                                     |
+| Sriharsha Edukulla  | <sriharsha.edukulla@sjsu.edu>  | sriharsha8000              | `SUB/MUL/DIV/ADDI`            | Assembler, Disassembler, ISA validation, Instructions                      |
 
 ## AI Disclosure
 
@@ -270,13 +282,15 @@ The following files are declared to have been partially developed with the use o
   - `test/isa/test_programs.c`
 
 ## Existing Features
+
 - 34 Instructions
 - 142 Test Programs
 - 6 Team Members
 - `~50` commits
-- CPU Core and most instructions were developed *without the use of generative AI*
+- CPU Core and most instructions were developed _without the use of generative AI_
 
 ## Missing Features
+
 See [TODO.md](./TODO.md)
 
 - `[ ]` explicit memory regions dump
