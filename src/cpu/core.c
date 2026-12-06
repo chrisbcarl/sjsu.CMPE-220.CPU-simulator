@@ -86,7 +86,7 @@ void core_reset() {
         id_s.registers[i] = 0;
     }
 
-    id_s.registers[ISA_REG_LR] = 0;  // explicitly, make main entry point the current link register
+    id_s.registers[ISA_REG_LR] = 0;        // explicitly, make main entry point the current link register
     id_s.registers[ISA_REG_SP] = RAMSIZE;  // SP always incremented, THEN populated, so start just outside of it
 
     ex_s.temp = 0;
